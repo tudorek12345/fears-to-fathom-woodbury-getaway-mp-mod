@@ -118,6 +118,10 @@
   ],
   "recentCommits": [
     {
+      "sha": "6178603",
+      "subject": "Simplify setup and direct both players to the official bundled download"
+    },
+    {
       "sha": "d93de88",
       "subject": "Publish Woodbury Co-op 0.4.51, the new setup guide and verified download"
     },
@@ -144,10 +148,6 @@
     {
       "sha": "d206164",
       "subject": "SiteData"
-    },
-    {
-      "sha": "f3fd3f2",
-      "subject": "docs: record changelog maintenance rule"
     }
   ]
 }
