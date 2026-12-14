@@ -118,6 +118,10 @@
   ],
   "recentCommits": [
     {
+      "sha": "d93de88",
+      "subject": "Publish Woodbury Co-op 0.4.51, the new setup guide and verified download"
+    },
+    {
       "sha": "0f8770b",
       "subject": "Package verified runtime binaries without rebuilding after Source Link changes"
     },
@@ -144,10 +148,6 @@
     {
       "sha": "f3fd3f2",
       "subject": "docs: record changelog maintenance rule"
-    },
-    {
-      "sha": "14891fa",
-      "subject": "coop: add cabin death diagnostics"
     }
   ]
 }
