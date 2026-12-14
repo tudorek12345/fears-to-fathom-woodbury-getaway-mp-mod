@@ -81,7 +81,32 @@ uint64_t parseId(const std::string& value) {
 class Bridge {
     Queue& output_;
     std::string protocol_, mod_, fatal_;
-    uint64_t allowOnly_, self_, lobby_{}, owner_{}, peer_{}, invitation_{};
+    uint64_t allowOnly_, self_, lobby_{}, owner_{}, peer_{};
+    struct PendingInvite { uint64_t from; Clock::time_point expires; };
+    std::map<uint64_t,PendingInvite> invitations_;
+    void checkInvitation(CSteamID room, uint64_t from) {
+        if(lobby_ || pending_ || !room.IsLobby() || !room.IsValid() || from==self_) return;
+        auto id=room.ConvertToUint64();
+        if(invitations_.count(id) || invitations_.size()>=16) return;
+        if(SteamMatchmaking()->RequestLobbyData(room))
+            invitations_[id]={from,Clock::now()+std::chrono::seconds(12)};
+    }
+    void invitationData(const LobbyDataUpdate_t& event) {
+        auto it=invitations_.find(event.m_ulSteamIDLobby);
+        if(it==invitations_.end() || event.m_ulSteamIDMember!=event.m_ulSteamIDLobby) return;
+        auto pending=it->second;
+        invitations_.erase(it);
+        if(!event.m_bSuccess || pending_ || lobby_ || pending.expires<Clock::now()) return;
+        CSteamID room(event.m_ulSteamIDLobby);
+        auto mm=SteamMatchmaking();
+        auto host=parseId(mm->GetLobbyData(room,"host"));
+        if(!CSteamID(host).IsValid() || !invitationMatches(host,pending.from,self_,
+            SteamFriends()->HasFriend(CSteamID(host),k_EFriendFlagImmediate),mm->GetLobbyData(room,"woodbury"),
+            mm->GetLobbyData(room,"protocol"),mm->GetLobbyData(room,"mod"),protocol_,mod_)) return;
+        Writer w; w.number(event.m_ulSteamIDLobby,8); w.number(host,8);
+        w.text(SteamFriends()->GetFriendPersonaName(CSteamID(host)));
+        emit(Op::Invitation,0,std::move(w.bytes));
+    }
     uint32_t request_{};
     bool hosting_{}, pending_{}, cancelled_{}, hasDeferred_{};
     Frame deferred_;
@@ -324,7 +349,7 @@ public:
     void leave() {
         // Keep pending call results alive long enough to leave a lobby created after cancellation.
         if(pending_) cancelled_=true;
-        closePeer(); blocked_.clear(); invitation_=0;
+        closePeer(); blocked_.clear(); invitations_.clear();
         publishedRelay_.clear();
         if(lobby_) SteamMatchmaking()->LeaveLobby(CSteamID(lobby_));
         lobby_=owner_=0; request_=0;
@@ -352,17 +377,27 @@ public:
             if(block) { blocked_.insert(id); closePeer(id); } else blocked_.erase(id);
             checkMembers(); emit(Op::Ack,frame.request); break;
         }
-        case Op::Friends:
+        case Op::Friends: {
             r.end();
-            for(int i=0;i<SteamFriends()->GetFriendCount(k_EFriendFlagImmediate) && i<1024;++i) {
+            const int count=SteamFriends()->GetFriendCount(k_EFriendFlagImmediate);
+            if(count<0) { error(frame.request,"Steam friends unavailable. Sign in and refresh."); break; }
+            for(int i=0;i<count && i<4096;++i) {
                 CSteamID id(SteamAPI_ISteamFriends_GetFriendByIndex(SteamFriends(),i,k_EFriendFlagImmediate));
-                Writer w; w.number(id.ConvertToUint64(),8); w.text(SteamFriends()->GetFriendPersonaName(id)); emit(Op::Friend,frame.request,std::move(w.bytes));
+                if(!id.IsValid() || id.ConvertToUint64()==self_) continue;
+                Writer w; w.number(id.ConvertToUint64(),8); w.text(SteamFriends()->GetFriendPersonaName(id));
+                w.number(static_cast<uint8_t>(SteamFriends()->GetFriendPersonaState(id)),1);
+                emit(Op::Friend,frame.request,std::move(w.bytes));
             }
             emit(Op::FriendsEnd,frame.request); break;
+        }
         case Op::Invite: {
             auto id=r.number(8); r.end();
-            if(!hosting_ || !lobby_ || !validate() || !SteamMatchmaking()->InviteUserToLobby(CSteamID(lobby_),CSteamID(id)))
-                error(frame.request,"Could not send Steam lobby invitation");
+            if(!hosting_ || !lobby_ || peer_ || !validate() || SteamMatchmaking()->GetNumLobbyMembers(CSteamID(lobby_))!=1)
+                error(frame.request,"Host an open lobby before inviting.");
+            else if(!id || id==self_ || !SteamFriends()->HasFriend(CSteamID(id),k_EFriendFlagImmediate))
+                error(frame.request,"Friend unavailable. Refresh your list.");
+            else if(!SteamMatchmaking()->InviteUserToLobby(CSteamID(lobby_),CSteamID(id)))
+                error(frame.request,"Steam could not send the invite. Retry or share the ID.");
             else emit(Op::Ack,frame.request);
             break;
         }
@@ -380,6 +415,8 @@ public:
     }
     void tick() {
         if(!fatal_.empty()) throw std::runtime_error(fatal_);
+        for(auto it=invitations_.begin();it!=invitations_.end();)
+            if(it->second.expires<Clock::now()) it=invitations_.erase(it); else ++it;
         if(!SteamUser()->BLoggedOn()) throw std::runtime_error("Steam disconnected or signed out");
         if(!pending_ && hasDeferred_) {
             Frame next=std::move(deferred_); hasDeferred_=false; command(next);
@@ -448,15 +485,16 @@ public:
     }
 };
 void Bridge::OnJoinRequest(GameLobbyJoinRequested_t* event) {
-    uint64_t id=event->m_steamIDLobby.ConvertToUint64();
-    if(event->m_steamIDLobby.IsLobby() && id!=lobby_ && id!=invitation_) { invitation_=id; Writer w; w.number(id,8); emit(Op::Invitation,0,std::move(w.bytes)); }
+    checkInvitation(event->m_steamIDLobby,event->m_steamIDFriend.ConvertToUint64());
 }
 void Bridge::OnInvite(LobbyInvite_t* event) {
-    if(event->m_ulGameID!=480 || !CSteamID(event->m_ulSteamIDLobby).IsLobby() || event->m_ulSteamIDLobby==invitation_ || event->m_ulSteamIDLobby==lobby_) return;
-    invitation_=event->m_ulSteamIDLobby; Writer w; w.number(invitation_,8); emit(Op::Invitation,0,std::move(w.bytes));
+    if(event->m_ulGameID==480) checkInvitation(CSteamID(event->m_ulSteamIDLobby),event->m_ulSteamIDUser);
 }
 void Bridge::OnMembers(LobbyChatUpdate_t* event) { if(event->m_ulSteamIDLobby==lobby_) checkMembers(); }
-void Bridge::OnLobbyData(LobbyDataUpdate_t* event) { if(event->m_ulSteamIDLobby==lobby_) checkMembers(); }
+void Bridge::OnLobbyData(LobbyDataUpdate_t* event) {
+    if(lobby_ && event->m_ulSteamIDLobby==lobby_) checkMembers();
+    else invitationData(*event);
+}
 void Bridge::OnSessionRequest(SteamNetworkingMessagesSessionRequest_t* event) {
     const auto id=event->m_identityRemote.GetSteamID64();
     // The session callback may precede the membership callback. Publish the
@@ -557,7 +595,7 @@ int main(int argc,char** argv) {
         const std::string persona=SteamFriends()->GetPersonaName();
         if(persona.size()>512) throw std::runtime_error("Steam persona name exceeds 512 bytes");
         ready.text(persona);
-        std::cerr<<"Initialized App ID 480, SteamID "<<SteamAPI_ISteamUser_GetSteamID(SteamUser())<<", IPC "<<WireVersion<<'\n';
+        std::cerr<<"Initialized App ID 480, IPC "<<WireVersion<<'\n';
         bridge.emit(Op::Ready,init.request,std::move(ready.bytes));
         while(!stop && WaitForSingleObject(parent,0)==WAIT_TIMEOUT) {
             SteamAPI_RunCallbacks();

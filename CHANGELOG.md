@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add Steam friend search by name or ID, presence, paging, refresh, host invitations, and explicit accept or decline to Spacewar in 0.4.52. Reuse the idle Steam helper when connecting. Verify the advertised host against the actual owner, check the exact build and isolate optional invite failures from gameplay. Bundle IPC 7 with protocol 9.
+- Redesign Multiplayer and Character with a dark forest skyline, clearer session controls and a separate friend list. Add host invitations and scrolling to the F11 overlay. Keep hotkeys on the active menu connection and identify Spacewar correctly in guest logs.
+- Test the friend list, declined and failed invites, duplicate callbacks, invalid owners and paired invitation through handshake and game traffic. Extend the single-account Steam probe to check friends before and after hosting.
+- Refresh the bundled instructions, short README, website screenshots, setup guide, validation report and Discord release notes. Tie website downloads and notes to the packaged build.
+
+
 - Shorten the README and point players to the official website for the bundled mod. Keep the download link and build number in the automatic refresh and publish the same v0.4.51 archive on GitHub Releases.
 
 - Allow packaging the exact DLL used by the game probes after a commit changes Source Link metadata. This path requires a matching full scene sweep, checks every supplied report hash and runs the regression suite.

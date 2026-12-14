@@ -10,7 +10,7 @@
 #include <vector>
 
 namespace woodbury {
-constexpr uint16_t WireVersion = 6;
+constexpr uint16_t WireVersion = 7;
 constexpr size_t MaxPacket = 256 * 1024, MaxFrame = MaxPacket + 1024, MaxQueue = 8 * 1024 * 1024;
 enum class Op : uint16_t {
     Init=1, Host=2, Join=3, Leave=4, Friends=5, Invite=6, Send=7, Shutdown=8, ResetPeer=9, BlockPeer=10,
@@ -141,6 +141,13 @@ public:
         return SendResult::Accepted;
     }
 };
+inline bool invitationMatches(uint64_t advertisedHost, uint64_t inviter, uint64_t self, bool immediateFriend,
+    const std::string& magic, const std::string& protocol, const std::string& mod,
+    const std::string& expectedProtocol, const std::string& expectedMod) {
+    // The Join callback may have no friend ID. Recheck actual owner and capacity on entry.
+    return advertisedHost && advertisedHost!=self && (!inviter || inviter==advertisedHost) && immediateFriend &&
+        magic=="tudorek12345.woodbury.spacewar.v1" && protocol==expectedProtocol && mod==expectedMod;
+}
 inline bool validLobby(const std::string& magic, const std::string& protocol, const std::string& mod,
     const std::string& expectedProtocol, const std::string& expectedMod, uint64_t originalHost, uint64_t owner, int members) {
     return magic=="tudorek12345.woodbury.spacewar.v1" && protocol==expectedProtocol && mod==expectedMod &&

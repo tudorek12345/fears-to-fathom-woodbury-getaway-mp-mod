@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using WoodburySpectatorSync.Coop;
 using WoodburySpectatorSync.Config;
+using WoodburySpectatorSync.Net;
 
 namespace WoodburySpectatorSync.UI
 {
@@ -10,6 +11,10 @@ namespace WoodburySpectatorSync.UI
     {
         private readonly Settings _settings;
         private bool _manualVisible;
+        private Vector2 _scroll;
+        private string _friendSearch = "";
+        private int _friendPage;
+        private bool _showFriends;
         public bool NativeMenuBound { get; set; }
         private Rect _rect = new Rect(24f, 120f, 360f, 430f);
         private string _lobbyIdText = "0";
@@ -51,6 +56,7 @@ namespace WoodburySpectatorSync.UI
         public void Toggle()
         {
             _manualVisible = !_manualVisible;
+            _showFriends = false; _friendSearch = ""; _friendPage = 0; _scroll = Vector2.zero;
             RefreshTextFromSettings();
         }
 
@@ -62,15 +68,20 @@ namespace WoodburySpectatorSync.UI
             UnlockCursorForMenu();
             _rect.width = Mathf.Min(380f, Mathf.Max(320f, Screen.width - 48f));
             _rect.height = Mathf.Min(510f, Mathf.Max(390f, Screen.height - 70f));
+            _rect.y = Mathf.Clamp(_rect.y, 0, Mathf.Max(0, Screen.height - _rect.height));
             _rect = GUI.Window(44270, _rect, id => DrawWindow(id, server, client, overlay, sessionWrite), "Woodbury Co-op", _windowStyle);
         }
 
         private void DrawWindow(int id, CoopServer server, CoopClient client, Overlay overlay, Action<string> sessionWrite)
         {
             GUILayout.BeginVertical();
+            _scroll = GUILayout.BeginScrollView(_scroll, false, false, GUILayout.ExpandHeight(true));
             GUILayout.Space(4f);
             GUILayout.Label("Session", _headerStyle);
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && !(server?.IsRunning ?? false) && !(client?.IsRunning ?? false);
             DrawModeButtons(sessionWrite);
+            GUI.enabled = enabled;
             GUILayout.Space(6f);
 
             GUILayout.Label("Connection", _headerStyle);
@@ -84,6 +95,7 @@ namespace WoodburySpectatorSync.UI
                     GUILayout.Label("Host: " + server.SpacewarLobbyId, _labelStyle);
                     if (GUILayout.Button("Copy ID", _buttonStyle)) GUIUtility.systemCopyBuffer = server.SpacewarLobbyId.ToString();
                     GUILayout.EndHorizontal();
+                    if (!server.IsClientConnected && server.SteamSession != null) DrawHostFriends(server.SteamSession);
                 }
                 string status = _settings.ModeSetting.Value == Mode.CoopHost ? server?.ConnectionStatus : client?.Status;
                 if (!string.IsNullOrEmpty(status)) GUILayout.Label(status, _labelStyle);
@@ -117,7 +129,7 @@ namespace WoodburySpectatorSync.UI
             DrawBoolRow("Scene dump", _settings.SceneDiscoveryDump, sessionWrite);
             DrawBoolRow("Dump crawler", _settings.SceneDiscoveryDumpCrawler, sessionWrite);
 
-            GUILayout.FlexibleSpace();
+            GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Apply", _buttonStyle, GUILayout.Height(28f)))
             {
@@ -133,6 +145,47 @@ namespace WoodburySpectatorSync.UI
             GUILayout.Label("F11 toggles this panel", _labelStyle);
             GUILayout.EndVertical();
             GUI.DragWindow(new Rect(0f, 0f, _rect.width, 24f));
+        }
+
+        // The F11 overlay in story scenes uses the existing host connection only.
+        // Incoming invites are handled in Multiplayer before entering the story.
+        private void DrawHostFriends(SpacewarStream session)
+        {
+            if (session == null) return;
+            if (GUILayout.Button(_showFriends ? "Hide Steam friends" : "Invite Steam friends", _buttonStyle))
+            {
+                _showFriends = !_showFriends;
+                if (_showFriends) { _friendPage = 0; session.RefreshFriends(); }
+            }
+            if (!_showFriends) return;
+            session.PollSocial();
+            var previous = _friendSearch;
+            DrawTextRow("Search", ref _friendSearch, 200f);
+            if (_friendSearch != previous) _friendPage = 0;
+            var results = SteamFriend.Filter(session.Friends, _friendSearch);
+            int last = Math.Max(0, (results.Length - 1) / 4);
+            _friendPage = Mathf.Clamp(_friendPage, 0, last);
+            bool enabled = GUI.enabled;
+            for (int i = _friendPage * 4; i < Math.Min(results.Length, _friendPage * 4 + 4); i++)
+            {
+                var friend = results[i];
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(friend.Name, _labelStyle, GUILayout.Width(170f));
+                GUILayout.Label(friend.Status, _labelStyle, GUILayout.Width(75f));
+                bool sent = session.RecentlyInvited(friend.Id);
+                GUI.enabled = enabled && !sent && session.CanInvite;
+                if (GUILayout.Button(sent ? "Sent" : "Invite", _smallButtonStyle)) session.Invite(friend.Id);
+                GUI.enabled = enabled;
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("<", _smallButtonStyle)) _friendPage = Math.Max(0, _friendPage - 1);
+            GUILayout.Label((_friendPage + 1) + " / " + (last + 1), _labelStyle);
+            if (GUILayout.Button(">", _smallButtonStyle)) _friendPage = Math.Min(last, _friendPage + 1);
+            if (GUILayout.Button("Refresh", _smallButtonStyle)) session.RefreshFriends();
+            GUILayout.EndHorizontal();
+            GUILayout.Label(session.SocialMessage ?? (session.LoadingFriends ? "Refreshing…" :
+                results.Length == 0 ? "No friends to show" : "Invite a friend to the lobby."), _labelStyle);
         }
 
         private void DrawModeButtons(Action<string> sessionWrite)
@@ -365,7 +418,7 @@ namespace WoodburySpectatorSync.UI
             if (_windowStyle != null) return;
 
             _panelTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            _panelTexture.SetPixel(0, 0, new Color(0.015f, 0.017f, 0.02f, 0.88f));
+            _panelTexture.SetPixel(0, 0, new Color(0.024f, 0.03f, 0.037f, 0.96f));
             _panelTexture.Apply();
 
             _windowStyle = new GUIStyle(GUI.skin.window)
@@ -381,13 +434,14 @@ namespace WoodburySpectatorSync.UI
             {
                 fontSize = 12,
                 fontStyle = FontStyle.Bold,
-                normal = { textColor = new Color(1f, 0.32f, 0.12f, 1f) }
+                normal = { textColor = ModernMenuUI.Accent }
             };
 
             _labelStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 12,
                 normal = { textColor = new Color(0.88f, 0.88f, 0.82f, 1f) },
+                richText = false,
                 clipping = TextClipping.Clip
             };
 

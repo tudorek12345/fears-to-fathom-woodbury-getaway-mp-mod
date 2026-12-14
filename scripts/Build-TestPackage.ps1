@@ -132,12 +132,11 @@ Woodbury Co-op $version - development test build / protocol $protocol
 2. Extract the CONTENTS of this archive into the game root. winhttp.dll and
    doorstop_config.ini must sit next to Fears to Fathom - Woodbury Getaway.exe.
 3. Launch the game and click Multiplayer on its main menu (or press F11).
-4. For LAN / IP, one player clicks Host game; the friend enters the host PC's IP
-   and matching TCP port, then clicks Join game (default TCP 27055 + UDP 27056).
-   For Spacewar, select it on both PCs with Steam running. The host clicks Host game,
-   then Copy lobby ID; the friend enters that ID and clicks Join game.
-   Each PC needs a different Steam account for Spacewar.
-   The host can use Start story, or Back to select a native episode/checkpoint.
+4. Choose Spacewar in Multiplayer on both PCs with different Steam accounts.
+   The host clicks Host game, finds a Steam friend by name or ID, then clicks Invite.
+   The guest keeps Spacewar open and clicks Accept invite. Copy lobby ID and
+   Join game still work. For LAN, use the host IP and port (TCP 27055, UDP 27056).
+   Once connected, the host can choose Start story or Resume.
 5. Both players should use this same package. F8 shows diagnostics; F10 dumps state.
 6. Multiplayer > Character offers a rotating 3D preview and face, hair, clothing,
    color and accessory choices. Apply look saves and shares; Discard or Back cancels
@@ -147,7 +146,7 @@ Woodbury Co-op $version - development test build / protocol $protocol
 BepInEx is included. No separate SDK, source build, or game files are included.
 This package disables the forced Cabin test start and Steamworks test-app override.
 Spacewar uses an isolated App ID 480 helper with Steam P2P/relay. Two-account
-Internet gameplay validation is pending; LAN paired testing uses Transport=Lan.
+invitation delivery and Internet gameplay still need live testing.
 Back up an existing custom mod config before replacing it with this test config.
 
 Validation: Release build and pose/protocol/presentation/Steam-stream/snapshot/log checks passed.

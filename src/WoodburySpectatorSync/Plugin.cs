@@ -16,7 +16,7 @@ using WoodburySpectatorSync.UI;
 namespace WoodburySpectatorSync
 {
     // TODO (IL2CPP): Swap to BepInEx IL2CPP chainloader and update project references.
-    [BepInPlugin("com.woodbury.spectatorsync", "Woodbury Spectator Sync", "0.4.51")]
+    [BepInPlugin("com.woodbury.spectatorsync", "Woodbury Spectator Sync", "0.4.52")]
     public sealed partial class Plugin : BaseUnityPlugin
     {
         private Settings _settings;
@@ -550,7 +550,8 @@ namespace WoodburySpectatorSync
             {
                 if (Input.GetKeyDown(KeyCode.F6))
                 {
-                    if (_coopServer.IsRunning) _coopServer.Stop(); else _coopServer.Start();
+                    if (_nativeCoopMenu.IsOpen) _nativeCoopMenu.ToggleSession(false);
+                    else if (_coopServer.IsRunning) _coopServer.Stop(); else _coopServer.Start();
                     _sessionLog?.Write("Hotkey F6: coop host " + (_coopServer.IsRunning ? "started" : "stopped"));
                 }
             }
@@ -558,7 +559,8 @@ namespace WoodburySpectatorSync
             {
                 if (Input.GetKeyDown(KeyCode.F7))
                 {
-                    if (_coopClient.IsConnected) _coopClient.Disconnect(); else _coopClient.Connect();
+                    if (_nativeCoopMenu.IsOpen) _nativeCoopMenu.ToggleSession(true);
+                    else if (_coopClient.IsRunning) _coopClient.Disconnect(); else _coopClient.Connect();
                     _sessionLog?.Write("Hotkey F7: coop client " + (_coopClient.IsConnected ? "connected" : "connecting"));
                 }
             }

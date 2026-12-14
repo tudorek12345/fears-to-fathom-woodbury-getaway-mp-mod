@@ -13,7 +13,7 @@ int main() {
     try {
         Frame original{Op::Send,0x12345678,true,{1,2,3}};
         auto bytes=encode(original);
-        check(bytes==Bytes({12,0,0,0,6,0,7,0,0x78,0x56,0x34,0x12,1,1,2,3}),"canonical C#/native wire vector");
+        check(bytes==Bytes({12,0,0,0,7,0,7,0,0x78,0x56,0x34,0x12,1,1,2,3}),"canonical C#/native wire vector");
         auto parseInput=[](const Bytes& data,bool first=true) {
             size_t offset=0;
             return inputFrameLength([&](size_t requested) {
@@ -34,8 +34,8 @@ int main() {
         rejects([] { frameLength({8,0,0,0}); },"undersized frame rejected");
         rejects([] { frameLength({9,0}); },"truncated prefix rejected");
         rejects([] { decode({1,0,7,0,0,0,0,0,1}); },"version mismatch rejected");
-        rejects([] { decode({5,0,7,0,0,0,0,0,1}); },"previous helper wire version rejected");
-        rejects([] { decode({5,0,7,0,0,0,0,0,2}); },"invalid flags rejected");
+        rejects([] { decode({6,0,7,0,0,0,0,0,1}); },"previous helper wire version rejected");
+        rejects([] { decode({7,0,7,0,0,0,0,0,2}); },"invalid flags rejected");
         Writer relayPayload; relayPayload.number(static_cast<uint32_t>(-100),4);
         relayPayload.number(100,4); relayPayload.number(static_cast<uint32_t>(-10),4); relayPayload.text("No relay reachable");
         auto relayFrame=encode(Frame{Op::RelayStatus,0,true,relayPayload.bytes});
@@ -90,6 +90,14 @@ int main() {
         for(int i=0;i<31;++i) backlog.push(bulk);
         rejects([&] { backlog.push(bulk); },"Steam reliable outbox remains bounded to eight MiB");
         const std::string magic="tudorek12345.woodbury.spacewar.v1";
+        check(invitationMatches(10,10,20,true,magic,"9","v","9","v"),"friend invitation");
+        check(invitationMatches(10,0,20,true,magic,"9","v","9","v"),"Steam join request without inviter");
+        check(!invitationMatches(10,30,20,true,magic,"9","v","9","v"),"inviter must match host");
+        check(!invitationMatches(10,10,10,true,magic,"9","v","9","v"),"ignore self invitation");
+        check(!invitationMatches(10,10,20,false,magic,"9","v","9","v"),"ignore stranger");
+        check(!invitationMatches(10,10,20,true,"mwcmp","9","v","9","v"),"ignore other App ID 480 sessions");
+        check(!invitationMatches(10,10,20,true,magic,"9","old","9","v"),"ignore other versions");
+        check(!invitationMatches(10,10,20,true,magic,"8","v","9","v"),"ignore other protocols");
         check(validLobby(magic,"27","0.1.8","27","0.1.8",100,100,2),"matching lobby accepted");
         check(!validLobby("other","27","0.1.8","27","0.1.8",100,100,2),"unrelated 480 lobby rejected");
         check(!validLobby(magic,"26","0.1.8","27","0.1.8",100,100,2),"protocol mismatch rejected");

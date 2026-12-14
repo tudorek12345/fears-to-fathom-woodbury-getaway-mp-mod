@@ -8,17 +8,17 @@ namespace WoodburySpectatorSync.Net
 {
     // A reliable, ordered byte stream over one Steam peer. The native helper owns
     // Steam, lobby validation and relay negotiation; no Steam DLL enters Unity.
-    internal sealed class SpacewarStream : Stream
+    internal sealed partial class SpacewarStream : Stream
     {
         private readonly object _gate = new object();
         private readonly object _writeGate = new object();
         private readonly Queue<byte[]> _incoming = new Queue<byte[]>();
         private readonly SpacewarQueue _outgoing = new SpacewarQueue();
-        private readonly Action<string> _status;
-        private readonly bool _host;
-        private readonly ulong _targetLobby;
+        private Action<string> _status;
+        private bool _host, _joining;
+        private ulong _targetLobby, _expectedHost;
         private readonly Process _process;
-        private readonly long _started = Stopwatch.GetTimestamp();
+        private long _started = Stopwatch.GetTimestamp();
         private byte[] _current;
         private int _offset, _queuedBytes;
         private int _request = 2;
@@ -29,12 +29,40 @@ namespace WoodburySpectatorSync.Net
         private static readonly byte[] RouteProbe = Protocol.BuildFrame(Protocol.BuildPing());
         private volatile bool _closed;
         private Exception _failure;
-        public ulong LobbyId { get; private set; }
+        private ulong _lobbyId;
+        public ulong LobbyId { get { lock (_gate) return _lobbyId; } }
 
         public SpacewarStream(string directory, bool host, ulong lobby, Action<string> status, Action<string> diagnostic = null)
+            : this(directory, diagnostic)
         {
-            _host = host; _targetLobby = lobby; _status = status;
-            if (!host && lobby == 0) throw new IOException("Enter the host's Spacewar lobby ID.");
+            try { StartSession(host, lobby, status); }
+            catch { Dispose(); throw; }
+        }
+
+        // A listener can wait on Steam callbacks without creating or joining a lobby.
+        // Transfer this same helper to the game so invitations and identity survive the click.
+        internal void StartSession(bool host, ulong lobby, Action<string> status, ulong expectedHost = 0)
+        {
+            lock (_gate)
+            {
+                CheckOpen();
+                if (_joining) throw new InvalidOperationException("A Steam session is already starting.");
+                if (!host && lobby == 0) throw new IOException("Enter the host's Spacewar lobby ID.");
+                _host = host; _targetLobby = lobby; _status = status; _expectedHost = expectedHost;
+                _joining = true; _invitation = null;
+                _started = Stopwatch.GetTimestamp();
+                if (_ready) RequestLobby();
+            }
+        }
+
+        private void RequestLobby()
+        {
+            Queue(_host ? SpacewarOp.Host : SpacewarOp.Join, 2,
+                _host ? new byte[0] : SpacewarWire.Data(w => w.Write(_targetLobby)));
+        }
+
+        internal SpacewarStream(string directory, Action<string> diagnostic = null)
+        {
             string executable = Path.Combine(directory, "Woodbury.Spacewar.exe");
             if (!File.Exists(executable) || !File.Exists(Path.Combine(directory, "steam_api64.dll")))
                 throw new FileNotFoundException("Spacewar helper missing. Install the Spacewar folder beside WoodburySpectatorSync.dll.", executable);
@@ -124,6 +152,7 @@ namespace WoodburySpectatorSync.Net
                     lock (_gate)
                     {
                         if (_closed || _failure != null) return;
+                        if (ReadSocial(frame, reader)) continue;
                         switch (frame.Op)
                         {
                             case SpacewarOp.Ready:
@@ -131,19 +160,18 @@ namespace WoodburySpectatorSync.Net
                                 _self = reader.ReadUInt64(); SpacewarWire.Text(reader);
                                 if (_self == 0) throw new IOException("Missing Steam identity.");
                                 _ready = true;
-                                Queue(_host ? SpacewarOp.Host : SpacewarOp.Join, 2,
-                                    _host ? new byte[0] : SpacewarWire.Data(w => w.Write(_targetLobby)));
+                                if (_joining) RequestLobby();
                                 break;
                             case SpacewarOp.Lobby:
-                                if (!_ready || frame.Request != 2) break;
+                                if (!_ready || !_joining || frame.Request != 2) break;
                                 ulong lobby = reader.ReadUInt64(), owner = reader.ReadUInt64(), peer = reader.ReadUInt64();
                                 byte count = reader.ReadByte();
                                 if (lobby == 0 || owner == 0 || count > 1 ||
-                                    (_host ? owner != _self : owner == _self || lobby != _targetLobby) ||
+                                    (_host ? owner != _self : owner == _self || lobby != _targetLobby || (_expectedHost != 0 && owner != _expectedHost)) ||
                                     (count == 0 ? peer != 0 : reader.ReadUInt64() != peer || peer == 0 || peer == _self || (!_host && peer != owner)) ||
                                     reader.BaseStream.Position != reader.BaseStream.Length) throw new IOException("Invalid two-player Spacewar lobby.");
                                 if (_peer != 0 && _peer != peer) throw new IOException("Spacewar peer left. Start/connect again for a new session.");
-                                LobbyId = lobby; _peer = peer;
+                                _lobbyId = lobby; _peer = peer;
                                 if (peer != 0 && _routeStarted == 0) BeginRoute();
                                 if (!_peerReady) _status?.Invoke("Spacewar lobby " + lobby + (peer == 0 ? " (waiting for player 2)" : " (establishing packet connection)"));
                                 System.Threading.Monitor.PulseAll(_gate);
@@ -182,8 +210,10 @@ namespace WoodburySpectatorSync.Net
                                 if (frame.Request == 2 && reader.ReadUInt64() == _peer) throw new IOException("Spacewar peer disconnected.");
                                 break;
                             case SpacewarOp.Error:
-                                reader.ReadByte();
-                                throw new IOException(SpacewarWire.Text(reader));
+                                bool fatal = reader.ReadByte() != 0;
+                                string message = SpacewarWire.Text(reader);
+                                if (!fatal && SocialFailure(frame.Request, message)) break;
+                                throw new IOException(message);
                             case SpacewarOp.Status:
                                 if (!_peerReady && frame.Request == 2) _status?.Invoke(SpacewarWire.Text(reader));
                                 break;

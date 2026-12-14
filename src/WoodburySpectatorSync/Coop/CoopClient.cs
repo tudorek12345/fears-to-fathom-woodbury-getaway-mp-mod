@@ -23,6 +23,7 @@ namespace WoodburySpectatorSync.Coop
         private Stream _stream;
         private bool _useSpacewar;
         private SpacewarStream _spacewar;
+        internal SpacewarStream SteamSession => Volatile.Read(ref _spacewar);
         private Thread _connectThread;
         private Thread _receiveThread;
         private Thread _sendThread;
@@ -171,7 +172,11 @@ namespace WoodburySpectatorSync.Coop
             session.SessionId = sessionId;
         }
 
-        public void Connect()
+        public void Connect() => Connect(null, 0);
+
+        private void ReportSteam(string text) { Status = text; _logger.LogInfo(text); }
+
+        internal void Connect(SpacewarStream standby, ulong expectedHost)
         {
             if (_running) return;
             if (_connectThread != null && _connectThread != Thread.CurrentThread && _connectThread.IsAlive && !_connectThread.Join(2000))
@@ -181,6 +186,12 @@ namespace WoodburySpectatorSync.Coop
                 return;
             }
             LastDisconnectReason = string.Empty;
+            if (standby != null)
+            {
+                if (_settings.Transport.Value != CoopTransport.Spacewar) throw new InvalidOperationException("Select Spacewar first.");
+                standby.StartSession(false, _settings.SpacewarLobbyId.Value, ReportSteam, expectedHost);
+                _stream = _spacewar = standby;
+            }
             _running = true;
             _useSpacewar = _settings.Transport.Value == CoopTransport.Spacewar;
             Status = "Connecting";
@@ -259,9 +270,9 @@ namespace WoodburySpectatorSync.Coop
                     Status = "Connecting";
                     if (_useSpacewar)
                     {
-                        var steam = new SpacewarStream(Path.Combine(BepInEx.Paths.PluginPath, "Spacewar"), false, _settings.SpacewarLobbyId.Value,
-                            text => { Status = text; _logger.LogInfo(text); }, line => _logger.LogInfo(line));
-                        _spacewar = steam;
+                        var steam = _spacewar ?? new SpacewarStream(Path.Combine(BepInEx.Paths.PluginPath, "Spacewar"), false, _settings.SpacewarLobbyId.Value,
+                            ReportSteam, line => _logger.LogInfo(line));
+                        Volatile.Write(ref _spacewar, steam);
                         _stream = steam;
                         steam.WaitForPeer(() => _running);
                     }
@@ -281,13 +292,13 @@ namespace WoodburySpectatorSync.Coop
                     _activeHostSession = new HostSessionInfo
                     {
                         SessionId = Interlocked.Increment(ref _nextSessionId),
-                        Host = _settings.SpectatorHostIP.Value,
-                        Port = _settings.HostPort.Value,
+                        Host = _useSpacewar ? "Spacewar lobby " + _spacewar.LobbyId : _settings.SpectatorHostIP.Value,
+                        Port = _useSpacewar ? 0 : _settings.HostPort.Value,
                         ConnectedAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
                     };
                     Status = "Connected";
                     _logger.LogInfo("Co-op connected to host session=" + _activeHostSession.SessionId +
-                        " endpoint=" + _activeHostSession.Host + ":" + _activeHostSession.Port);
+                        " endpoint=" + _activeHostSession.Host + (_useSpacewar ? "" : ":" + _activeHostSession.Port));
 
                     if (!_useSpacewar) StartUdp();
 

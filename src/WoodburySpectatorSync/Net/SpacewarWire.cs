@@ -23,7 +23,7 @@ namespace WoodburySpectatorSync.Net
 
     internal static class SpacewarWire
     {
-        internal const ushort Version = 6;
+        internal const ushort Version = 7;
         internal const int MaxPacket = 256 * 1024;
         internal const int MaxFrame = MaxPacket + 1024;
         internal const int MaxQueue = 8 * 1024 * 1024;

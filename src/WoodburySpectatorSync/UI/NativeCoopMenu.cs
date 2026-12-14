@@ -8,14 +8,15 @@ using UnityEngine.UI;
 using WoodburySpectatorSync.Config;
 using WoodburySpectatorSync.Coop;
 using WoodburySpectatorSync.Diagnostics;
+using WoodburySpectatorSync.Net;
 
 namespace WoodburySpectatorSync.UI
 {
     // The entry copies the game's menu typography, inside its moving menu panel.
     // Connection controls share its font and use the game's existing Canvas/EventSystem.
-    internal sealed class NativeCoopMenu : IDisposable
+    internal sealed partial class NativeCoopMenu : IDisposable
     {
-        private sealed class Field { public GameObject Root; public Func<string> Read; public Action<string> Write; }
+        private sealed class Field { public InputField Input; public GameObject Root; public Func<string> Read; public Action<string> Write; }
         private readonly Settings _settings;
         private readonly CoopServer _server;
         private readonly CoopClient _client;
@@ -23,9 +24,12 @@ namespace WoodburySpectatorSync.UI
         private UIManagerMainMenu _menu;
         private readonly CheckpointRuntime _checkpoints;
         private Button _resume;
+        private Font _titleFont;
         private Button _entry, _host, _join, _stop, _story, _lan, _steam, _copy, _back;
         private GameObject _template;
-        private GameObject _panel;
+        private GameObject _panel, _lanPage;
+        private Text _sessionTitle, _hint;
+        private Texture2D _sky;
         private Graphic _labelTemplate, _status;
         private Field _name, _address, _port, _lobby;
         private bool _buttonsWereActive, _introWasActive;
@@ -50,7 +54,12 @@ namespace WoodburySpectatorSync.UI
         public void Update()
         {
             if (!_settings.CoopMenuEnabled.Value || SceneManager.GetActiveScene().name != "MainMenu")
-            { if (IsOpen) SetOpen(false); if (_entry != null) _entry.gameObject.SetActive(false); return; }
+            {
+                if (IsOpen) SetOpen(false);
+                if (_standby != null || _displayed != null) CloseFriends();
+                if (_entry != null) _entry.gameObject.SetActive(false);
+                return;
+            }
             if (_entry != null) _entry.gameObject.SetActive(true);
             RefreshLayout();
             if (!IsBound && Time.unscaledTime >= _nextScan)
@@ -61,25 +70,36 @@ namespace WoodburySpectatorSync.UI
             }
             if (!IsOpen) { _preview.Update(CharacterProfile.Default, false); return; }
             Cursor.visible = true; Cursor.lockState = CursorLockMode.None;
-            if (Input.GetKeyDown(KeyCode.Escape)) SetOpen(false);
+            if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
             bool busy = _server.IsRunning || _client.IsRunning;
             bool steam = _settings.Transport.Value == CoopTransport.Spacewar;
-            _address.Root.SetActive(!steam); _port.Root.SetActive(!steam); _lobby.Root.SetActive(steam);
+            ulong activeId = _server.SpacewarLobbyId;
+            bool activeLobby = _server.IsRunning && activeId != 0;
+            _lanPage.SetActive(!steam); _friendsPage.SetActive(steam);
+            _lobby.Root.SetActive(steam && !activeLobby && !_server.IsRunning);
+            _name.Input.interactable = _address.Input.interactable = _port.Input.interactable = _lobby.Input.interactable = !busy;
             _lan.interactable = _steam.interactable = !busy;
-            _host.interactable = _join.interactable = !busy;
-            _stop.interactable = busy; _story.interactable = _server.IsRunning;
-            _resume.interactable = _server.IsRunning && _checkpoints.Saved != null;
-            SetText(_resume.gameObject, _checkpoints.Saved != null ? "Resume: " + _checkpoints.Saved.Label : "No checkpoint");
-            bool activeLobby = _server.IsRunning && _server.SpacewarLobbyId != 0;
-            _copy.interactable = activeLobby;
-            SetText(_lan.gameObject, steam ? "LAN / IP" : "LAN / IP  •");
-            SetText(_steam.gameObject, steam ? "Spacewar  •" : "Spacewar");
+            _host.gameObject.SetActive(!busy); _join.gameObject.SetActive(!busy);
+            _stop.gameObject.SetActive(busy);
+            _story.gameObject.SetActive(_server.IsRunning);
+            _resume.gameObject.SetActive(_server.IsRunning && _checkpoints.Saved != null);
+            _copy.gameObject.SetActive(activeLobby);
+            if (_resume.gameObject.activeSelf) Caption(_resume, "Resume · " + _checkpoints.Saved.Label);
+            if (activeLobby) Caption(_copy, "Copy lobby ID    " + activeId);
+            Highlight(_lan, !steam); Highlight(_steam, steam);
+            _sessionTitle.text = _server.IsRunning ? "HOST SESSION" : _client.IsRunning ? "GUEST SESSION" : "CONNECTION";
+            _hint.text = busy ? "LAN / IP    ·    Two-player session" : "Choose a name, then host a session or join a friend on your network.";
+            _hint.gameObject.SetActive(!steam);
+            float height = _resume.gameObject.activeSelf ? .108f : .22f;
+            if (!Mathf.Approximately(_status.rectTransform.anchorMax.y, height - .013f))
+                Place(_status.rectTransform, 0,-.013f,1,height);
             string idleStatus = _settings.ModeSetting.Value == Mode.CoopClient ? _client.LastDisconnectReason : _server.LastDisconnectReason;
-            if (string.IsNullOrEmpty(idleStatus)) idleStatus = "Choose Host or Join. Both players need the same mod version.";
+            if (string.IsNullOrEmpty(idleStatus)) idleStatus = steam ? "Both players need Steam and the same mod build." : "The host controls story progression.";
             string status = _error ?? (_server.IsRunning ? _server.ConnectionStatus : _client.IsRunning ? _client.Status : idleStatus);
-            if (string.IsNullOrEmpty(status)) status = _server.IsClientConnected ? "Partner connected. Start the story, or go Back to choose a checkpoint." : "Hosting. Waiting for your partner to join.";
-            if (activeLobby) status += "\nLobby ID: " + _server.SpacewarLobbyId;
-            SetText(_status.gameObject, status);
+            if (string.IsNullOrEmpty(status)) status = _server.IsClientConnected ? "Partner connected. Start or resume the story." : "Hosting. Waiting for your partner.";
+            if (activeLobby && !_server.IsClientConnected && status.EndsWith("(waiting for player 2)")) status = "Lobby open. Invite a friend or share your ID.";
+            ((Text)_status).text = status;
+            UpdateFriends(steam, busy);
             if (_characterPage.activeSelf)
             {
                 _preview.Update(_draft.Value, true); _portrait.texture = _preview.Texture;
@@ -149,7 +169,7 @@ namespace WoodburySpectatorSync.UI
         {
             // Native Canvas scaling is tuned for oversized menu labels. Give the
             // editor its own reference resolution so every control remains legible.
-            var full = ModernMenuUI.Panel(null, "Woodbury Multiplayer", 0, 0, 1, 1, new Color(.025f,.035f,.045f,1));
+            var full = ModernMenuUI.Panel(null, "Woodbury Multiplayer", 0, 0, 1, 1, ModernMenuUI.Ink);
             var canvas = full.gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 30000;
             var scaler = full.gameObject.AddComponent<CanvasScaler>();
@@ -157,45 +177,59 @@ namespace WoodburySpectatorSync.UI
             scaler.referenceResolution = new Vector2(1280,720); scaler.matchWidthOrHeight = .5f;
             full.gameObject.AddComponent<GraphicRaycaster>();
             _panel = full.gameObject;
-            var frame = ModernMenuUI.Rect(full, "Menu frame", .055f, .055f, .89f, .89f);
-            ModernMenuUI.Panel(frame, "Navigation", 0, 0, .20f, 1, ModernMenuUI.Ink);
-            ModernMenuUI.Text(frame, "WOODBURY", .025f, .87f, .16f, .07f, 25);
-            ModernMenuUI.Text(frame, "CO-OP  /  TWO PLAYERS", .025f, .815f, .16f, .04f, 16, ModernMenuUI.Accent);
-            _tabCoop = ModernMenuUI.Button(frame, "Co-op", .02f, .65f, .16f, .08f, () => ShowCharacter(false));
-            _tabCharacter = ModernMenuUI.Button(frame, "Character", .02f, .54f, .16f, .08f, () => ShowCharacter(true));
-            _back = ModernMenuUI.Button(frame, "Back to game", .02f, .035f, .16f, .08f, () => SetOpen(false));
-            ModernMenuUI.Text(frame, "ESC  Back", .025f, .14f, .15f, .04f, 18, ModernMenuUI.Muted);
-            ModernMenuUI.Text(frame, "Make the getaway together.", .25f, .87f, .70f, .09f, 42);
-            ModernMenuUI.Text(frame, "Host a session, join a friend, or create your character.", .25f, .80f, .70f, .055f, 23, ModernMenuUI.Muted);
-            var connection = ModernMenuUI.Panel(frame, "Co-op", .24f, .035f, .74f, .71f, ModernMenuUI.Card);
-            _coopPage = connection.gameObject;
-            var content = ModernMenuUI.Rect(connection, "Connection controls", .045f, .045f, .91f, .91f);
-            ModernMenuUI.Text(content, "CONNECTION", 0, .88f, .4f, .07f, 20, ModernMenuUI.Muted);
-            _lan = ModernMenuUI.Button(content, "LAN / IP", .48f, .86f, .24f, .10f, () => ChangeTransport(CoopTransport.Lan));
-            _steam = ModernMenuUI.Button(content, "Spacewar", .75f, .86f, .25f, .10f, () => ChangeTransport(CoopTransport.Spacewar));
-            _name = ModernField(content, "Player name", 0, .63f, .46f, string.IsNullOrWhiteSpace(_settings.CoopDisplayName.Value) ? Environment.UserName : _settings.CoopDisplayName.Value, 32);
-            _address = ModernField(content, "Host IP / name", .53f, .63f, .47f, _settings.SpectatorHostIP.Value, 253);
-            _port = ModernField(content, "TCP port", .53f, .45f, .47f, _settings.HostPort.Value.ToString(), 5);
-            _lobby = ModernField(content, "Lobby ID", .53f, .63f, .47f, _settings.SpacewarLobbyId.Value == 0 ? "" : _settings.SpacewarLobbyId.Value.ToString(), 20);
-            ModernMenuUI.Text(content, "The host controls story progression.\nBoth players need the same mod version.", 0, .44f, .47f, .15f, 21, ModernMenuUI.Muted);
-            _host = ModernMenuUI.Button(content, "Host game", 0, .30f, .30f, .105f, () => Connect(false), true);
-            _join = ModernMenuUI.Button(content, "Join game", .35f, .30f, .30f, .105f, () => Connect(true));
-            _stop = ModernMenuUI.Button(content, "Disconnect", .70f, .30f, .30f, .105f, Stop);
-            _status = ModernMenuUI.Text(content, "", 0, .12f, 1, .15f, 22, ModernMenuUI.Muted);
-            _copy = ModernMenuUI.Button(content, "Copy lobby ID", 0, 0, .32f, .10f, () => GUIUtility.systemCopyBuffer = _server.SpacewarLobbyId.ToString());
-            _story = ModernMenuUI.Button(content, "Start story", .65f, 0, .35f, .10f, () => { if (_server.IsRunning) { SetOpen(false); _menu.NewGame(); } }, true);
-            _resume = ModernMenuUI.Button(content, "Resume", .34f, 0, .29f, .10f, () => { if (_checkpoints.Resume()) SetOpen(false); });
+            if (_sky != null) UnityEngine.Object.Destroy(_sky);
+            _sky = NightSky.Create(full);
+            var frame = ModernMenuUI.Rect(full, "Menu frame", .065f, .036f, .87f, .928f);
+            var overline = ModernMenuUI.Text(frame, "F E A R S   T O   F A T H O M     /     C O - O P", 0,.923f,.52f,.044f,16,ModernMenuUI.Accent);
+            overline.fontStyle = FontStyle.Bold;
+            var title = ModernMenuUI.Text(frame, "WOODBURY GETAWAY", -.003f,.808f,.62f,.12f,51);
+            if (_titleFont == null) _titleFont = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 52);
+            title.font = _titleFont;
+            ModernMenuUI.Text(frame, "TWO PLAYERS    /    v" + Protocol.PluginVersion, .66f,.807f,.34f,.045f,16,ModernMenuUI.Muted).alignment = TextAnchor.MiddleRight;
+            _tabCoop = ModernMenuUI.Button(frame, "Multiplayer", 0,.715f,.161f,.063f, () => ShowCharacter(false));
+            _tabCharacter = ModernMenuUI.Button(frame, "Character", .169f,.715f,.153f,.063f, () => ShowCharacter(true));
+            _back = ModernMenuUI.Button(frame, "Back    Esc", .855f,.715f,.145f,.063f, () => SetOpen(false));
+            ModernMenuUI.Panel(frame, "Rule", 0,.692f,1,.002f,ModernMenuUI.Divider);
+            var page = ModernMenuUI.Rect(frame, "Co-op", 0,.017f,1,.65f);
+            _coopPage = page.gameObject;
+            var connection = ModernMenuUI.Panel(page, "Session", 0,0,.49f,1,ModernMenuUI.Card);
+            var content = ModernMenuUI.Rect(connection, "Connection controls", .055f,.06f,.89f,.88f);
+            _sessionTitle = ModernMenuUI.Text(content, "CONNECTION", 0,.882f,.385f,.105f,17,ModernMenuUI.Muted);
+            _lan = ModernMenuUI.Button(content, "LAN / IP", .39f,.875f,.268f,.116f, () => ChangeTransport(CoopTransport.Lan));
+            _steam = ModernMenuUI.Button(content, "Spacewar", .677f,.875f,.323f,.116f, () => ChangeTransport(CoopTransport.Spacewar));
+            _name = ModernField(content, "Player name", 0,.638f,1, string.IsNullOrWhiteSpace(_settings.CoopDisplayName.Value) ? Environment.UserName : _settings.CoopDisplayName.Value,32);
+            _lobby = ModernField(content, "Lobby ID  /  optional with an invite", 0,.432f,1, _settings.SpacewarLobbyId.Value == 0 ? "" : _settings.SpacewarLobbyId.Value.ToString(),20);
+            _copy = ModernMenuUI.Button(content, "Copy lobby ID", 0,.442f,1,.125f, () => GUIUtility.systemCopyBuffer = _server.SpacewarLobbyId.ToString());
+            _host = ModernMenuUI.Button(content, "Host game", 0,.261f,.485f,.126f, () => Connect(false),true);
+            _join = ModernMenuUI.Button(content, "Join game", .515f,.261f,.485f,.126f, () => Connect(true));
+            _stop = ModernMenuUI.Button(content, "Disconnect", 0,.261f,.45f,.126f,Stop);
+            _story = ModernMenuUI.Button(content, "Start story", .475f,.261f,.525f,.126f, () => { if (_server.IsRunning) { SetOpen(false); _menu.NewGame(); } },true);
+            _resume = ModernMenuUI.Button(content, "Resume", 0,.104f,1,.116f, () => { if (_checkpoints.Resume()) SetOpen(false); });
+            _status = ModernMenuUI.Text(content, "", 0,-.013f,1,.22f,19,ModernMenuUI.Muted);
+            _hint = ModernMenuUI.Text(content, "", 0,.408f,1,.183f,20,ModernMenuUI.Muted);
+            var lan = ModernMenuUI.Panel(page, "Local network", .51f,0,.49f,1,ModernMenuUI.Card);
+            _lanPage = lan.gameObject;
+            var network = ModernMenuUI.Rect(lan,"Address",.055f,.06f,.89f,.88f);
+            ModernMenuUI.Text(network,"LOCAL NETWORK",0,.882f,.7f,.105f,17,ModernMenuUI.Muted);
+            _address = ModernField(network,"Host IP / name",0,.638f,.71f,_settings.SpectatorHostIP.Value,253);
+            _port = ModernField(network,"TCP port",.755f,.638f,.245f,_settings.HostPort.Value.ToString(),5);
+            ModernMenuUI.Panel(network,"Rule",0,.55f,1,.003f,ModernMenuUI.Divider);
+            ModernMenuUI.Text(network,"01    Host",0,.405f,1,.095f,19,ModernMenuUI.Accent);
+            ModernMenuUI.Text(network,"Share your local IP address and port with your partner.",0,.275f,1,.135f,19);
+            ModernMenuUI.Text(network,"02    Guest",0,.151f,1,.095f,19,ModernMenuUI.Accent);
+            ModernMenuUI.Text(network,"Enter the host’s address above and choose Join game.",0,.015f,1,.135f,19);
+            BuildFriends(page);
             BuildCharacterPage(frame);
             _characterPage.SetActive(false); _panel.SetActive(false);
         }
         private Field ModernField(Transform parent, string label, float x, float y, float width, string value, int limit)
         {
             var input = ModernMenuUI.Field(parent, label, x, y, width, value, limit);
-            return new Field { Root = input.transform.parent.gameObject, Read = () => input.text, Write = s => input.text = s };
+            return new Field { Input = input, Root = input.transform.parent.gameObject, Read = () => input.text, Write = s => input.text = s };
         }
         private void BuildCharacterPage(Transform frame)
         {
-            var page = ModernMenuUI.Rect(frame, "Character", .24f, .035f, .74f, .71f); _characterPage = page.gameObject;
+            var page = ModernMenuUI.Rect(frame, "Character", .075f, .005f, .85f, .675f); _characterPage = page.gameObject;
             var preview = ModernMenuUI.Panel(page, "Preview", 0, .13f, .37f, .87f, ModernMenuUI.Card);
             var viewport = ModernMenuUI.Rect(preview, "Portrait viewport", .025f, .15f, .95f, .82f);
             var image = ModernMenuUI.Rect(viewport, "Live character", 0, 0, 1, 1);
@@ -231,8 +265,7 @@ namespace WoodburySpectatorSync.UI
             { CharacterProfile.TryParse(_settings.CharacterAppearance.Value, out var profile); _draft.Begin(profile); RefreshCharacter(); }
             if (!show) _draft.Discard();
             _characterPage.SetActive(show); _coopPage.SetActive(!show);
-            _tabCoop.GetComponent<Image>().color = show ? new Color(.14f,.17f,.19f) : ModernMenuUI.Accent;
-            _tabCharacter.GetComponent<Image>().color = show ? ModernMenuUI.Accent : new Color(.14f,.17f,.19f);
+            Highlight(_tabCoop, !show); Highlight(_tabCharacter, show);
             _preview.Update(_draft.Value, show && IsOpen); if (show) _portrait.texture = _preview.Texture;
         }
         private void CycleCharacter(int slot, int step) { _draft.Cycle(slot, step); RefreshCharacter(); }
@@ -246,10 +279,24 @@ namespace WoodburySpectatorSync.UI
         private void RefreshCharacter()
         { for (int i = 0; i < _characterValues.Length; i++) _characterValues[i].text = CharacterProfile.Choices[i][_draft.Value.Get(i)]; }
 
-        private void ChangeTransport(CoopTransport transport)
-        { if (_server.IsRunning || _client.IsRunning) return; _settings.Transport.Value = transport; _error = null; }
+        private static void Caption(Button button, string caption)
+        {
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label.text != caption) label.text = caption;
+        }
 
-        private void Connect(bool joining)
+        private static void Highlight(Button button, bool selected)
+        {
+            button.image.color = selected ? ModernMenuUI.Accent : ModernMenuUI.ButtonFill;
+            button.GetComponentInChildren<Text>(true).color = selected ? ModernMenuUI.Ink : ModernMenuUI.Paper;
+            var colors = button.colors;
+            if (colors.disabledColor != Color.white) { colors.disabledColor = Color.white; button.colors = colors; }
+        }
+
+        private void ChangeTransport(CoopTransport transport)
+        { if (_server.IsRunning || _client.IsRunning) return; _settings.Transport.Value = transport; _error = null; if (transport == CoopTransport.Lan) CloseFriends(); }
+
+        private void Connect(bool joining, SteamInvitation invitation = null)
         {
             if (_server.IsRunning || _client.IsRunning) return;
             bool steam = _settings.Transport.Value == CoopTransport.Spacewar;
@@ -258,12 +305,27 @@ namespace WoodburySpectatorSync.UI
             if (steam) _settings.SpacewarLobbyId.Value = lobby;
             else { _settings.HostPort.Value = port; _settings.SpectatorHostIP.Value = _address.Read().Trim(); }
             _settings.ModeSetting.Value = joining ? Mode.CoopClient : Mode.CoopHost;
-            try { if (joining) _client.Connect(); else _server.Start(); }
+            try
+            {
+                if (steam && _standby != null && _standby.SocialFailed) CloseFriends();
+                var standby = steam ? _standby : null;
+                if (invitation != null && (standby == null || standby.Invitation != invitation || invitation.Lobby != lobby))
+                { _error = "Invite expired. Ask the host for another."; return; }
+                if (joining) _client.Connect(standby, invitation?.Host.Id ?? 0);
+                else _server.Start(standby);
+                if (_server.IsRunning || _client.IsRunning) _standby = null; // Ownership moved to the transport.
+            }
             catch (Exception ex) { _error = ex.Message; }
             _log?.Invoke("NativeMultiplayerMenu action=" + (joining ? "join" : "host") + " transport=" + _settings.Transport.Value);
         }
 
-        private void Stop() { _server.Stop(); _client.Disconnect(); _error = null; }
+        internal void ToggleSession(bool joining)
+        {
+            if (_server.IsRunning || _client.IsRunning) Stop();
+            else Connect(joining);
+        }
+
+        private void Stop() { _server.Stop(); _client.Disconnect(); CloseFriends(); _error = null; }
 
         public void SetOpen(bool open)
         {
@@ -280,6 +342,7 @@ namespace WoodburySpectatorSync.UI
             }
             else
             {
+                CloseFriends();
                 _draft.Discard(); _preview.Update(_draft.Value, false);
                 _panel.SetActive(false); _menu.mmButtonsPanel.gameObject.SetActive(_buttonsWereActive);
                 if (_menu.f2fintroPanel != null) _menu.f2fintroPanel.gameObject.SetActive(_introWasActive);
@@ -434,6 +497,9 @@ namespace WoodburySpectatorSync.UI
         public void Dispose()
         {
             if (IsOpen) SetOpen(false);
+            CloseFriends();
+            if (_sky != null) UnityEngine.Object.Destroy(_sky);
+            if (_titleFont != null) UnityEngine.Object.Destroy(_titleFont);
             _preview.Dispose();
             if (_entry != null) UnityEngine.Object.Destroy(_entry.gameObject); if (_panel != null) UnityEngine.Object.Destroy(_panel);
         }

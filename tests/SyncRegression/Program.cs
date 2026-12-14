@@ -20,8 +20,17 @@ static class Program
             try
             {
                 var clock=System.Diagnostics.Stopwatch.StartNew();
-                using(var stream=new SpacewarStream(args[1],true,0,Console.WriteLine,Console.WriteLine))
+                using(var stream=new SpacewarStream(args[1],Console.WriteLine))
                 {
+                    bool WaitFor(Func<bool> done) => System.Threading.SpinWait.SpinUntil(() => done() || stream.SocialFailed, 15000) && !stream.SocialFailed;
+                    if(!WaitFor(() => stream.SocialReady) || !stream.RefreshFriends() || !WaitFor(() => stream.HasList))
+                        throw new IOException("Steam roster unavailable. " + stream.SocialMessage);
+                    Console.WriteLine("Idle friends response complete. Nonempty: " + (stream.Friends.Length > 0));
+                    stream.StartSession(true,0,Console.WriteLine);
+                    if(!WaitFor(() => stream.CanInvite) || !stream.RefreshFriends() || !WaitFor(() => !stream.LoadingFriends) || stream.SocialMessage != null)
+                        throw new IOException("Could not refresh friends while hosting. " + stream.SocialMessage);
+                    Console.WriteLine("Hosting friends refresh complete. Invite control available: " + stream.CanInvite);
+                    clock.Restart();
                     try { stream.WaitForPeer(()=>clock.Elapsed.TotalSeconds<15); }
                     catch(OperationCanceledException) { }
                     Console.WriteLine("Native lobby ID: " + stream.LobbyId);

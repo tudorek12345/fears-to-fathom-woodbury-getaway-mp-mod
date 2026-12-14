@@ -23,9 +23,10 @@ namespace WoodburySpectatorSync.Coop
         private Stream _stream;
         private bool _useSpacewar;
         private SpacewarStream _spacewar;
+        internal SpacewarStream SteamSession => Volatile.Read(ref _spacewar);
         public string ConnectionStatus { get; private set; } = string.Empty;
         public string LastDisconnectReason { get; private set; } = string.Empty;
-        public ulong SpacewarLobbyId => _spacewar?.LobbyId ?? 0;
+        public ulong SpacewarLobbyId => SteamSession?.LobbyId ?? 0;
         private Thread _acceptThread;
         private Thread _sendThread;
         private Thread _receiveThread;
@@ -94,13 +95,23 @@ namespace WoodburySpectatorSync.Coop
             UpdateHostTransform(state);
         }
 
-        public void Start()
+        private void ReportSteam(string text) { ConnectionStatus = text; _logger.LogInfo(text); }
+
+        public void Start() => Start(null);
+
+        internal void Start(SpacewarStream standby)
         {
             if (_running) return;
             JoinWorker(_acceptThread); JoinWorker(_sendThread); JoinWorker(_receiveThread);
             LastDisconnectReason = string.Empty;
             ConnectionStatus = string.Empty;
 
+            if (standby != null)
+            {
+                if (_settings.Transport.Value != CoopTransport.Spacewar) throw new InvalidOperationException("Select Spacewar first.");
+                standby.StartSession(true, 0, ReportSteam);
+                _spacewar = standby;
+            }
             _running = true;
             _clientConnected = false;
             var bindIp = ParseBindIp(_settings.HostBindIP.Value);
@@ -219,9 +230,9 @@ namespace WoodburySpectatorSync.Coop
                     Stream connection;
                     if (_useSpacewar)
                     {
-                        var steam = new SpacewarStream(Path.Combine(BepInEx.Paths.PluginPath, "Spacewar"), true, 0,
-                            text => { ConnectionStatus = text; _logger.LogInfo(text); }, line => _logger.LogInfo(line));
-                        _spacewar = steam;
+                        var steam = _spacewar ?? new SpacewarStream(Path.Combine(BepInEx.Paths.PluginPath, "Spacewar"), true, 0,
+                            ReportSteam, line => _logger.LogInfo(line));
+                        Volatile.Write(ref _spacewar, steam);
                         try { steam.WaitForPeer(() => _running); }
                         catch
                         {

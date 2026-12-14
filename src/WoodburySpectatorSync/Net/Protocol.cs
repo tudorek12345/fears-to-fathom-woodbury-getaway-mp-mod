@@ -773,7 +773,7 @@ namespace WoodburySpectatorSync.Net
     {
         public const uint Magic = 0x57535331; // "WSS1"
         public const ushort Version = 9;
-        public const string PluginVersion = "0.4.51";
+        public const string PluginVersion = "0.4.52";
         public const int MaxPayloadBytes = 1024 * 1024;
 
         public static byte[] BuildFrame(byte[] payload)

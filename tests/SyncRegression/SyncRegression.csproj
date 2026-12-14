@@ -23,6 +23,7 @@
     <Compile Include="../../src/WoodburySpectatorSync/Net/Protocol.cs" Link="Protocol.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Net/TcpFraming.cs" Link="TcpFraming.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Net/SpacewarWire.cs" Link="SpacewarWire.cs" />
+    <Compile Include="../../src/WoodburySpectatorSync/Net/SpacewarFriends.cs" Link="SpacewarFriends.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Net/SpacewarStream.cs" Link="SpacewarStream.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Coop/PlayerPoseStream.cs" Link="PlayerPoseStream.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Coop/LimbPoseMath.cs" Link="LimbPoseMath.cs" />

@@ -18,7 +18,7 @@ try {
         throw 'Spacewar output isolation probe timed out'
     }
     if ($process.ExitCode -ne 0) { throw "Spacewar output isolation probe failed: $diagnostics" }
-    $expected = [byte[]]@(9,0,0,0,6,0,109,0,120,86,52,18,1)
+    $expected = [byte[]]@(9,0,0,0,7,0,109,0,120,86,52,18,1)
     $actual = $buffer.ToArray()
     if ($actual.Length -ne $expected.Length) {
         throw "Binary IPC pipe contains diagnostic output: expected $($expected.Length) bytes, got $($actual.Length)"
