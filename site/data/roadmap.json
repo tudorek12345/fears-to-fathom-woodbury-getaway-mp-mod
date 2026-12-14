@@ -118,6 +118,10 @@
   ],
   "recentCommits": [
     {
+      "sha": "fdc4162",
+      "subject": "Wait for the Pages upload and isolate deployment retries"
+    },
+    {
       "sha": "4419775",
       "subject": "Publish v0.4.52 with the Steam invite guide, menu captures and verified Windows bundle"
     },
@@ -144,10 +148,6 @@
     {
       "sha": "9612eca",
       "subject": "Release 0.4.51 with shared Ouija, item grips and Spacewar connection fixes"
-    },
-    {
-      "sha": "4aa6c84",
-      "subject": "Fix UTF-8 Spacewar startup"
     }
   ]
 }
