@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shorten the README and point players to the official website for the bundled mod. Keep the download link and build number in the automatic refresh and publish the same v0.4.51 archive on GitHub Releases.
+
 - Allow packaging the exact DLL used by the game probes after a commit changes Source Link metadata. This path requires a matching full scene sweep, checks every supplied report hash and runs the regression suite.
 
 - Publish the 0.4.51 test overlay with release notes, installation instructions and a validation report. Refresh the Pages site with original winter artwork, responsive navigation, a screenshot viewer, connection guides, checksum copy, feature search, a separate Dark Cabin entry and a manifest-driven build summary.

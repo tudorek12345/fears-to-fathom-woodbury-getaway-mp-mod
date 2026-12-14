@@ -1,17 +1,15 @@
 Woodbury Co-op 0.4.51 / protocol 9 - development test build
 
-Download:
-https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-latest.7z
-Build version, checksums, and validation status:
-https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/build-info.json
+Both players must download the same bundled mod from the official website.
+https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
 
 Each player needs their own valid Windows game installation.
 BepInEx 5 Mono is included in the all-in-one package.
 
-1. Extract the archive CONTENTS into the game root.
+1. Back up your custom mod config if you have one.
+2. Extract the contents of the .7z into the game folder.
    winhttp.dll, doorstop_config.ini and BepInEx must sit beside
    Fears to Fathom - Woodbury Getaway.exe, with no extra build folder.
-2. Back up a custom mod config before replacing it with the test config.
 3. Click Multiplayer above Episodes in the native main menu, or press F11.
 4. LAN / IP: enter the host IP; TCP 27055 and UDP 27056 must be reachable.
    Spacewar: run Steam under separate accounts on two PCs and choose Spacewar

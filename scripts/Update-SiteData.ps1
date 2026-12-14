@@ -13,8 +13,8 @@
       - site/data/sync-status.json   (meta.plugin / lastCommit / lastUpdated)
       - site/data/roadmap.json       (recentCommits)
       - site/badges/coverage.svg     (a tiny static "X% built" SVG badge)
-      - STATUS.md                    (a markdown snapshot for README inclusion)
-      - README.md                    (between <!-- AUTO:STATUS-BEGIN --> markers)
+      - STATUS.md                    (detailed build and validation status)
+      - README.md                    (official download link and current build)
 
     Content fields (scenes[*].percent, scenes[*].synced, etc.) are NOT touched.
     Those are human-edited.
@@ -141,22 +141,17 @@ function New-StatusSnapshot {
     Add-Content -LiteralPath $OutPath -Value "`n" -Encoding UTF8 -NoNewline
 }
 
-function Update-ReadmeSnapshot {
-    param([string]$ReadmePath, [string]$SnapshotPath, [string]$BadgeRelPath, [string]$LiveUrl)
+function Update-ReadmeDownload {
+    param([string]$ReadmePath, [string]$PluginVersion, [string]$LiveUrl)
     if (-not (Test-Path -LiteralPath $ReadmePath)) {
         Write-Warning "$ReadmePath not found; skipping README inject"
         return
     }
-    if (-not (Test-Path -LiteralPath $SnapshotPath)) {
-        Write-Warning "$SnapshotPath not found; skipping README inject"
-        return
-    }
-    $snapshot = Get-Content -LiteralPath $SnapshotPath -Raw -Encoding UTF8
-    $readme   = Get-Content -LiteralPath $ReadmePath   -Raw -Encoding UTF8
+    $readme = Get-Content -LiteralPath $ReadmePath -Raw -Encoding UTF8
 
     $block = "<!-- AUTO:STATUS-BEGIN -->`n"
-    $block += "[Live status & roadmap]($LiveUrl)`n`n"
-    $block += $snapshot.TrimEnd("`r","`n") + "`n"
+    $block += "**[Download the bundled mod from the official website]($LiveUrl)**`n`n"
+    $block += "Both players must install the same test build (**v$PluginVersion**). BepInEx is included.`n"
     $block += "<!-- AUTO:STATUS-END -->"
 
     if ($readme -match "(?s)<!--\s*AUTO:STATUS-BEGIN\s*-->.*?<!--\s*AUTO:STATUS-END\s*-->") {
@@ -242,9 +237,9 @@ Write-Host "-> Writing STATUS.md snapshot..."
 $statusMdPath = "STATUS.md"
 New-StatusSnapshot -Meta $sync.meta -Scenes $sync.scenes -OutPath $statusMdPath
 
-Write-Host "-> Updating README.md status block..."
+Write-Host "-> Updating README.md download link..."
 $liveUrl = "https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/"
-Update-ReadmeSnapshot -ReadmePath "README.md" -SnapshotPath $statusMdPath -BadgeRelPath "site/badges/coverage.svg" -LiveUrl $liveUrl
+Update-ReadmeDownload -ReadmePath "README.md" -PluginVersion $package.plugin -LiveUrl $liveUrl
 
 Write-Host ""
 Write-Host "Done." -ForegroundColor Green
