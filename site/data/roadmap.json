@@ -118,6 +118,10 @@
   ],
   "recentCommits": [
     {
+      "sha": "4419775",
+      "subject": "Publish v0.4.52 with the Steam invite guide, menu captures and verified Windows bundle"
+    },
+    {
       "sha": "e7300e4",
       "subject": "Wait for paired Unity processes to exit between smoke tests"
     },
@@ -144,10 +148,6 @@
     {
       "sha": "4aa6c84",
       "subject": "Fix UTF-8 Spacewar startup"
-    },
-    {
-      "sha": "4e9b736",
-      "subject": "Expose transport test failures"
     }
   ]
 }
