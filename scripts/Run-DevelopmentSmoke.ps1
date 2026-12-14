@@ -42,7 +42,16 @@ try {
 finally {
     foreach ($name in $prior.Keys) { [Environment]::SetEnvironmentVariable($name,$prior[$name],'Process') }
     if ($launch) {
-        foreach ($processId in @($launch.HostPid,$launch.ClientPid)) { $process = Get-Process -Id $processId -ErrorAction SilentlyContinue; if ($process -and $process.Path -eq $launch.ExePath) { Stop-Process -Id $processId -Force } }
+        # Unity can still hold logs, PlayerPrefs and the helper for several seconds after Stop-Process.
+        $children = foreach ($processId in @($launch.HostPid,$launch.ClientPid)) {
+            $process = Get-Process -Id $processId -ErrorAction SilentlyContinue
+            if ($process -and $process.Path -eq $launch.ExePath) {
+                Stop-Process -InputObject $process -Force -PassThru
+            }
+        }
+        foreach ($child in $children) {
+            if (-not $child.WaitForExit(15000)) { $failure = "Game process $($child.Id) did not finish shutting down." }
+        }
         foreach ($file in @($launch.HostSessionLog,$launch.ClientSessionLog,$launch.HostUnityLog,$launch.ClientUnityLog)) { if ($file -and (Test-Path $file)) { Copy-Item $file $run } }
     }
     if (Test-Path $prefs) { foreach ($name in (Get-Item $prefs).GetValueNames()) { if ($names -notcontains $name) { Remove-ItemProperty -LiteralPath $prefs -Name $name } } }

@@ -89,9 +89,14 @@ catch { $failure = $_.Exception.Message }
 finally {
     foreach ($key in $probeEnvironmentBefore.Keys) { [Environment]::SetEnvironmentVariable($key, $probeEnvironmentBefore[$key], 'Process') }
     if ($launch) {
-        foreach ($processId in @($launch.HostPid,$launch.ClientPid)) {
+        $children = foreach ($processId in @($launch.HostPid,$launch.ClientPid)) {
             $proc = Get-Process -Id $processId -ErrorAction SilentlyContinue
-            if ($proc -and $proc.Path -eq $launch.ExePath) { Stop-Process -Id $processId -Force }
+            if ($proc -and $proc.Path -eq $launch.ExePath) {
+                Stop-Process -InputObject $proc -Force -PassThru
+            }
+        }
+        foreach ($child in $children) {
+            if (-not $child.WaitForExit(15000)) { $failure = "Game process $($child.Id) did not finish shutting down." }
         }
         foreach ($path in @($launch.HostSessionLog,$launch.ClientSessionLog,$launch.HostUnityLog,$launch.ClientUnityLog)) {
             if ($path -and (Test-Path -LiteralPath $path)) { Copy-Item -LiteralPath $path -Destination $runDir }

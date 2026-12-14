@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Wait for the paired Unity test processes to exit before copying logs and restoring preferences. Running the next smoke test immediately could otherwise report that the game was still open.
+
 - Add Steam friend search by name or ID, presence, paging, refresh, host invitations, and explicit accept or decline to Spacewar in 0.4.52. Reuse the idle Steam helper when connecting. Verify the advertised host against the actual owner, check the exact build and isolate optional invite failures from gameplay. Bundle IPC 7 with protocol 9.
 - Redesign Multiplayer and Character with a dark forest skyline, clearer session controls and a separate friend list. Add host invitations and scrolling to the F11 overlay. Keep hotkeys on the active menu connection and identify Spacewar correctly in guest logs.
 - Test the friend list, declined and failed invites, duplicate callbacks, invalid owners and paired invitation through handshake and game traffic. Extend the single-account Steam probe to check friends before and after hosting.
