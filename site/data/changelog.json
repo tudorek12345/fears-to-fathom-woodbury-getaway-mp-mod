@@ -1,34 +1,44 @@
 {
   "unreleased": {
-    "label": "0.4.51 · Co-op test build",
-    "rangeNote": "Changes since public build 0.4.49, including the 0.4.50 development work. Both players need the full protocol 9 package.",
+    "label": "0.4.52 · Steam friends and invitations",
+    "rangeNote": "Both players need the full Windows package, including the updated Spacewar helper.",
     "groups": [
       {
-        "section": "Ouija and shared objects",
+        "section": "Invite a friend",
         "bullets": [
-          "Both mice guide the planchette during open questions. The table camera, lights, scripted answers, second round, scare and exit follow the host.",
-          "The guest can request nearby interactions. Cups, lids and vending cans keep their identity after pickup. Shared inventory shows what the host is holding."
+          "Select Spacewar in Multiplayer. Search Steam friends by name or Steam ID, see who is online and send an invitation from your lobby.",
+          "Guests can accept or decline before connecting. Lobby IDs and LAN still work. An unsuccessful invitation leaves the lobby open."
         ]
       },
       {
-        "section": "Movement and story",
+        "section": "After dark",
         "bullets": [
-          "Travelers turn, walk and sprint with foot contact, bend their fingers and support wide props with both hands.",
-          "F12 toggles passenger seats. F5 opens freecam and named checkpoint controls. Driver visibility, credits, death sequences and restaurant performance received fixes.",
-          "The typing game can keep Office NPCs attached without interrupting the scene handshake."
+          "A moonlit forest frames Multiplayer and Character. Connection controls sit beside the friends list.",
+          "Hosts can also search and invite from F11 in the story. The panel now scrolls on smaller displays."
         ]
       },
       {
-        "section": "Spacewar and setup",
+        "section": "Testing",
         "bullets": [
-          "Startup retries a missed packet. Eligible initial 5008 failures get one relay retry in the existing lobby. Reconnecting clears stale guest state.",
-          "A live Steam lobby and relay readiness passed on one PC. Two-account gameplay still needs verification.",
-          "The new setup guide includes LAN and Spacewar instructions, version and checksum details, capture previews and searchable features."
+          "One Steam account loaded friends and hosted a lobby. Two local helpers tested the invitation and handshake. Live delivery and Internet play between two accounts still need testing."
         ]
       }
     ]
   },
   "history": [
+    {
+      "version": "0.4.51 · Shared Ouija, item grips and reconnects",
+      "bullets": [
+        "Both mice guide the planchette during open questions. The table camera, lights, scripted answers, second round, scare and exit follow the host.",
+        "The guest can request nearby interactions. Cups, lids and vending cans keep their identity after pickup. Shared inventory shows what the host is holding.",
+        "Travelers turn, walk and sprint with foot contact, bend their fingers and support wide props with both hands.",
+        "F12 toggles passenger seats. F5 opens freecam and named checkpoint controls. Driver visibility, credits, death sequences and restaurant performance received fixes.",
+        "The typing game can keep Office NPCs attached without interrupting the scene handshake.",
+        "Startup retries a missed packet. Eligible initial 5008 failures get one relay retry in the existing lobby. Reconnecting clears stale guest state.",
+        "A live Steam lobby and relay readiness passed on one PC. Two-account gameplay still needs verification.",
+        "The new setup guide includes LAN and Spacewar instructions, version and checksum details, capture previews and searchable features."
+      ]
+    },
     {
       "version": "Checkpoints, tools and movement (0.4.50)",
       "bullets": [

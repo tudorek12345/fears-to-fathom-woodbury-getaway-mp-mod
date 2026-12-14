@@ -1,17 +1,17 @@
 {
   "meta": {
-    "plugin": "0.4.51",
+    "plugin": "0.4.52",
     "protocol": 9,
     "bepInEx": "5 (Mono)",
     "targetFramework": "net472",
-    "lastCommit": "9612eca \"Release 0.4.51 with shared Ouija, item grips and Spacewar connection fixes\"",
+    "lastCommit": "ae5a132 \"Add Steam friend search, invitations and moonlit multiplayer menus in 0.4.52\"",
     "lastUpdated": "2026-12-14",
     "overallPercent": 76,
     "headline": "Co-op for Fears to Fathom: Woodbury Getaway",
-    "subhead": "Bring a friend to Woodbury. Ride together, share items and guide the Ouija board in this unofficial two-player mod for Windows.",
+    "subhead": "Invite a Steam friend or play over LAN. Share items, explore the cabin and guide the Ouija board together in this unofficial Windows mod.",
     "repo": "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod",
     "download": {
-      "label": "Woodbury Co-op 0.4.51 test build",
+      "label": "Woodbury Co-op 0.4.52 test build",
       "url": "downloads/woodbury-coop-latest.7z",
       "sizeMb": 7.9,
       "protocol": 9,
@@ -28,9 +28,9 @@
     },
     "validation": {
       "lastGameplayEvidence": "2026-12-14",
-      "gameplayEvidenceVersion": "0.4.51",
+      "gameplayEvidenceVersion": "0.4.52",
       "currentBuildGameplay": "One PC with paired game processes. See the validation report for exact routes and exceptions.",
-      "note": "The Steam host reached lobby creation and relay readiness. A second account, full playthrough and reconnection during a real session remain unverified."
+      "note": "Steam loaded friends, hosted a lobby and reached relay readiness on one account. Invitation delivery on two accounts, a full story run and live reconnection still need testing."
     }
   },
   "scenes": [

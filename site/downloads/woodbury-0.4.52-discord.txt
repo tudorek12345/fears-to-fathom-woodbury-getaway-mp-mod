@@ -1,0 +1,21 @@
+**Woodbury Getaway Co-op v0.4.52 • Steam friends & invitations**
+
+You can now invite a Steam friend right from Woodbury.
+
+**How to play**
+1. Both players download the full v0.4.52 bundle and open **Multiplayer → Spacewar** on separate Steam accounts.
+2. Choose **Host game**, search for your friend by name or Steam ID and click **Invite**.
+3. Your friend stays on that screen and clicks **Accept invite**. Once connected, choose **Start story** or **Resume**.
+
+**What’s new**
+• Search, online status, pages and **Refresh** for your Steam friends. Hosts can also invite from **F11** during the story.
+• Accept or decline in-game. Invitations expire after two minutes. Failed sends leave the lobby open. You can still use a lobby ID or LAN.
+• A darker Multiplayer and Character menu with a moonlit forest, clearer connection controls and a scrolling F11 panel.
+• The helper checks the inviter, lobby owner and build. A new lobby needs a new invite.
+
+**Update both PCs** with the whole archive, including the new Spacewar folder. BepInEx is included. Back up your custom settings first.
+
+**Testing** • One Steam account loaded friends and hosted a lobby. Two local test helpers exercised invitations and game traffic. Live two-account delivery, Internet play and the reported early disconnect still need testing.
+
+**Download the bundle**
+https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/

@@ -58,7 +58,7 @@
     {
       "name": "Co-op setup UI",
       "status": "done",
-      "note": "Native Multiplayer entry opens modern Co-op and Character pages. LAN/Spacewar, Host/Join, lobby copying, Disconnect, Start story and named Resume are available. Character retains rotating body/face previews and Apply/Discard."
+      "note": "The moonlit Multiplayer menu puts session controls beside Steam friends or LAN settings. Character offers a rotating preview, Apply and Discard. Hosts can also invite from F11 in the story."
     },
     {
       "name": "Cabin Mike sync",
@@ -108,7 +108,7 @@
     {
       "name": "Spacewar via Steam",
       "status": "partial",
-      "note": "App ID 480 uses a separate helper. A real lobby and relay readiness passed on one account. Local peer tests cover packet exchange. Two-account play and a reported disconnect still need verification."
+      "note": "Search Steam friends by name or ID, refresh presence and invite from an open lobby. Guests can accept, decline or use a lobby ID. The isolated App ID 480 helper checks the inviter and build. Real two-account delivery and the reported disconnect still need testing."
     },
     {
       "name": "Credits / typing-game presentation",

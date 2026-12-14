@@ -122,7 +122,7 @@
     <div class="rec-badge" aria-hidden="true"><span class="rec-dot"></span>REC <span id="rec-time">00:00:00</span></div>
     <div class="series">Fears to Fathom <span>/</span> Episode 05</div>
     <h1 id="main-title">Woodbury<br>Getaway <em>Co-op</em></h1>
-    <p id="hero-subhead">Bring a friend to Woodbury. Explore together, share items and guide the Ouija board in this unofficial two-player mod for Windows.</p>
+    <p id="hero-subhead">Invite a Steam friend or play over LAN. Share items, explore the cabin and guide the Ouija board together in this unofficial Windows mod.</p>
     <div class="actions">
       <a class="download" id="hero-repo" href="downloads/woodbury-coop-latest.7z" download><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download test build</span></a>
       <a href="#source" class="guide">Setup guide <span aria-hidden="true">↓</span></a>
@@ -141,12 +141,14 @@
       </div>
     </header>
     <div id="shots" class="shot-grid" tabindex="0" aria-label="Development screenshots">
+      <figure class="shot"><a href="assets/showcase/052/invite.png"><img src="assets/showcase/052/invite.png" alt="Find a Steam friend" loading="lazy" width="1280" height="720"></a><figcaption><strong>Find a Steam friend</strong>Search by name or Steam ID and invite from the lobby. Demo names and lobby.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/052/accept.png"><img src="assets/showcase/052/accept.png" alt="An invitation arrives" loading="lazy" width="1280" height="720"></a><figcaption><strong>An invitation arrives</strong>Accept or decline in Multiplayer. This screen uses a simulated invite.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/051/ouija-host.png"><img src="assets/showcase/051/ouija-host.png" alt="The Ouija board" loading="lazy" width="1280" height="720"></a><figcaption><strong>The Ouija board</strong>Host view during a paired test at the basement table.</figcaption></figure>
-      <figure class="shot"><a href="assets/showcase/051/character-outfit.png"><img src="assets/showcase/051/character-outfit.png" alt="The winter traveler" loading="lazy" width="1280" height="720"></a><figcaption><strong>The winter traveler</strong>Try on an outfit in the Character tab before joining.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/052/character-outfit.png"><img src="assets/showcase/052/character-outfit.png" alt="Character preview" loading="lazy" width="1280" height="720"></a><figcaption><strong>Character preview</strong>Try on an outfit in the Character tab before joining.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/050/cabin-client.png"><img src="assets/showcase/050/cabin-client.png" alt="The drive to the cabin" loading="lazy" width="1280" height="720"></a><figcaption><strong>The drive to the cabin</strong>The guest’s view during driving dialogue in the Cabin chapter. Captured in 0.4.50.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/051/ouija-client.png"><img src="assets/showcase/051/ouija-client.png" alt="The guest’s view" loading="lazy" width="1280" height="720"></a><figcaption><strong>The guest’s view</strong>The guest follows the same planchette in the basement test.</figcaption></figure>
-      <figure class="shot"><a href="assets/showcase/051/coop-menu.png"><img src="assets/showcase/051/coop-menu.png" alt="Multiplayer menu" loading="lazy" width="1280" height="720"></a><figcaption><strong>Multiplayer menu</strong>Host or join over LAN or Spacewar from the main menu.</figcaption></figure>
-      <figure class="shot"><a href="assets/showcase/051/character-face.png"><img src="assets/showcase/051/character-face.png" alt="Character details" loading="lazy" width="1280" height="720"></a><figcaption><strong>Character details</strong>Adjust face shape, hair, skin and accessories.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/052/coop-menu.png"><img src="assets/showcase/052/coop-menu.png" alt="Multiplayer menu" loading="lazy" width="1280" height="720"></a><figcaption><strong>Multiplayer menu</strong>Host or join over LAN or Spacewar from the main menu.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/052/character-face.png"><img src="assets/showcase/052/character-face.png" alt="Character details" loading="lazy" width="1280" height="720"></a><figcaption><strong>Character details</strong>Adjust face shape, hair, skin and accessories.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/050/developer-menu.png"><img src="assets/showcase/050/developer-menu.png" alt="Checkpoint tools" loading="lazy" width="1280" height="720"></a><figcaption><strong>Checkpoint tools</strong>Press F5 to save a named restart point or use freecam. Captured in 0.4.50.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/050/pizzeria-client.png"><img src="assets/showcase/050/pizzeria-client.png" alt="Pizzeria arrival" loading="lazy" width="1280" height="720"></a><figcaption><strong>Pizzeria arrival</strong>Guest view with Mike at the wheel. Captured in 0.4.50.</figcaption></figure>
       <figure class="shot shot-portrait"><a href="assets/showcase/051/walking.png"><img src="assets/showcase/051/walking.png" alt="Walking stride" loading="lazy" width="512" height="768"></a><figcaption><strong>Walking stride</strong>A forward step in an isolated Office animation test.</figcaption></figure>
@@ -171,10 +173,10 @@
     </header>
     <ol class="setup-steps">
       <li><h3>Extract the archive</h3><p>Unpack the contents of the .7z into the game folder. Check that <code>winhttp.dll</code>, <code>doorstop_config.ini</code> and <code>BepInEx</code> sit beside the game’s .exe.</p></li>
-      <li><h3>Open Multiplayer</h3><p>Start the game and select <b>Multiplayer</b> or press <kbd>F11</kbd>. Use the Character tab to choose your look, then return to Co-op.</p></li>
+      <li><h3>Open Multiplayer</h3><p>Start the game and select <b>Multiplayer</b> or press <kbd>F11</kbd>. Use the Character tab to choose your look, then return to Multiplayer.</p></li>
       <li><h3>Choose a connection</h3><div id="connection"><button aria-pressed="true" data-mode="lan">LAN / IP</button><button aria-pressed="false" data-mode="steam">Spacewar</button></div>
         <p id="lan">Select LAN / IP on both PCs. The host chooses <b>Host game</b>. The guest enters the host’s LAN address and chooses <b>Join game</b>. Default ports are TCP 27055 and UDP 27056.</p>
-        <p id="steam" hidden>Use different Steam accounts and choose Spacewar on both PCs. The host starts a lobby and copies its ID. The guest pastes that ID and joins. Wait for the packet connection before starting the story. See the <a href="#steam-help">Spacewar FAQ</a> if the connection drops.</p>
+        <p id="steam" hidden>Open Spacewar on both PCs with different Steam accounts. Select <b>Host game</b>, search for your friend and choose <b>Invite</b>. Your friend keeps this menu open and selects <b>Accept invite</b>. You can also <b>Copy lobby ID</b> and use <b>Join game</b>. <a href="#steam-help">Steam help</a></p></p>
       </li>
     </ol>
     <p class="setup-note">Once connected, the host selects <b>Start story</b> or <b>Resume</b>. Open <kbd>F5</kbd> and choose <b>Save checkpoint</b> to record a named restart point. Exact positions and puzzle moves reset when you resume.</p>
@@ -228,7 +230,7 @@
     <div class="gh-secondary">
       <nav class="gh-links" aria-label="Repository views">
         <a class="gh-link" id="gh-link-readme"    target="_blank" rel="noopener noreferrer">Install guide (README)</a>
-        <a class="gh-link" id="gh-link-releases" href="downloads/build-info.json" target="_blank" rel="noopener noreferrer">Build version &amp; checksums</a>
+        <a class="gh-link" id="gh-link-releases" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
         <a class="gh-link" id="gh-link-issues"    target="_blank" rel="noopener noreferrer">Report an issue</a>
         <a class="gh-link" id="gh-link-changelog" target="_blank" rel="noopener noreferrer">Full changelog</a>
         <a class="gh-link" id="gh-link-commits"   target="_blank" rel="noopener noreferrer">All commits</a>
@@ -247,7 +249,7 @@
       <span class="eyebrow">What works today</span>
       <h2>Status by chapter</h2>
       <p id="build-proof">Explore what each chapter synchronizes. A full two-player story playthrough and two-account Spacewar session remain unverified.</p>
-      <a class="report" id="report" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/docs/VALIDATION-0.4.51.md">Read test results and known limits ↗</a>
+      <a class="report" id="report" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/docs/VALIDATION-0.4.52.md">Read test results and known limits ↗</a>
     </header>
     <div class="scene-grid" id="scene-grid">
       <!-- rendered by app.js -->
@@ -303,7 +305,7 @@
     <header class="section-head">
       <span class="eyebrow">Live changelog</span>
       <h2>Recent updates</h2>
-      <p>Read the changes since the last public build or open the <a id="notes" href="downloads/woodbury-0.4.51-discord.txt">Discord release notes</a>.</p>
+      <p>Read the changes since the last public build or open the <a id="notes" href="downloads/woodbury-0.4.52-discord.txt">Discord release notes</a>.</p>
     </header>
     <div class="timeline" id="timeline">
       <!-- rendered by app.js -->
@@ -319,9 +321,10 @@
     </header>
     <div class="faq-list">
       <details class="faq-item" id="steam-help">
-        <summary>What if Spacewar joins and then disconnects?</summary>
-        <p>Keep Steam open on different accounts, install the same full build on both PCs and keep <code>steam_api64.dll</code> in the mod’s <code>Spacewar</code> folder. If you restart the lobby, share its new ID. This build retries an eligible initial Steam 5008 failure once when both relays are ready. If the connection drops again, record the error in Multiplayer and run <code>Collect-CoopDiagnostics.ps1</code> on each PC. Review the local ZIPs before sharing them.</p>
-        <p>One Steam account reached lobby creation and relay readiness. A local test peer exercised game traffic on this PC. Live two-account play and the reported early disconnect still need a retest.</p>
+        <summary>What if a Steam invite is missing or the connection drops?</summary>
+        <p>Use separate Steam accounts and the same complete package. Both players should open <b>Multiplayer → Spacewar</b> before the host sends an invite. Select <b>Refresh</b> if a friend is missing. Invitations expire after two minutes. If the host restarts, ask for a new invite or use the new lobby ID.</p>
+        <p>Keep <code>steam_api64.dll</code> in the mod’s <code>Spacewar</code> folder. An eligible initial 5008 failure gets one relay retry. If the connection drops again, record the error in Multiplayer and run <code>Collect-CoopDiagnostics.ps1</code> on each PC. Review the local ZIPs before sharing them.</p>
+        <p>Friend search, hosting and relay readiness were checked on one Steam account. A simulated second player tested invitations and game traffic. Two-account delivery and the reported early disconnect still need a live test.</p>
       </details>
       <details class="faq-item">
         <summary>How do the two hands and the Ouija board work?</summary>

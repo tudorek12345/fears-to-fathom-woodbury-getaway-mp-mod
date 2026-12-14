@@ -5,16 +5,16 @@ Play **Fears to Fathom: Woodbury Getaway** with a friend. Each player needs a co
 <!-- AUTO:STATUS-BEGIN -->
 **[Download the bundled mod from the official website](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/)**
 
-Both players must install the same test build (**v0.4.51**). BepInEx is included.
+Both players must install the same test build (**v0.4.52**). BepInEx is included.
 <!-- AUTO:STATUS-END -->
 
 ## Play together
 
-1. Extract the `.7z` into your game folder so `BepInEx` sits beside the game’s `.exe`.
-2. Open **Multiplayer** (`F11`) and choose the same connection on both PCs.
-3. Select **Host game** on one PC. On the other, enter the host’s LAN IP or Spacewar lobby ID and select **Join game**.
+1. Extract the `.7z` into your game folder. Open **Multiplayer** (F11).
+2. Choose **Spacewar** on both PCs with separate Steam accounts.
+3. Choose **Host game**, search for your friend and click **Invite**. Your friend selects **Accept invite**.
 
-Spacewar requires separate Steam accounts. Two-account play is still unverified.
+You can also join by lobby ID or LAN address. Two-account Steam play still needs testing.
 
 [Setup guide](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) · [FAQ](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#faq) · [Discord](https://discord.gg/tyEhwgSxzV)
 

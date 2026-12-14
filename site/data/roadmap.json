@@ -5,6 +5,14 @@
   },
   "headlineFeatures": [
     {
+      "title": "Invite a Steam friend",
+      "summary": "Search by name or Steam ID. The host can send an invite and the guest can accept or decline in Multiplayer. Lobby IDs still work.",
+      "scenes": [
+        "Spacewar"
+      ],
+      "status": "Two-PC test pending"
+    },
+    {
       "title": "At the Ouija table",
       "summary": "Guide the planchette together during each question. The host handles scripted movement and the guest returns to walking when play ends.",
       "scenes": [
@@ -19,14 +27,6 @@
         "All chapters"
       ],
       "status": "Implemented"
-    },
-    {
-      "title": "Steam connections",
-      "summary": "Lobby membership and packet connectivity are checked separately. Eligible initial failures get one relay retry. Two Steam accounts are needed for live play.",
-      "scenes": [
-        "Spacewar"
-      ],
-      "status": "Two-PC test pending"
     },
     {
       "title": "Passenger seats in three chapters",
@@ -76,7 +76,7 @@
       "title": "Test a complete co-op run",
       "subtitle": "Follow the full story with two players and retest Internet connections.",
       "items": [
-        "Join with two Steam accounts and check for the reported early disconnect.",
+        "Test real invitations on two accounts, play through a scene change and recheck the reported early disconnect.",
         "Play from the Office through the ending, including the approach to the Ouija table.",
         "Check hand placement on every item, passenger cameras and exits.",
         "Test rejoining from active puzzles, late object spawns and dialogue."
@@ -118,6 +118,14 @@
   ],
   "recentCommits": [
     {
+      "sha": "e7300e4",
+      "subject": "Wait for paired Unity processes to exit between smoke tests"
+    },
+    {
+      "sha": "ae5a132",
+      "subject": "Add Steam friend search, invitations and moonlit multiplayer menus in 0.4.52"
+    },
+    {
       "sha": "6178603",
       "subject": "Simplify setup and direct both players to the official bundled download"
     },
@@ -140,14 +148,6 @@
     {
       "sha": "4e9b736",
       "subject": "Expose transport test failures"
-    },
-    {
-      "sha": "cf64f21",
-      "subject": "Update co-op characters and status"
-    },
-    {
-      "sha": "d206164",
-      "subject": "SiteData"
     }
   ]
 }

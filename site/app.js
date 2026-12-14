@@ -152,6 +152,9 @@
   });
   load("downloads/build-info.json", "hero-meta", (build) => {
     const version = build.plugin;
+    const bundle = "downloads/woodbury-coop-latest.7z?v=" + encodeURIComponent(version);
+    byId("hero-repo").href = byId("download-build").href = bundle;
+    byId("notes").href = "downloads/woodbury-" + encodeURIComponent(version) + "-discord.txt";
     const size = (build.sizeBytes / 1048576).toFixed(1);
     byId("hero-repo").querySelector("span").textContent = "Download v" + version;
     byId("hero-meta").textContent = "Test build  ·  " + size + " MB  ·  Protocol " + build.protocol + "  ·  " + build.builtAtUtc.slice(0, 10);
@@ -385,13 +388,12 @@
       const el = document.getElementById(id);
       if (el) el.href = href;
     };
-    set("hero-repo",         meta.download?.url || base);
     set("get-card-gh",       base);
     set("gh-link-code",      base);
     set("gh-link-commits",   base + "/commits/main");
     set("gh-link-issues",    base + "/issues");
     set("gh-link-pulls",     base + "/pulls");
-    set("gh-link-releases",  "downloads/build-info.json");
+    set("gh-link-releases",  base + "/releases");
     set("gh-link-readme",    base + "#readme");
     set("gh-link-changelog", base + "/blob/main/CHANGELOG.md");
     set("gh-link-actions",   base + "/actions");
