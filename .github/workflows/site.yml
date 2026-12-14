@@ -18,6 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read         # wait for the Pages artifact to appear before deployment
   contents: write       # to commit refreshed JSON/badge/README back
   pages: write          # to publish to Pages
   id-token: write       # OIDC for actions/deploy-pages
@@ -46,6 +47,8 @@ jobs:
 
   refresh-and-deploy:
     needs: regression
+    env:
+      SITE_ARTIFACT: github-pages-${{ github.run_attempt }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -84,7 +87,25 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          name: ${{ env.SITE_ARTIFACT }}
+
+      - name: Wait for this attempt's upload to be visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          for attempt in {1..15}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SITE_ARTIFACT" |
+                jq -e --arg name "$SITE_ARTIFACT" 'any(.artifacts[]; .name == $name and .expired == false)' >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Pages upload $SITE_ARTIFACT did not appear in this run"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.SITE_ARTIFACT }}

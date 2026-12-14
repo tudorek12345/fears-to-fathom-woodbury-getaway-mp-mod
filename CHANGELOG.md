@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give each Pages deployment attempt a unique archive name and wait for GitHub to list it. This prevents a fresh upload from being missed or a retry from selecting multiple uploads.
+
 - Wait for the paired Unity test processes to exit before copying logs and restoring preferences. Running the next smoke test immediately could otherwise report that the game was still open.
 
 - Add Steam friend search by name or ID, presence, paging, refresh, host invitations, and explicit accept or decline to Spacewar in 0.4.52. Reuse the idle Steam helper when connecting. Verify the advertised host against the actual owner, check the exact build and isolate optional invite failures from gameplay. Bundle IPC 7 with protocol 9.
