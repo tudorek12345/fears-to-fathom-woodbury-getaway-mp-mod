@@ -1,6 +1,6 @@
 # Woodbury Co-op status site
 
-GitHub Pages deploys `site/` through `.github/workflows/site.yml`. There is no frontend build step: HTML, CSS, vanilla JavaScript, and four local JSON data files.
+GitHub Pages deploys `site/` through `.github/workflows/site.yml`. It serves plain HTML, CSS and JavaScript with four local JSON data files and the release manifest.
 
 - `index.html`, `styles.css`, `app.js`: layout, theme/FX controls, chapter details, system filters, roadmap, download links.
 - `data/sync-status.json`: estimated implementation coverage and gameplay evidence limits.
@@ -24,4 +24,6 @@ python -m http.server 8080 --directory site
 
 Check desktop/mobile navigation, chapter details, system filters, theme/FX controls, download and manifest links. Use HTTP; local `file://` pages cannot fetch the JSON data reliably.
 
-No external counter or analytics requests are made. Theme/FX preferences use localStorage when available. The showcase image is local; outbound album, video, community, and repository links remain external.
+No external counter or analytics requests are made. Theme/FX preferences use localStorage when available. The winter header is an original generated illustration. The gallery uses local game and diagnostic captures. The 0.4.50 driving and developer captures are labeled separately. The Barlow Condensed display font is self-hosted under the [SIL Open Font License](assets/fonts/OFL.txt).
+
+The setup section has separate LAN and Spacewar instructions. The download label, size, protocol, date, verification hash and test summary come from the packaged manifest. Update the Discord notes link when publishing a new version. Exercise the mobile menu, keyboard gallery navigation, checksum copy, search with filters, light theme, reduced motion and a missing-data response on a local HTTP server before deployment.

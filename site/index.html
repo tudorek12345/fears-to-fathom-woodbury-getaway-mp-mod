@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fears to Fathom: Woodbury Getaway Co-op Mod — Multiplayer Status &amp; Roadmap</title>
+<title>Woodbury Getaway Co-op Mod — Fears to Fathom | Download &amp; Setup</title>
 <meta name="description" content="Experimental two-player co-op with synchronized characters and scene-specific world state. Full story parity and two-PC Spacewar gameplay remain unverified.">
 <meta name="keywords" content="Fears to Fathom, Woodbury Getaway, co-op mod, multiplayer mod, F2F coop, Woodbury multiplayer, Woodbury coop, horror game co-op, BepInEx mod">
 <meta name="author" content="tudorek12345">
@@ -16,17 +16,19 @@
 <meta property="og:description" content="Unofficial co-op multiplayer mod for Fears to Fathom: Woodbury Getaway. Live status, roadmap, and source code.">
 <meta property="og:site_name" content="Woodbury Co-op Mod">
 <meta property="og:url" content="https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/">
-<meta property="og:image" content="https://i.imgur.com/36E1GIs.jpeg">
-<meta property="og:image:width" content="600">
-<meta property="og:image:height" content="315">
+<meta property="og:image" content="https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/assets/winter-arrival.webp">
+<meta property="og:image:width" content="1921">
+<meta property="og:image:height" content="819">
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fears to Fathom: Woodbury Getaway Co-op Mod">
 <meta name="twitter:description" content="Unofficial co-op multiplayer mod for the Steam horror game. Live status and roadmap.">
-<meta name="twitter:image" content="https://i.imgur.com/36E1GIsh.jpg">
+<meta name="twitter:image" content="https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/assets/winter-arrival.webp">
 
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/winter-arrival.webp" as="image">
 <link rel="stylesheet" href="styles.css">
 
 <!-- JSON-LD structured data for search engines -->
@@ -69,7 +71,7 @@
     {
       "@type": "Question",
       "name": "How do you play Fears to Fathom: Woodbury Getaway in co-op?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Install BepInEx 5 (Mono) and the Woodbury Co-op plugin, launch the game, then press F11 in the main menu to host or join. The host runs the story and the second player's position and actions stay in sync."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Extract the package, which includes BepInEx 5 (Mono), launch the game and press F11 in the main menu to host or join. The host runs the story and both players share the story inventory."}
     },
     {
       "@type": "Question",
@@ -79,357 +81,104 @@
     {
       "@type": "Question",
       "name": "What do I need to play the Woodbury Getaway co-op mod?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Your own copy of Fears to Fathom: Woodbury Getaway on Steam, the BepInEx 5 (Mono) mod loader, and the mod itself. The source is available for reference on GitHub."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Your own copy of Fears to Fathom: Woodbury Getaway on Steam, plus the mod package with its included BepInEx 5 loader. The source is available for reference on GitHub."}
     }
   ]
 }
 </script>
 </head>
 <body>
-
-<!-- ============================================================ VHS EFFECT LAYERS (decorative) -->
-<div class="fx" aria-hidden="true">
-  <div class="fx-grain"></div>
-  <div class="fx-scanlines"></div>
-  <div class="fx-tracking"></div>
-  <div class="fx-vignette"></div>
-</div>
-<div class="snow" aria-hidden="true"></div>
-<div class="rec-badge" aria-hidden="true"><span class="rec-dot"></span>REC <span id="rec-time">00:00:00</span></div>
-
-<!-- ============================================================ NAV -->
+<a class="skip" href="#hero">Skip to content</a>
 <header class="topbar">
-  <a class="brand" href="#hero" aria-label="Woodbury Co-op">
-    <span class="brand-tape" aria-hidden="true">VHS</span>
-    <span class="wordmark">
-      <span class="wordmark-kicker" aria-hidden="true">Fears to Fathom</span>
-      <span class="wordmark-title">Woodbury <span class="co">Co-op</span></span>
-    </span>
-  </a>
-  <nav class="topnav" aria-label="Primary">
-    <a href="#sync">Status</a>
-    <a href="#systems">Systems</a>
-    <a href="#roadmap">Roadmap</a>
-    <a href="#changes">Updates</a>
-    <a href="#gallery">Showcase</a>
-    <a href="#wiki">Game guide</a>
-    <a href="#source">Get the mod</a>
-    <a href="#support">Support</a>
-    <a href="#faq">FAQ</a>
-    <a href="#projects">Projects</a>
-  </nav>
-  <button class="fx-toggle" id="fx-toggle" type="button" aria-label="Toggle visual effects (reading mode)" title="Toggle VHS effects / reading mode">FX</button>
-  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">
-    <span class="theme-icon" aria-hidden="true"></span>
-  </button>
+  <div class="container nav-inner">
+    <a class="brand" href="#hero" aria-label="Woodbury Co-op home"><svg aria-hidden="true" viewBox="0 0 46 40" class="cabin-mark" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 35h38M9 34V22l12-12 12 12v12M4 22 21 5l15 15M28 11V6h4v9M17 34V23h8v11"/><path stroke-width="1.6" d="M40 23v12M36 28l4-8 4 8M38 20l2-5 2 5"/></svg><span>Woodbury <b>Co-op</b></span></a>
+    <nav class="topnav" id="primary" aria-label="Main">
+      <a href="#gallery">Gallery</a>
+      <a href="#source">Setup</a>
+      <a href="#sync">Chapters</a>
+      <a href="#systems">Features</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#changes">Updates</a>
+      <a href="#faq">FAQ</a>
+      <a class="small-only" href="#wiki">Game guide</a>
+      <a class="small-only" href="#support">Support</a>
+      <a class="small-only" href="#projects">Projects</a>
+    </nav>
+    <div class="nav-tools">
+      <button id="fx-toggle" type="button" aria-label="Visual effects" aria-pressed="true" title="Toggle film grain and snow">FX</button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light and dark theme"><svg class="theme-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+      <a class="community" href="https://discord.gg/tyEhwgSxzV" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+      <button type="button" id="nav-toggle" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+  </div>
 </header>
-
 <main>
-
-<!-- ============================================================ HERO -->
-<section id="hero" class="hero">
-  <svg class="hero-art" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#0a1322"/>
-        <stop offset="0.6" stop-color="#0b1320"/>
-        <stop offset="1" stop-color="#10131c"/>
-      </linearGradient>
-      <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#cfe0f2" stop-opacity="0.5"/>
-        <stop offset="1" stop-color="#cfe0f2" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="winGlow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#ff2b3d" stop-opacity="0.8"/>
-        <stop offset="1" stop-color="#ff2b3d" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="1200" height="600" fill="url(#sky)"/>
-    <circle cx="930" cy="130" r="150" fill="url(#moonGlow)"/>
-    <circle cx="930" cy="130" r="46" fill="#dfe9f4"/>
-    <circle cx="912" cy="118" r="46" fill="#0b1320" opacity="0.35"/>
-    <!-- distant ridge -->
-    <path d="M0 360 L180 320 L360 350 L560 315 L760 350 L980 320 L1200 345 L1200 600 L0 600 Z" fill="#0c1422"/>
-    <!-- pine tree line -->
-    <g fill="#070d17">
-      <path d="M120 380 l34 70 l-68 0 Z M120 350 l30 55 l-60 0 Z"/>
-      <path d="M250 400 l40 84 l-80 0 Z M250 366 l34 64 l-68 0 Z"/>
-      <path d="M1050 392 l38 80 l-76 0 Z M1050 360 l32 60 l-64 0 Z"/>
-      <path d="M1140 410 l42 88 l-84 0 Z M1140 374 l36 68 l-72 0 Z"/>
-    </g>
-    <!-- cabin -->
-    <g>
-      <path d="M520 430 L640 360 L760 430 Z" fill="#0a0f18"/>
-      <rect x="548" y="430" width="184" height="120" fill="#0b1119"/>
-      <rect x="560" y="430" width="160" height="6" fill="#05080e"/>
-      <!-- lit window -->
-      <circle cx="640" cy="486" r="70" fill="url(#winGlow)"/>
-      <rect x="612" y="462" width="56" height="48" fill="#ff2b3d" opacity="0.92"/>
-      <rect x="638" y="462" width="4" height="48" fill="#0b1119"/>
-      <rect x="612" y="484" width="56" height="4" fill="#0b1119"/>
-    </g>
-    <!-- snow ground -->
-    <path d="M0 540 Q300 515 600 535 T1200 530 L1200 600 L0 600 Z" fill="#141c28"/>
-    <path d="M0 565 Q300 548 600 562 T1200 558 L1200 600 L0 600 Z" fill="#1b2735"/>
-  </svg>
-  <div class="container">
-    <div class="hero-eyebrow">Unofficial fan co-op mod · Source available</div>
-    <div class="f2f-logotype" aria-hidden="true"><span>FEARS</span><span>TO</span><span>FATHOM</span></div>
-    <h1 class="hero-title"><span class="grad">Woodbury Getaway</span><br>Multiplayer Co<span class="co-colon">:</span>op</h1>
-    <p class="hero-sub" id="hero-subhead">Experimental two-player co-op with synchronized characters and scene-specific world state. Full story parity and two-PC Spacewar gameplay remain unverified.</p>
-
-    <div class="hero-badges" id="hero-badges">
-      <!-- filled by app.js -->
+<section id="hero" class="hero" aria-labelledby="main-title">
+  <div class="hero-scene" aria-hidden="true">
+    <div class="fx"><div class="fx-grain"></div><div class="fx-scanlines"></div></div>
+    <div class="snow"></div>
+  </div>
+  <div class="container mast">
+    <div class="rec-badge" aria-hidden="true"><span class="rec-dot"></span>REC <span id="rec-time">00:00:00</span></div>
+    <div class="series">Fears to Fathom <span>/</span> Episode 05</div>
+    <h1 id="main-title">Woodbury<br>Getaway <em>Co-op</em></h1>
+    <p id="hero-subhead">Bring a friend to Woodbury. Explore together, share items and guide the Ouija board in this unofficial two-player mod for Windows.</p>
+    <div class="actions">
+      <a class="download" id="hero-repo" href="downloads/woodbury-coop-latest.7z" download><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download test build</span></a>
+      <a href="#source" class="guide">Setup guide <span aria-hidden="true">↓</span></a>
     </div>
-
-    <div class="hero-cta-row">
-      <div class="hero-actions">
-        <div class="cta-row">
-          <a class="btn btn-primary" id="hero-repo" href="downloads/woodbury-coop-latest.7z" download>Download test build</a>
-          <a class="btn btn-youtube" id="hero-youtube" href="https://www.youtube.com/heperkoo" target="_blank" rel="noopener noreferrer">
-            <svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
-            Watch development videos
-          </a>
-          <a class="btn btn-discord" href="https://discord.gg/tyEhwgSxzV" target="_blank" rel="noopener noreferrer">
-            <svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.369A19.79 19.79 0 0 0 15.885 3c-.21.375-.45.885-.615 1.287a18.27 18.27 0 0 0-5.54 0C9.565 3.885 9.318 3.375 9.107 3A19.79 19.79 0 0 0 4.677 4.369C2.06 8.27 1.347 12.06 1.703 15.797a19.94 19.94 0 0 0 6.062 3.06c.49-.66.927-1.365 1.302-2.106-.717-.27-1.402-.602-2.05-.993.172-.126.34-.258.503-.39 3.94 1.84 8.21 1.84 12.105 0 .166.135.334.267.503.39-.65.39-1.336.723-2.053.993.375.74.81 1.446 1.302 2.106a19.86 19.86 0 0 0 6.063-3.06c.418-4.327-.713-8.085-3.123-11.428zM8.02 13.78c-1.183 0-2.157-1.085-2.157-2.42 0-1.334.955-2.42 2.157-2.42 1.21 0 2.176 1.096 2.157 2.42 0 1.335-.955 2.42-2.157 2.42zm7.96 0c-1.182 0-2.157-1.085-2.157-2.42 0-1.334.955-2.42 2.157-2.42 1.21 0 2.176 1.096 2.157 2.42 0 1.335-.946 2.42-2.157 2.42z"/></svg>
-            Join the Discord
-          </a>
-        </div>
-        <a class="btn btn-ghost" href="#sync">See what works today →</a>
-        <div class="hero-meta" id="hero-meta">
-          <!-- last commit / updated -->
-        </div>
+    <div class="build-line" id="hero-meta">Experimental build · Install the same version on both PCs</div>
+  </div>
+</section>
+<section id="gallery" class="section">
+  <div class="container">
+    <header class="section-head gallery-head">
+      <div><span class="eyebrow">In-game captures</span><h2>Inside the mod</h2></div>
+      <div class="gallery-controls">
+        <span id="slide-count" aria-live="polite"></span>
+        <button type="button" id="prev-shot" aria-label="Previous screenshots">←</button>
+        <button type="button" id="next-shot" aria-label="Next screenshots">→</button>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ FOLLOW / CTA BAND -->
-<section id="follow" class="cta-band" aria-label="Follow the project">
-  <div class="container">
-    <div class="cta-band-inner">
-      <div class="cta-band-text">
-        <strong>Want in when it drops?</strong>
-        <span>Solo project. Stars and subs tell me what to build next and who's actually waiting. Takes two seconds.</span>
-      </div>
-      <div class="cta-band-actions">
-        <a class="cta-pill cta-pill-star" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .6l3.07 6.6 7.18.74-5.37 4.83 1.5 7.05L12 17.9l-6.38 3.77 1.5-7.05L1.75 9.94l7.18-.74L12 .6z"/></svg>
-          Star the repo
-        </a>
-        <a class="cta-pill cta-pill-bell" href="https://www.youtube.com/heperkoo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6.5-6V11c0-3.07-1.64-5.64-4.5-6.32V4a2 2 0 1 0-4 0v.68C7.14 5.36 5.5 7.92 5.5 11v5l-1.7 1.7a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7L18.5 16z"/></svg>
-          Follow for the build
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ SEE IT IN ACTION -->
-<section id="gallery" class="section section-alt">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">Actual development captures · 0.4.49</span>
-      <h2>Menus, characters &amp; live appearance sync</h2>
-      <p>October 24 captures of the new Co-op and Character tabs, outfit/face previews and both remote bodies in Office. These show focused tests, not a completed story run. The stylized model still needs visual refinement.</p>
     </header>
-    <div class="shot-grid">
-      <figure class="shot"><a href="assets/showcase/049/coop-menu.png"><img src="assets/showcase/049/coop-menu.png" alt="Co-op menu" loading="lazy" width="1280" height="720"></a><figcaption>Native Multiplayer entry opens these host/join controls.</figcaption></figure>
-      <figure class="shot"><a href="assets/showcase/049/character-default.png"><img src="assets/showcase/049/character-default.png" alt="Character editor with full-body preview" loading="lazy" width="1280" height="720"></a><figcaption>Original skinned traveler with selectable face, hair and clothing.</figcaption></figure>
-      <figure class="shot"><a href="assets/showcase/049/character-outfit.png"><img src="assets/showcase/049/character-outfit.png" alt="Puffer outfit preview" loading="lazy" width="1280" height="720"></a><figcaption>Changed outerwear, colors and accessories in the character editor.</figcaption></figure>
-      <figure class="shot"><a href="assets/showcase/049/character-face.png"><img src="assets/showcase/049/character-face.png" alt="Face and hair preview" loading="lazy" width="1280" height="720"></a><figcaption>Close-up framing for face, skin, hair and accessories.</figcaption></figure>
-      <figure class="shot shot-portrait"><a href="assets/showcase/049/remote-client.png"><img src="assets/showcase/049/remote-client.png" alt="Remote client character in Office" loading="lazy" width="512" height="768"></a><figcaption>Isolated diagnostic render of the remote client body after a live appearance change in Office.</figcaption></figure>
-      <figure class="shot shot-portrait"><a href="assets/showcase/049/remote-host.png"><img src="assets/showcase/049/remote-host.png" alt="Remote host character in Office" loading="lazy" width="512" height="768"></a><figcaption>Isolated diagnostic render of the remote host body after a live appearance change in Office.</figcaption></figure>
-    </div>
-    <p><a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/docs/VALIDATION-0.4.49.md">Validation evidence and known limitations →</a></p>
-  </div>
-</section>
-
-<!-- ============================================================ SYNC COVERAGE -->
-<section id="sync" class="section">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">What works today</span>
-      <h2>Status by chapter</h2>
-      <p>All ten build scenes passed paired scene-entry smoke tests in TCP-only and TCP+UDP runs (Disclaimer boot only). Six gameplay scenes plus the additive typing world passed character checks. The chapter cards describe implemented sync and gaps; none represents a completed story parity certification.</p>
-    </header>
-    <div class="scene-grid" id="scene-grid">
-      <!-- rendered by app.js -->
+    <div id="shots" class="shot-grid" tabindex="0" aria-label="Development screenshots">
+      <figure class="shot"><a href="assets/showcase/051/ouija-host.png"><img src="assets/showcase/051/ouija-host.png" alt="The Ouija board" loading="lazy" width="1280" height="720"></a><figcaption><strong>The Ouija board</strong>Host view during a paired test at the basement table.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/051/character-outfit.png"><img src="assets/showcase/051/character-outfit.png" alt="The winter traveler" loading="lazy" width="1280" height="720"></a><figcaption><strong>The winter traveler</strong>Try on an outfit in the Character tab before joining.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/050/cabin-client.png"><img src="assets/showcase/050/cabin-client.png" alt="The drive to the cabin" loading="lazy" width="1280" height="720"></a><figcaption><strong>The drive to the cabin</strong>The guest’s view during driving dialogue in the Cabin chapter. Captured in 0.4.50.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/051/ouija-client.png"><img src="assets/showcase/051/ouija-client.png" alt="The guest’s view" loading="lazy" width="1280" height="720"></a><figcaption><strong>The guest’s view</strong>The guest follows the same planchette in the basement test.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/051/coop-menu.png"><img src="assets/showcase/051/coop-menu.png" alt="Multiplayer menu" loading="lazy" width="1280" height="720"></a><figcaption><strong>Multiplayer menu</strong>Host or join over LAN or Spacewar from the main menu.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/051/character-face.png"><img src="assets/showcase/051/character-face.png" alt="Character details" loading="lazy" width="1280" height="720"></a><figcaption><strong>Character details</strong>Adjust face shape, hair, skin and accessories.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/050/developer-menu.png"><img src="assets/showcase/050/developer-menu.png" alt="Checkpoint tools" loading="lazy" width="1280" height="720"></a><figcaption><strong>Checkpoint tools</strong>Press F5 to save a named restart point or use freecam. Captured in 0.4.50.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/050/pizzeria-client.png"><img src="assets/showcase/050/pizzeria-client.png" alt="Pizzeria arrival" loading="lazy" width="1280" height="720"></a><figcaption><strong>Pizzeria arrival</strong>Guest view with Mike at the wheel. Captured in 0.4.50.</figcaption></figure>
+      <figure class="shot shot-portrait"><a href="assets/showcase/051/walking.png"><img src="assets/showcase/051/walking.png" alt="Walking stride" loading="lazy" width="512" height="768"></a><figcaption><strong>Walking stride</strong>A forward step in an isolated Office animation test.</figcaption></figure>
+      <figure class="shot shot-portrait"><a href="assets/showcase/051/sprinting.png"><img src="assets/showcase/051/sprinting.png" alt="Sprinting traveler" loading="lazy" width="512" height="768"></a><figcaption><strong>Running stride</strong>The same traveler leans into a sprint and swings both arms.</figcaption></figure>
+      <figure class="shot shot-portrait"><a href="assets/showcase/051/remote-grip.png"><img src="assets/showcase/051/remote-grip.png" alt="One-handed grip pose" loading="lazy" width="512" height="768"></a><figcaption><strong>One-handed grip</strong>A controlled pose test shows the traveler’s fingers closing around a grip.</figcaption></figure>
+      <figure class="shot shot-portrait"><a href="assets/showcase/051/remote-carry.png"><img src="assets/showcase/051/remote-carry.png" alt="Two-handed carry" loading="lazy" width="512" height="768"></a><figcaption><strong>Two-handed carry</strong>The traveler’s two-handed pose in an isolated animation test without a prop.</figcaption></figure>
     </div>
   </div>
 </section>
+<dialog id="viewer" aria-labelledby="view-label">
+  <div class="viewer-toolbar"><div id="view-label"></div><button type="button" aria-label="Close viewer" id="close-viewer" autofocus>×</button></div>
+  <img alt="" id="view-photo">
+  <div class="viewer-footer"><button id="view-back" aria-label="Previous image">←</button><span id="view-text" aria-live="polite"></span><button id="view-next" aria-label="Next image">→</button></div>
+</dialog>
 
-<!-- ============================================================ SYSTEM MATRIX -->
-<section id="systems" class="section section-alt">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">Under the hood</span>
-      <h2>Features &amp; systems</h2>
-      <p>Implementation status for voice, NPCs, doors, dialogue, vehicles and save state. Implemented means code exists; it does not certify end-to-end story parity. The reported two-PC Spacewar disconnect still needs reproduction and verification.</p>
-    </header>
-    <div class="filter-chips" id="filter-chips" role="tablist">
-      <button class="chip is-active" data-filter="all" role="tab" aria-selected="true">All</button>
-      <button class="chip" data-filter="done" role="tab" aria-selected="false">Implemented</button>
-      <button class="chip" data-filter="partial" role="tab" aria-selected="false">Partial</button>
-      <button class="chip" data-filter="missing" role="tab" aria-selected="false">Missing</button>
-    </div>
-    <div class="systems-grid" id="systems-grid">
-      <!-- rendered by app.js -->
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ ROADMAP -->
-<section id="roadmap" class="section">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">What's next</span>
-      <h2>Roadmap</h2>
-      <p>What's coming and what's still being worked on. No promises on timing — it ships when it's solid.</p>
-    </header>
-
-    <h3 class="rm-h">Coming next</h3>
-    <div class="feature-strip" id="feature-strip"><!-- headline features rendered by app.js --></div>
-
-    <h3 class="rm-h rm-h-mt">The road to full co-op</h3>
-    <div class="milestone-row" id="milestone-row"><!-- rendered by app.js --></div>
-
-    <details class="roadmap-details">
-      <summary>What's not synced yet</summary>
-      <div class="roadmap-col">
-        <div id="unsynced-list"><!-- rendered by app.js --></div>
-      </div>
-    </details>
-  </div>
-</section>
-
-<!-- ============================================================ RECENT CHANGES -->
-<section id="changes" class="section section-alt">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">Live changelog</span>
-      <h2>Recent updates</h2>
-      <p>What's been added in the latest build, organised by chapter. Older versions stay below for the full history.</p>
-    </header>
-    <div class="timeline" id="timeline">
-      <!-- rendered by app.js -->
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ WIKI -->
-<section id="wiki" class="section">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">Chapter guide</span>
-      <h2>What you'll find in each chapter</h2>
-      <p>Quick overview of the people, places and props in each chapter of Fears to Fathom: Woodbury Getaway — and how much of each one currently works in co-op.</p>
-    </header>
-    <div class="wiki-grid">
-
-      <!-- CABIN -->
-      <article class="wiki-card">
-        <header><h3>Cabin scene</h3><span class="pill pill-done">deep</span></header>
-        <p><b>CabinGameManager</b> drives the scripted sequence (HikerSequence, HostAtDoor, Eating, BoardGame, Ouija…). <b>CabinHouseManager</b> owns the persistent room/door/story booleans. Together they're the source of truth for almost everything in the cabin.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinAmbientSync.cs">CabinAmbientSync.cs</a>, <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinBoardGameSync.cs">CabinBoardGameSync.cs</a></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>Mike (Cabin variants)</h3><span class="pill pill-done">deep</span></header>
-        <p>Mike is split into stage-specific behaviour scripts: <b>MikeCabin</b>, <b>MikeFishing</b>, <b>MikeCabinCookController</b>, <b>MikePostEating</b>, <b>MikeAfterHiding</b>. Each runs its own NavMesh + dialogue cues; the mod treats them as one logical actor and the host's chosen variant wins.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinNpcRegistry.cs">CabinNpcRegistry.cs</a> via NpcBrainState</p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>Hiker window</h3><span class="pill pill-done">done</span></header>
-        <p><b>CabinHiker</b> and <b>HikerCabinController</b> stage the "hiker at the window" sequence: walk-up, knock, force entry, and the player's host response (<b>HostFixingSink</b>, hide etc.). Most jumpscare-style horror beats hang off these two.</p>
-        <p class="wiki-meta">Sync: hiker state enums + go/moving/reachedPos/followingHost flags; lock window gated on CurrentSequence to prevent client clumping.</p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>Board games — Jenga + Ouija</h3><span class="pill pill-done">done</span></header>
-        <p><b>JengaController</b> tracks pieces, drag/place state, and the dining-table collider mask. <b>OuijaController</b> runs the planchette target / timer / input fields and the audio bed. Both used to drift between peers; now both are host-authoritative with transform correction on the planchette + table.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinBoardGameSync.cs">CabinBoardGameSync.cs</a></p>
-      </article>
-
-      <!-- PIZZERIA -->
-      <article class="wiki-card">
-        <header><h3>Pizzeria scene</h3><span class="pill pill-done">broad</span></header>
-        <p><b>PizzeriaGameManager</b> owns the player mode, conversation timers, pizza/burp gates, phone UI state, and the soda-can seating flow. The scene starts with <b>MikeDrivingInPizzeriaScene</b> handling the cinematic drive-in.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/PizzeriaSceneStateSync.cs">PizzeriaSceneStateSync.cs</a></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>Mike (Pizzeria)</h3><span class="pill pill-done">done</span></header>
-        <p><b>MikePizzeria</b> handles in-restaurant Mike (table, dialogue, pizza handoff). Joined by <b>PizzeriaHiker</b> and the generic <b>PizzeriaNPC</b> patrons through a registry that mirrors the Cabin recipe.</p>
-        <p class="wiki-meta">Sync: GenericNpcRegistry (Pizzeria) — see <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/SceneSyncRegistries.cs">SceneSyncRegistries.cs</a></p>
-      </article>
-
-      <!-- ROADTRIP -->
-      <article class="wiki-card">
-        <header><h3>RoadTrip scene</h3><span class="pill pill-done">broad</span></header>
-        <p><b>RoadTripGameManager</b> drives the long highway sequence — auto-conversation timing, road-bump events, phone moments, the deer encounter, and the school-bus cinematic. Most of the camera FOV / zoom drama lives here.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/RoadTripSceneStateSync.cs">RoadTripSceneStateSync.cs</a></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>Mike (RoadTrip)</h3><span class="pill pill-done">done</span></header>
-        <p><b>MikeInCar</b> for passenger-seat Mike. <b>MikeTruckInLoopScene</b>, <b>MikeTruckGoingToNora</b>, and <b>MikeTruckInParking</b> for the truck-mounted variants used through the highway loop + handoffs.</p>
-        <p class="wiki-meta">Sync: PathVehicleState (typed) since wire proto 4.</p>
-      </article>
-
-      <!-- OFFICE -->
-      <article class="wiki-card">
-        <header><h3>Office scene</h3><span class="pill pill-partial">broad</span></header>
-        <p><b>OfficeLayoutGameManager</b> + <b>YellowIntroManager</b> stage the office intro and end-scene yellow text. Subcontrollers cover every desk surface (Table / Computer / Coffee / Phone / TypeMaster / TypingShooter), appliances (radio, fridge, microwave), and restrooms.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/OfficeSceneStateSync.cs">OfficeSceneStateSync.cs</a></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>OfficeWorkerMonitor</h3><span class="pill pill-done">done</span></header>
-        <p>The cubicle monitor sequence that plays scripted clips behind the worker. Used to pick clips locally on each peer; now the host's clip identity and playback time win, with local monitor brain suppressed.</p>
-        <p class="wiki-meta">Sync key: <code>SceneState.WorkerMonitor.*</code></p>
-      </article>
-
-      <!-- PARKINGLOT -->
-      <article class="wiki-card">
-        <header><h3>ParkingLot scene</h3><span class="pill pill-partial">moderate</span></header>
-        <p><b>ParkingLotGameManager</b> sequences the parking-lot beats — call timing, intro, phone ringing, talk/hug mode, elevator travel. The setting drops you between scripted vehicle and elevator beats.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/ParkingLotSceneStateSync.cs">ParkingLotSceneStateSync.cs</a></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>WalkingCopController</h3><span class="pill pill-done">done</span></header>
-        <p>Scripted walking-cop NPC who paces the parking lot. Used to run his NavMesh and animator locally on every peer, drifting hard; now host-authored with NavMesh brain suppressed on client.</p>
-        <p class="wiki-meta">Sync key: <code>SceneState.WalkingCop.*</code></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>ParkingLotElevatorManager</h3><span class="pill pill-done">done</span></header>
-        <p>The freight elevator — travel state, door open/close, audio cues, and the anti-throw zones that prevent items from being thrown out of bounds. Door + tailgate transforms are corrected directly.</p>
-        <p class="wiki-meta">Sync key: <code>SceneState.Elevator.*</code> · <code>SceneState.AntiThrow.*</code></p>
-      </article>
-
-      <article class="wiki-card">
-        <header><h3>VendingMachineManager</h3><span class="pill pill-done">done</span></header>
-        <p>Shared between Office and Pizzeria. Owns the vending dialogue camera, machine triggers, slot/sliding colliders, current soda-can visibility + kinematic state, vending audio, and player-camera FOV during the interaction.</p>
-        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/VendingMachineSceneSync.cs">VendingMachineSceneSync.cs</a></p>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ GET THE MOD -->
 <section id="source" class="section section-alt">
   <div class="container">
     <header class="section-head">
-      <span class="eyebrow">Try it</span>
-      <h2>Get the mod</h2>
-      <p>Development test build for Windows. Each player needs their own copy of <i>Fears to Fathom: Woodbury Getaway</i>. BepInEx 5 (Mono) is included. Extract the archive contents beside the game executable, launch, and press F11 to host or join. Internet play needs reachable TCP 27055 and UDP 27056, or a virtual LAN.</p>
+      <span class="eyebrow">Setup guide</span>
+      <h2>Play together</h2>
+      <p>Each player needs a Windows copy of <i>Fears to Fathom: Woodbury Getaway</i>. Back up any custom mod settings, then install the same package on both PCs. BepInEx 5 is included.</p>
     </header>
-
+    <ol class="setup-steps">
+      <li><h3>Extract the archive</h3><p>Unpack the contents of the .7z into the game folder. Check that <code>winhttp.dll</code>, <code>doorstop_config.ini</code> and <code>BepInEx</code> sit beside the game’s .exe.</p></li>
+      <li><h3>Open Multiplayer</h3><p>Start the game and select <b>Multiplayer</b> or press <kbd>F11</kbd>. Use the Character tab to choose your look, then return to Co-op.</p></li>
+      <li><h3>Choose a connection</h3><div id="connection"><button aria-pressed="true" data-mode="lan">LAN / IP</button><button aria-pressed="false" data-mode="steam">Spacewar</button></div>
+        <p id="lan">Select LAN / IP on both PCs. The host chooses <b>Host game</b>. The guest enters the host’s LAN address and chooses <b>Join game</b>. Default ports are TCP 27055 and UDP 27056.</p>
+        <p id="steam" hidden>Use different Steam accounts and choose Spacewar on both PCs. The host starts a lobby and copies its ID. The guest pastes that ID and joins. Wait for the packet connection before starting the story. See the <a href="#steam-help">Spacewar FAQ</a> if the connection drops.</p>
+      </li>
+    </ol>
+    <p class="setup-note">Once connected, the host selects <b>Start story</b> or <b>Resume</b>. Open <kbd>F5</kbd> and choose <b>Save checkpoint</b> to record a named restart point. Exact positions and puzzle moves reset when you resume.</p>
+    <details class="checksum"><summary>Verify your download</summary><p>Compare the SHA-256 of your archive with the <a href="downloads/build-info.json">build manifest</a>.</p><div><code id="download-hash"></code><button id="copy-hash" type="button" hidden>Copy hash</button></div></details>
     <div class="get-wrap">
       <a class="get-card get-card-build" id="download-build" href="downloads/woodbury-coop-latest.7z" download>
         <div class="get-card-icon">
@@ -453,14 +202,14 @@
         </div>
       </a>
 
-      <a class="get-card get-card-gh" id="get-card-gh" href="#" target="_blank" rel="noopener noreferrer">
+      <a class="get-card get-card-gh" id="get-card-gh" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod" target="_blank" rel="noopener noreferrer">
         <div class="get-card-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0z"/></svg>
         </div>
         <div class="get-card-body">
           <h3>Source on GitHub</h3>
           <p>Install instructions, development history, and source code. Open an issue if something doesn't work.</p>
-          <span class="get-card-cta">tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod →</span>
+          <span class="get-card-cta">Open the repository →</span>
         </div>
       </a>
 
@@ -492,7 +241,214 @@
   </div>
 </section>
 
-<!-- ============================================================ EARLY ACCESS + SUPPORT -->
+<section id="sync" class="section">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">What works today</span>
+      <h2>Status by chapter</h2>
+      <p id="build-proof">Explore what each chapter synchronizes. A full two-player story playthrough and two-account Spacewar session remain unverified.</p>
+      <a class="report" id="report" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/docs/VALIDATION-0.4.51.md">Read test results and known limits ↗</a>
+    </header>
+    <div class="scene-grid" id="scene-grid">
+      <!-- rendered by app.js -->
+    </div>
+  </div>
+</section>
+
+<section id="systems" class="section section-alt">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Under the hood</span>
+      <h2>Features &amp; systems</h2>
+      <p>Search by mechanic or location. “Implemented” describes a feature in the mod. A full two-player story run is still pending.</p>
+    </header>
+    <div class="search-wrap"><input id="system-search" type="search" aria-label="Search features" placeholder="Search features and locations"><span id="feature-count" aria-live="polite"></span></div>
+    <div class="filter-chips" id="filter-chips" role="group" aria-label="Filter by status">
+      <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" data-filter="done" aria-pressed="false">Implemented</button>
+      <button class="chip" data-filter="partial" aria-pressed="false">Partial</button>
+      <button class="chip" data-filter="missing" aria-pressed="false">Missing</button>
+    </div>
+    <div class="systems-grid" id="systems-grid">
+      <!-- rendered by app.js -->
+    </div>
+  </div>
+</section>
+
+<section id="roadmap" class="section">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">What's next</span>
+      <h2>Roadmap</h2>
+      <p>These are development goals. Release dates depend on testing with both players connected.</p>
+    </header>
+
+    <h3 class="rm-h">Latest additions</h3>
+    <div class="feature-strip" id="feature-strip"><!-- headline features rendered by app.js --></div>
+
+    <h3 class="rm-h rm-h-mt">The road to full co-op</h3>
+    <div class="milestone-row" id="milestone-row"><!-- rendered by app.js --></div>
+
+    <details class="roadmap-details">
+      <summary>What's not synced yet</summary>
+      <div class="roadmap-col">
+        <div id="unsynced-list"><!-- rendered by app.js --></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="changes" class="section section-alt">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Live changelog</span>
+      <h2>Recent updates</h2>
+      <p>Read the changes since the last public build or open the <a id="notes" href="downloads/woodbury-0.4.51-discord.txt">Discord release notes</a>.</p>
+    </header>
+    <div class="timeline" id="timeline">
+      <!-- rendered by app.js -->
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section section-alt">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Common questions</span>
+      <h2>Co-op &amp; multiplayer FAQ</h2>
+    </header>
+    <div class="faq-list">
+      <details class="faq-item" id="steam-help">
+        <summary>What if Spacewar joins and then disconnects?</summary>
+        <p>Keep Steam open on different accounts, install the same full build on both PCs and keep <code>steam_api64.dll</code> in the mod’s <code>Spacewar</code> folder. If you restart the lobby, share its new ID. This build retries an eligible initial Steam 5008 failure once when both relays are ready. If the connection drops again, record the error in Multiplayer and run <code>Collect-CoopDiagnostics.ps1</code> on each PC. Review the local ZIPs before sharing them.</p>
+        <p>One Steam account reached lobby creation and relay readiness. A local test peer exercised game traffic on this PC. Live two-account play and the reported early disconnect still need a retest.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do the two hands and the Ouija board work?</summary>
+        <p>Both players see the host’s inventory. A nearby guest can interact with an item and the host checks the request. At the table, both mice contribute while a question is open. Leave the scripted answers and timing to the host.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Is there a co-op or multiplayer mod for Fears to Fathom: Woodbury Getaway?</summary>
+        <p>Yes — <b>Woodbury Co-op</b> is an unofficial mod that adds 2-player online co-op multiplayer to <i>Fears to Fathom: Woodbury Getaway</i>. One player hosts and a friend connects. Scene-specific synchronization is implemented, but a complete paired story playthrough and two-PC Spacewar gameplay remain unverified.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do you play Fears to Fathom: Woodbury Getaway in co-op?</summary>
+        <p>Extract the package, which includes BepInEx 5 (Mono), launch the game and press <b>F11</b> in the main menu to host or join. The host runs the story and both players share the story inventory.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is Fears to Fathom: Woodbury Getaway multiplayer?</summary>
+        <p>The base game on Steam is singleplayer only. This community-made co-op mod adds online multiplayer so two people can play through Woodbury Getaway together.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What do I need to play the Woodbury Getaway co-op mod?</summary>
+        <p>Your own copy of Fears to Fathom: Woodbury Getaway on Steam, plus the mod package with its included BepInEx 5 loader (source available on GitHub). Grab it from the <a href="#source">setup guide</a> above.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="wiki" class="section">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Chapter guide</span>
+      <h2>What you'll find in each chapter</h2>
+      <p>Quick overview of the people, places and props in each chapter of Fears to Fathom: Woodbury Getaway — and how much of each one currently works in co-op.</p>
+    </header>
+    <div class="wiki-grid">
+
+      <!-- CABIN -->
+      <article class="wiki-card">
+        <header><h3>Cabin scene</h3><span class="pill pill-done">deep</span></header>
+        <p><b>CabinGameManager</b> drives the scripted sequence (HikerSequence, HostAtDoor, Eating, BoardGame, Ouija…). <b>CabinHouseManager</b> owns the persistent room/door/story booleans. Together they're the source of truth for almost everything in the cabin.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinAmbientSync.cs">CabinAmbientSync.cs</a>, <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinBoardGameSync.cs">CabinBoardGameSync.cs</a></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>Mike (Cabin variants)</h3><span class="pill pill-done">deep</span></header>
+        <p>Mike is split into stage-specific behaviour scripts: <b>MikeCabin</b>, <b>MikeFishing</b>, <b>MikeCabinCookController</b>, <b>MikePostEating</b>, <b>MikeAfterHiding</b>. Each runs its own NavMesh + dialogue cues; the mod treats them as one logical actor and the host's chosen variant wins.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinNpcRegistry.cs">CabinNpcRegistry.cs</a> via NpcBrainState</p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>Hiker window</h3><span class="pill pill-done">implemented</span></header>
+        <p><b>CabinHiker</b> and <b>HikerCabinController</b> stage the "hiker at the window" sequence: walk-up, knock, force entry, and the player's host response (<b>HostFixingSink</b>, hide etc.). Most jumpscare-style horror beats hang off these two.</p>
+        <p class="wiki-meta">Sync: hiker state enums + go/moving/reachedPos/followingHost flags; lock window gated on CurrentSequence to prevent client clumping.</p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>Board games — Jenga + Ouija</h3><span class="pill pill-partial">shared board</span></header>
+        <p>The host runs the game timers. During Ouija, both players can move the planchette with their mouse. The guest follows the table camera until the host leaves. Jenga mirrors the pieces and table state.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/CabinBoardGameSync.cs">CabinBoardGameSync.cs</a></p>
+      </article>
+
+      <!-- PIZZERIA -->
+      <article class="wiki-card">
+        <header><h3>Pizzeria scene</h3><span class="pill pill-done">broad</span></header>
+        <p><b>PizzeriaGameManager</b> owns the player mode, conversation timers, pizza/burp gates, phone UI state, and the soda-can seating flow. The scene starts with <b>MikeDrivingInPizzeriaScene</b> handling the cinematic drive-in.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/PizzeriaSceneStateSync.cs">PizzeriaSceneStateSync.cs</a></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>Mike (Pizzeria)</h3><span class="pill pill-done">implemented</span></header>
+        <p><b>MikePizzeria</b> handles in-restaurant Mike (table, dialogue, pizza handoff). Joined by <b>PizzeriaHiker</b> and the generic <b>PizzeriaNPC</b> patrons through a registry that mirrors the Cabin recipe.</p>
+        <p class="wiki-meta">Sync: GenericNpcRegistry (Pizzeria) — see <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/SceneSyncRegistries.cs">SceneSyncRegistries.cs</a></p>
+      </article>
+
+      <!-- ROADTRIP -->
+      <article class="wiki-card">
+        <header><h3>RoadTrip scene</h3><span class="pill pill-done">broad</span></header>
+        <p><b>RoadTripGameManager</b> drives the long highway sequence — auto-conversation timing, road-bump events, phone moments, the deer encounter, and the school-bus cinematic. Most of the camera FOV / zoom drama lives here.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/RoadTripSceneStateSync.cs">RoadTripSceneStateSync.cs</a></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>Mike (RoadTrip)</h3><span class="pill pill-done">implemented</span></header>
+        <p><b>MikeInCar</b> for passenger-seat Mike. <b>MikeTruckInLoopScene</b>, <b>MikeTruckGoingToNora</b>, and <b>MikeTruckInParking</b> for the truck-mounted variants used through the highway loop + handoffs.</p>
+        <p class="wiki-meta">Sync: PathVehicleState (typed) since wire proto 4.</p>
+      </article>
+
+      <!-- OFFICE -->
+      <article class="wiki-card">
+        <header><h3>Office scene</h3><span class="pill pill-partial">broad</span></header>
+        <p><b>OfficeLayoutGameManager</b> + <b>YellowIntroManager</b> stage the office intro and end-scene yellow text. Subcontrollers cover every desk surface (Table / Computer / Coffee / Phone / TypeMaster / TypingShooter), appliances (radio, fridge, microwave), and restrooms.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/OfficeSceneStateSync.cs">OfficeSceneStateSync.cs</a></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>OfficeWorkerMonitor</h3><span class="pill pill-done">implemented</span></header>
+        <p>The cubicle monitor sequence that plays scripted clips behind the worker. Used to pick clips locally on each peer; now the host's clip identity and playback time win, with local monitor brain suppressed.</p>
+        <p class="wiki-meta">Sync key: <code>SceneState.WorkerMonitor.*</code></p>
+      </article>
+
+      <!-- PARKINGLOT -->
+      <article class="wiki-card">
+        <header><h3>ParkingLot scene</h3><span class="pill pill-partial">moderate</span></header>
+        <p><b>ParkingLotGameManager</b> sequences the parking-lot beats — call timing, intro, phone ringing, talk/hug mode, elevator travel. The setting drops you between scripted vehicle and elevator beats.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/ParkingLotSceneStateSync.cs">ParkingLotSceneStateSync.cs</a></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>WalkingCopController</h3><span class="pill pill-done">implemented</span></header>
+        <p>Scripted walking-cop NPC who paces the parking lot. Used to run his NavMesh and animator locally on every peer, drifting hard; now host-authored with NavMesh brain suppressed on client.</p>
+        <p class="wiki-meta">Sync key: <code>SceneState.WalkingCop.*</code></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>ParkingLotElevatorManager</h3><span class="pill pill-done">implemented</span></header>
+        <p>The freight elevator — travel state, door open/close, audio cues, and the anti-throw zones that prevent items from being thrown out of bounds. Door + tailgate transforms are corrected directly.</p>
+        <p class="wiki-meta">Sync key: <code>SceneState.Elevator.*</code> · <code>SceneState.AntiThrow.*</code></p>
+      </article>
+
+      <article class="wiki-card">
+        <header><h3>VendingMachineManager</h3><span class="pill pill-done">implemented</span></header>
+        <p>Shared between Office and Pizzeria. Owns the vending dialogue camera, machine triggers, slot/sliding colliders, current soda-can visibility + kinematic state, vending audio, and player-camera FOV during the interaction.</p>
+        <p class="wiki-meta">Sync: <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/src/WoodburySpectatorSync/Coop/VendingMachineSceneSync.cs">VendingMachineSceneSync.cs</a></p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
 <section id="support" class="section">
   <div class="container">
     <header class="section-head">
@@ -514,35 +470,6 @@
   </div>
 </section>
 
-<!-- ============================================================ FAQ -->
-<section id="faq" class="section section-alt">
-  <div class="container">
-    <header class="section-head">
-      <span class="eyebrow">Common questions</span>
-      <h2>Co-op &amp; multiplayer FAQ</h2>
-    </header>
-    <div class="faq-list">
-      <details class="faq-item" open>
-        <summary>Is there a co-op or multiplayer mod for Fears to Fathom: Woodbury Getaway?</summary>
-        <p>Yes — <b>Woodbury Co-op</b> is an unofficial mod that adds 2-player online co-op multiplayer to <i>Fears to Fathom: Woodbury Getaway</i>. One player hosts and a friend connects. Scene-specific synchronization is implemented, but a complete paired story playthrough and two-PC Spacewar gameplay remain unverified.</p>
-      </details>
-      <details class="faq-item">
-        <summary>How do you play Fears to Fathom: Woodbury Getaway in co-op?</summary>
-        <p>Install BepInEx 5 (Mono) and the Woodbury Co-op plugin, launch the game, then press <b>F11</b> in the main menu to host or join. The host runs the story and the second player's position and actions stay in sync.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Is Fears to Fathom: Woodbury Getaway multiplayer?</summary>
-        <p>The base game on Steam is singleplayer only. This community-made co-op mod adds online multiplayer so two people can play through Woodbury Getaway together.</p>
-      </details>
-      <details class="faq-item">
-        <summary>What do I need to play the Woodbury Getaway co-op mod?</summary>
-        <p>Your own copy of Fears to Fathom: Woodbury Getaway on Steam, the BepInEx 5 (Mono) mod loader, and the mod itself (source available on GitHub). Grab it from the <a href="#source">Get the mod</a> section above.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ MWCMP CO-FLAGSHIP -->
 <section id="mwcmp" class="section">
   <div class="container">
     <header class="section-head">
@@ -563,7 +490,6 @@
   </div>
 </section>
 
-<!-- ============================================================ SERVICES -->
 <section id="services" class="section section-alt">
   <div class="container">
     <header class="section-head">
@@ -585,7 +511,6 @@
   </div>
 </section>
 
-<!-- ============================================================ MORE PROJECTS -->
 <section id="projects" class="section">
   <div class="container">
     <header class="section-head">
@@ -621,9 +546,10 @@
 
 </main>
 
-<footer class="footer">
+<footer class="footer" id="follow">
   <div class="container">
     <p><b>Woodbury Co-op</b> is an unofficial fan project. Not affiliated with the developer or publisher of <i>Fears to Fathom: Woodbury Getaway</i>.</p>
+    <p class="footer-meta"><a href="#wiki">Game guide</a> · <a href="#support">Support</a> · <a href="#projects">Projects</a> · <a href="#hero">Back to top ↑</a></p>
     <p class="footer-meta">Built by <a href="https://github.com/tudorek12345" target="_blank" rel="noopener noreferrer">tudorek12345</a> (Heperkoo) · <a href="https://www.youtube.com/heperkoo" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://discord.gg/tyEhwgSxzV" target="_blank" rel="noopener noreferrer">Discord</a> · <a href="https://www.patreon.com/heperkoo" target="_blank" rel="noopener noreferrer">Patreon</a> · <a href="https://streamlabs.com/heperkoo1g/tip" target="_blank" rel="noopener noreferrer">Tip</a></p>
     <p class="footer-copyright">© 2026 tudorek12345 (Heperkoo). The Woodbury Co-op mod and this website are original works created and owned by their author. <i>Fears to Fathom</i> and <i>Woodbury Getaway</i> are trademarks of their respective owner; this is an unofficial, non-commercial fan project and is not affiliated with or endorsed by them.</p>
   </div>
@@ -631,21 +557,5 @@
 
 <script src="app.js"></script>
 
-<!-- Privacy-friendly visitor counting (GoatCounter): no cookies, no personal data,
-     no cross-site tracking. Makes ZERO external requests until you activate it.
-     To turn it on: create a code at https://www.goatcounter.com (2 min),
-     then replace YOURCODE below with your subdomain (e.g. "woodbury-coop") and push. -->
-<script>
-  (function () {
-    var CODE = "YOURCODE"; // <-- set to your GoatCounter code to start counting
-    if (CODE && CODE !== "YOURCODE") {
-      var s = document.createElement("script");
-      s.async = true;
-      s.src = "//gc.zgo.at/count.js";
-      s.setAttribute("data-goatcounter", "https://" + CODE + ".goatcounter.com/count");
-      document.head.appendChild(s);
-    }
-  })();
-</script>
 </body>
 </html>

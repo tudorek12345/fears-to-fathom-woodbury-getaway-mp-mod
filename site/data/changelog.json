@@ -1,113 +1,149 @@
 {
   "unreleased": {
-    "label": "0.4.49 development test build",
-    "rangeNote": "Modern Co-op/Character menu, original customizable avatars and reliable appearance sync; protocol 7 requires both players to update. Complete story and two-account Internet validation remain pending.",
+    "label": "0.4.51 · Co-op test build",
+    "rangeNote": "Changes since public build 0.4.49, including the 0.4.50 development work. Both players need the full protocol 9 package.",
     "groups": [
       {
-        "section": "Characters and menu (0.4.49)",
+        "section": "Ouija and shared objects",
         "bullets": [
-          "Modern Co-op and Character pages keep the native Multiplayer entry. A rotating 3D preview offers face, skin, hair, outerwear, colors and accessories with explicit Apply/Discard and saved profiles.",
-          "Auto uses an original skinned winter traveler across gameplay and the additive Office typing world. Reliable session/revision-checked catalog messages share live edits; explicit legacy avatar overrides retain their own visuals.",
-          "Preview rendering waits for Unity skinning after a geometry change, preventing blank portraits. Changed meshes and preview resources are released; unchanged profiles avoid rebuilds and settings parsing.",
-          "873 managed/log checks and two native helper suites pass. Same-DLL TCP-only and TCP+UDP routes cover all ten build scenes, with visible menu/remote-body graphics checks and zero mod runtime errors. Full story and two-account Spacewar testing remain pending.",
-          "Publication testing exposed UTF-8 Windows adding a byte-order mark to helper input. Startup parsing now accepts one preamble; malformed or midstream preambles remain rejected. Two-PC tester confirmation is still pending."
+          "Both mice guide the planchette during open questions. The table camera, lights, scripted answers, second round, scare and exit follow the host.",
+          "The guest can request nearby interactions. Cups, lids and vending cans keep their identity after pickup. Shared inventory shows what the host is holding."
         ]
       },
       {
-        "section": "Earlier menu, join and parity repairs",
+        "section": "Movement and story",
         "bullets": [
-          "Multiplayer text sits above Episodes using the native font and spacing; the Canvas tab has Host/Join, LAN/Spacewar, lobby copying, Back and Start story. Main-menu diagnostics are opt-in.",
-          "Directional walk/run/backward/strafe, breathing, crouch, seating, airborne tuck, head aim and held-item hand targets use the sequenced pose stream. Procedural clones have a neutral base and independent animation ownership.",
-          "Grounded foot correction prevents crouch sinking; inactive cinematic controllers no longer imply airborne poses. The janitor broom is removed from player clones.",
-          "Regression probes exercise native Host/Join actions and the actual skinned skeletons; optional graphics capture records menu/pose images. Native crashes and out-of-memory reports remain test failures.",
-          "Spacewar waits for real peer packets; disconnect reasons survive cleanup and follow the current Host/Join role in Multiplayer. Closed lobby IDs cannot be copied. Stale host workers cannot close replacement connections. The tester-reported two-PC failure needs a fresh retest.",
-          "Thirty selected Cabin story fields gain native-value digest checks; per-update lookup reuse reduces repeated scene searches. Both-PC log collection records actual installed DLL/helper hashes.",
-          "Previous 0.4.48 validation: 688 managed/log checks and two native helper suites pass. Final same-DLL headless TCP-only and TCP+UDP sweeps pass all ten scenes, native menu/animation probes and matching 15/30-field Cabin digests. Full story, full graphics and two-account Spacewar retest remain pending."
+          "Travelers turn, walk and sprint with foot contact, bend their fingers and support wide props with both hands.",
+          "F12 toggles passenger seats. F5 opens freecam and named checkpoint controls. Driver visibility, credits, death sequences and restaurant performance received fixes.",
+          "The typing game can keep Office NPCs attached without interrupting the scene handshake."
         ]
       },
       {
-        "section": "All-scene synchronization and repairs",
+        "section": "Spacewar and setup",
         "bullets": [
-          "Exact adapters and runtime inventory cover the ten shipped build scenes; the paired crawler verifies snapshots, rigs, additive Office return, typing words and RoadTrip seating.",
-          "Office/Parking/RoadTrip select native human rigs; pizza-box clone paths now match the host.",
-          "Credits and the typing game mirror host presentation with bounded binary payloads; client suppression leaves host scripts enabled.",
-          "Native crouch and audio-fade lifecycle guards prevent missing-reference callbacks without replacing game files.",
-          "Dynamic pedestrian pools now use host prefab/slot/count inventories; client random spawns cannot stall the Office additive snapshot.",
-          "Earlier 0.4.47 validation: 530 automated checks and same-DLL TCP-only/TCP+UDP sweeps passed across all ten build scenes; full story/visual and two-account Spacewar validation remain pending."
-        ]
-      },
-      {
-        "section": "Player poses and Spacewar",
-        "bullets": [
-          "Body/stance/velocity and hand targets travel in scene/session/sequence-scoped poses; head/torso aim and arm IK apply after Animator evaluation.",
-          "Spacewar adds isolated App ID 480 two-player lobbies and Steam P2P/relay with F11 lobby IDs; LAN remains default.",
-          "Fixed scene-destroyed avatar roots, duplicate application counters, frame-rate-dependent pose sending and silent send failures; expanded regression and headless diagnostics."
-        ]
-      },
-      {
-        "section": "Board Game episode fixes",
-        "bullets": [
-          "Scene-model remote avatars restore body renderers inherited disabled from suppressed NPCs; hidden story props remain hidden.",
-          "The oven casserole follows the host's actual visibility and transform during board games.",
-          "F10 and automatic scene dumps include remote-avatar renderer counts for diagnosis."
-        ]
-      },
-      {
-        "section": "Recovery, validation, and download",
-        "bullets": [
-          "Failed or incomplete snapshots keep the session out of Live and trigger full-state retries, including Office and ParkingLot caches.",
-          "Smoke checks parse current applied-state counters and require host/client gameplay evidence; stale logs and menu-only runs cannot pass.",
-          "The download now contains the stated DLL version with loader files at archive root, a build manifest, and checksums."
-        ]
-      },
-      {
-        "section": "Cabin",
-        "bullets": [
-          "The whole opening plays together: the drive in, the hiker at the window, cooking, and the Jenga + Ouija mini-games all stay in sync.",
-          "Mike and every cabin character \u2014 the hiker, Nora, the cat \u2014 move and act the same on both screens.",
-          "Now covers the dark return-to-cabin run, not just the first visit."
-        ]
-      },
-      {
-        "section": "Pizzeria",
-        "bullets": [
-          "Mike drives in and the whole order plays out shared \u2014 the booth, the pizza, the phone, the truck.",
-          "Mike now hands off cleanly the whole visit through \u2014 driving in, parking, sitting, eating, grabbing the pizza, leaving.",
-          "The cashier, the hobo, the hiker and the box-folding worker are all synced."
-        ]
-      },
-      {
-        "section": "Road Trip",
-        "bullets": [
-          "The full highway drive is shared \u2014 the radio, the deer, the school bus and the final conversation hit both players at the same time.",
-          "You can now ride together: the second player buckles into the back of the truck (press F12). Early, but it's in."
-        ]
-      },
-      {
-        "section": "Office",
-        "bullets": [
-          "Desks, the computers and their on-screen windows, the coffee machine, vending, fridge and bathrooms all stay in sync.",
-          "The office workers and the janitor act the same for both players."
-        ]
-      },
-      {
-        "section": "Parking Lot",
-        "bullets": [
-          "The phone call, the elevator and the parking-lot beats are shared.",
-          "The stranger, Mike and the walking cop are synced."
-        ]
-      },
-      {
-        "section": "Both players",
-        "bullets": [
-          "You see each other as real in-game characters with name tags, not floating capsules.",
-          "The host now waits for the second player during loading screens, so you stay together through every scene change.",
-          "Built-in F11 menu to host or join \u2014 no config files to touch."
+          "Startup retries a missed packet. Eligible initial 5008 failures get one relay retry in the existing lobby. Reconnecting clears stale guest state.",
+          "A live Steam lobby and relay readiness passed on one PC. Two-account gameplay still needs verification.",
+          "The new setup guide includes LAN and Spacewar instructions, version and checksum details, capture previews and searchable features."
         ]
       }
     ]
   },
   "history": [
+    {
+      "version": "Checkpoints, tools and movement (0.4.50)",
+      "bullets": [
+        "Host-owned checkpoint files use bounded native targets, checksums and atomic replacement. Resume names the restart point. Scene-start preferences are kept separate from live story flags; same-scene generations reload the peer. Process-local entry intent is reapplied on activation so consumed native preferences cannot restart the client at the wrong Cabin checkpoint.",
+        "F5 offers local freecam, input/camera restoration, scene dumps, sync overlay, Save/Resume and armed catch/credits tests. Freecam retains the gameplay camera for network poses.",
+        "Local passenger positions are sent in normal pose packets for RoadTrip, Pizzeria and the Cabin intro. Scene-scoped seat lookup caches avoid repeated hierarchy scans.",
+        "Custom travelers retain every appearance choice, with subtler faces and cloth, hip/torso turn motion, alternating foot contacts and terrain-aware legs.",
+        "Clients preserve the host-selected native death variant. Targeted paired routes check three catches, the native credits loop, and all supported checkpoint starts. Weather teardown and client traffic-sensor faults found in fresh logs are repaired.",
+        "Vehicle anchors now follow the current truck frame with transmitted seat identity and correct traveler head height. Per-renderer NPC visibility fixes accidentally enabled helper panels, and attached NPC poses retain native vehicle parents.",
+        "Repeated pizza-prop searches are shared within each sync transaction. Paired vehicle profiling reproduced and reduced the client processing stalls; timing results are documented with their test conditions.",
+        "Ordinary prompts use native subtitles, response panels are compact, and nearby partners are hidden only when they obstruct scripted driving dialogue. Native intro fades follow the host."
+      ]
+    },
+    {
+      "version": "Characters and menu (0.4.49)",
+      "bullets": [
+        "Modern Co-op and Character pages keep the native Multiplayer entry. A rotating 3D preview offers face, skin, hair, outerwear, colors and accessories with explicit Apply/Discard and saved profiles.",
+        "Auto uses an original skinned winter traveler across gameplay and the additive Office typing world. Reliable session/revision-checked catalog messages share live edits; explicit legacy avatar overrides retain their own visuals.",
+        "Preview rendering waits for Unity skinning after a geometry change, preventing blank portraits. Changed meshes and preview resources are released; unchanged profiles avoid rebuilds and settings parsing.",
+        "873 managed/log checks and two native helper suites pass. Same-DLL TCP-only and TCP+UDP routes cover all ten build scenes, with visible menu/remote-body graphics checks and zero mod runtime errors. Full story and two-account Spacewar testing remain pending.",
+        "Publication testing exposed UTF-8 Windows adding a byte-order mark to helper input. Startup parsing now accepts one preamble; malformed or midstream preambles remain rejected. Two-PC tester confirmation is still pending."
+      ]
+    },
+    {
+      "version": "Earlier menu, join and parity repairs",
+      "bullets": [
+        "Multiplayer text sits above Episodes using the native font and spacing; the Canvas tab has Host/Join, LAN/Spacewar, lobby copying, Back and Start story. Main-menu diagnostics are opt-in.",
+        "Directional walk/run/backward/strafe, breathing, crouch, seating, airborne tuck, head aim and held-item hand targets use the sequenced pose stream. Procedural clones have a neutral base and independent animation ownership.",
+        "Grounded foot correction prevents crouch sinking; inactive cinematic controllers no longer imply airborne poses. The janitor broom is removed from player clones.",
+        "Regression probes exercise native Host/Join actions and the actual skinned skeletons; optional graphics capture records menu/pose images. Native crashes and out-of-memory reports remain test failures.",
+        "Spacewar waits for real peer packets; disconnect reasons survive cleanup and follow the current Host/Join role in Multiplayer. Closed lobby IDs cannot be copied. Stale host workers cannot close replacement connections. The tester-reported two-PC failure needs a fresh retest.",
+        "Thirty selected Cabin story fields gain native-value digest checks; per-update lookup reuse reduces repeated scene searches. Both-PC log collection records actual installed DLL/helper hashes.",
+        "Previous 0.4.48 validation: 688 managed/log checks and two native helper suites pass. Final same-DLL headless TCP-only and TCP+UDP sweeps pass all ten scenes, native menu/animation probes and matching 15/30-field Cabin digests. Full story, full graphics and two-account Spacewar retest remain pending."
+      ]
+    },
+    {
+      "version": "All-scene synchronization and repairs",
+      "bullets": [
+        "Exact adapters and runtime inventory cover the ten shipped build scenes; the paired crawler verifies snapshots, rigs, additive Office return, typing words and RoadTrip seating.",
+        "Office/Parking/RoadTrip select native human rigs; pizza-box clone paths now match the host.",
+        "Credits and the typing game mirror host presentation with bounded binary payloads; client suppression leaves host scripts enabled.",
+        "Native crouch and audio-fade lifecycle guards prevent missing-reference callbacks without replacing game files.",
+        "Dynamic pedestrian pools now use host prefab/slot/count inventories; client random spawns cannot stall the Office additive snapshot.",
+        "Earlier 0.4.47 validation: 530 automated checks and same-DLL TCP-only/TCP+UDP sweeps passed across all ten build scenes; full story/visual and two-account Spacewar validation remain pending."
+      ]
+    },
+    {
+      "version": "Player poses and Spacewar",
+      "bullets": [
+        "Body/stance/velocity and hand targets travel in scene/session/sequence-scoped poses; head/torso aim and arm IK apply after Animator evaluation.",
+        "Spacewar adds isolated App ID 480 two-player lobbies and Steam P2P/relay with F11 lobby IDs; LAN remains default.",
+        "Fixed scene-destroyed avatar roots, duplicate application counters, frame-rate-dependent pose sending and silent send failures; expanded regression and headless diagnostics."
+      ]
+    },
+    {
+      "version": "Board Game episode fixes",
+      "bullets": [
+        "Scene-model remote avatars restore body renderers inherited disabled from suppressed NPCs; hidden story props remain hidden.",
+        "The oven casserole follows the host's actual visibility and transform during board games.",
+        "F10 and automatic scene dumps include remote-avatar renderer counts for diagnosis."
+      ]
+    },
+    {
+      "version": "Recovery, validation, and download",
+      "bullets": [
+        "Failed or incomplete snapshots keep the session out of Live and trigger full-state retries, including Office and ParkingLot caches.",
+        "Smoke checks parse current applied-state counters and require host/client gameplay evidence; stale logs and menu-only runs cannot pass.",
+        "The download now contains the stated DLL version with loader files at archive root, a build manifest, and checksums."
+      ]
+    },
+    {
+      "version": "Cabin",
+      "bullets": [
+        "The whole opening plays together: the drive in, the hiker at the window, cooking, and the Jenga + Ouija mini-games all stay in sync.",
+        "Mike and every cabin character — the hiker, Nora, the cat — move and act the same on both screens.",
+        "Now covers the dark return-to-cabin run, not just the first visit."
+      ]
+    },
+    {
+      "version": "Pizzeria",
+      "bullets": [
+        "Mike drives in and the whole order plays out shared — the booth, the pizza, the phone, the truck.",
+        "Mike now hands off cleanly the whole visit through — driving in, parking, sitting, eating, grabbing the pizza, leaving.",
+        "The cashier, the hobo, the hiker and the box-folding worker are all synced."
+      ]
+    },
+    {
+      "version": "Road Trip",
+      "bullets": [
+        "The full highway drive is shared — the radio, the deer, the school bus and the final conversation hit both players at the same time.",
+        "You can now ride together: the second player buckles into the back of the truck (press F12). Early, but it's in."
+      ]
+    },
+    {
+      "version": "Office",
+      "bullets": [
+        "Desks, the computers and their on-screen windows, the coffee machine, vending, fridge and bathrooms all stay in sync.",
+        "The office workers and the janitor act the same for both players."
+      ]
+    },
+    {
+      "version": "Parking Lot",
+      "bullets": [
+        "The phone call, the elevator and the parking-lot beats are shared.",
+        "The stranger, Mike and the walking cop are synced."
+      ]
+    },
+    {
+      "version": "Both players",
+      "bullets": [
+        "You see each other as real in-game characters with name tags, not floating capsules.",
+        "The host now waits for the second player during loading screens, so you stay together through every scene change.",
+        "Built-in F11 menu to host or join — no config files to touch."
+      ]
+    },
     {
       "version": "0.4.x",
       "bullets": [

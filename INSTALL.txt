@@ -1,4 +1,4 @@
-Woodbury Co-op 0.4.49 / protocol 7 - development test build
+Woodbury Co-op 0.4.51 / protocol 9 - development test build
 
 Download:
 https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-latest.7z
@@ -19,24 +19,33 @@ BepInEx 5 Mono is included in the all-in-one package.
    friend enters that ID and clicks Join game. Disconnect before changing transport.
    The host can click Start story, or Back to choose a native episode/checkpoint.
 5. Use the same package on both machines. F8 opens diagnostics, F10 captures
-   scene state, and F12 toggles available passenger seats.
+   scene state, and F12 toggles available passenger seats (Shift+F12 changes side).
+   F5 opens developer tools, freecam and host checkpoint Save/Resume.
+   Resume shows the native restart point; exact mid-scene progress is not saved.
 6. Multiplayer > Character previews face, hair, clothing, colors and accessories.
    Apply look saves and shares; Discard or Back cancels unapplied changes.
    Use the default Auto avatar source for customization. Explicit legacy avatar
-   overrides keep their own appearance. Both players must update to protocol 7.
+   overrides keep their own appearance. Both players must update to protocol 9.
 
 This package disables the forced Cabin test start and Steamworks test-app override.
 Spacewar uses the included BepInEx/plugins/Spacewar helper for Steam P2P/relay.
 Keep its steam_api64.dll inside that helper folder. The game native library
-is independent. Same-PC paired testing uses LAN; Spacewar needs two accounts.
+is independent. Use a different Steam account on each PC. The host copies
+the lobby ID and the guest enters it in Multiplayer. Each new lobby has a
+new ID. One eligible initial Steam 5008 failure gets a relay retry.
+Lobby creation and relay readiness passed on one PC. A reported early
+disconnect still needs testing across two accounts.
+
+Both players share the host's inventory. At the Ouija table, move your
+mouse during open questions. The host runs the scripted answers and exit.
 
 If joining fails, keep the error shown in Multiplayer. Spacewar waits for actual
 peer packets before reporting Connected. After reproducing the failure, run
 Collect-CoopDiagnostics.ps1 from the game folder on both PCs. It creates a local
-ZIP of recent logs and installed DLL/helper hashes; nothing is uploaded.
+ZIP of recent logs and installed DLL/helper hashes. Nothing is uploaded.
 
 Release build and pose/Steam-stream/snapshot/log regression checks pass. A complete two-player
-story run of this build is still pending. Full save/resume, reconnect validation,
-and ending/cinematic edge cases remain work to do.
+story run of this build is still pending. Gameplay reconnect and complete
+ending/cinematic paths remain unverified.
 
 Help and bug reports: https://discord.gg/tyEhwgSxzV

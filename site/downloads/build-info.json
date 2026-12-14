@@ -1,26 +1,14 @@
 {
-  "plugin": "0.4.49",
-  "protocol": 7,
-  "builtAtUtc": "2026-10-24T00:34:16.0105688Z",
-  "sourceCommit": "f94a6b1fdb4f2aa6b35c56541bc989c1011cb94e",
-  "sourceHasLocalChanges": true,
-  "pluginSha256": "5e31a5e6a711923f5fb5059aaf461395f03c175f184ee389dfdc8836d6b8dd47",
-  "validation": "Release/regression checks passed; all ten build scenes passed paired LAN scene/snapshot/rig smoke (Disclaimer boot only). Full story, visual calibration and two-account Spacewar play remain pending.",
+  "plugin": "0.4.51",
+  "protocol": 9,
+  "builtAtUtc": "2026-12-14T03:32:07.5388526Z",
+  "sourceCommit": "0f8770bb4f4c894fb9a3e80cad5bf5c1f7519cbf",
+  "sourceHasLocalChanges": false,
+  "packagingInput": "Verified scene-tested DLL",
+  "pluginSha256": "ff442404debe493b7be2d9c5bb7c3e64573125a9fbec7d6ad5ff149afe1d6b89",
+  "helperSha256": "4118ecf5a4325a6b394e2d363517fb0abe3b802b746cd9315c833ee045004735",
+  "validation": "Paired LAN checks covered all ten build scenes (Disclaimer at boot only). A full story run and two-account Spacewar play remain unverified.",
   "runtimeValidation": [
-    {
-      "transport": "LAN TCP only",
-      "buildScenes": 10,
-      "gameplayScenes": 6,
-      "fullStory": false,
-      "nativeMenuAndAnimations": true,
-      "nativeStoryParity": true,
-      "characterAppearance": true,
-      "reportSha256": "8916ab7203588b7a8bb7fbcbb070b73f9c07e2ed172a9a5454ca808e7024c285",
-      "environmentErrors": [
-        "System.EntryPointNotFoundException: SteamAPI_ManualDispatch_Init assembly:<unknown assembly> type:<unknown type> member:(null)",
-        "NullReferenceException: Object reference not set to an instance of an object at Steamworks.Data.Achievement.Trigger (System.Boolean apply) [0x00006] in <19bd4cc6a4004258bf538b05ac1133d6>:0 [same process failed Steam initialization]"
-      ]
-    },
     {
       "transport": "LAN TCP+UDP",
       "buildScenes": 10,
@@ -29,15 +17,43 @@
       "nativeMenuAndAnimations": true,
       "nativeStoryParity": true,
       "characterAppearance": true,
-      "reportSha256": "4c3526a9df6193c4ce7668fe74d5bb71b048d67eacd23897a035e023ecdbbdb8",
+      "reportSha256": "08c86820ca7b45bd5deaee764c0695c6c4124f81910e781aaa4a3f79eb71af0e",
       "environmentErrors": [
         "System.EntryPointNotFoundException: SteamAPI_ManualDispatch_Init assembly:<unknown assembly> type:<unknown type> member:(null)",
         "NullReferenceException: Object reference not set to an instance of an object at Steamworks.Data.Achievement.Trigger (System.Boolean apply) [0x00006] in <19bd4cc6a4004258bf538b05ac1133d6>:0 [same process failed Steam initialization]"
       ]
     }
   ],
-  "helperPatch": "UTF-8 Windows startup preamble repair; validated game DLL retained unchanged.",
-  "helperSha256": "4d70e11b9ddf6662bc65df99662c31974ffdfb15808eb8cd88958b104800050e",
-  "archiveSha256": "9a90e3146f478cc32efdd47d90d9374a5682046e789fbdf754903d1abc4f756a",
-  "sizeBytes": 8297078
+  "developmentValidation": [
+    {
+      "transport": "LAN TCP+UDP",
+      "graphicsChecked": true,
+      "route": "Basement Ouija, guest movement, YES, both rounds, scare and exit",
+      "reportSha256": "d11604b378883b02d490cf9fd0391cca2188a2c6dfa07432b0d53632bd88e6a6",
+      "fullStory": false
+    },
+    {
+      "transport": "LAN TCP+UDP",
+      "graphicsChecked": false,
+      "route": "Office cup, lid, consumption and vending clone",
+      "reportSha256": "467e1c9730a3de371b389fb51527e17725fe4f05473d31ff24c94ae876a1d252",
+      "fullStory": false
+    },
+    {
+      "transport": "Spacewar local test peer (no Steam network)",
+      "graphicsChecked": true,
+      "route": "Basement Ouija, guest movement, YES, both rounds, scare and exit",
+      "reportSha256": "2840354c94ca76539f8226df38f41169bf8a621f3b1919b63639c0de327fccd0",
+      "fullStory": false
+    },
+    {
+      "transport": "Spacewar local test peer (no Steam network)",
+      "graphicsChecked": false,
+      "route": "Office cup, lid, consumption and vending clone",
+      "reportSha256": "1b3811819906fa691ae238f44b60b0db5926e097e2f0b90d831da2fe68257cb8",
+      "fullStory": false
+    }
+  ],
+  "archiveSha256": "0ffc6568c5a1f75097a007913b04014b1b54e8d6cf92933e5398eea48a33bc5f",
+  "sizeBytes": 8327475
 }

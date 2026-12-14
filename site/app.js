@@ -24,131 +24,152 @@
     savePreference("wbc-theme", next);
   });
 
-  // ---------- 0a. FX / reading-mode toggle (persists) -----------
-  const fxBtn = document.getElementById("fx-toggle");
-  if (readPreference("wbc-fx") === "off") document.body.classList.add("fx-off");
-  fxBtn?.addEventListener("click", () => {
-    const off = document.body.classList.toggle("fx-off");
-    savePreference("wbc-fx", off ? "off" : "on");
+  const byId = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const fxBtn = byId("fx-toggle");
+  const effects = (on) => {
+    document.body.classList.toggle("fx-off", !on);
+    fxBtn.setAttribute("aria-pressed", String(on));
+  };
+  effects(readPreference("wbc-fx") === "on" || (!reduce.matches && readPreference("wbc-fx") !== "off"));
+  fxBtn.addEventListener("click", () => {
+    const on = fxBtn.getAttribute("aria-pressed") !== "true";
+    effects(on);
+    savePreference("wbc-fx", on ? "on" : "off");
   });
 
-  // ---------- 0a. REC found-footage timestamp ticker ------------
-  (function recTicker() {
-    var el = document.getElementById("rec-time");
-    if (!el || document.body.classList.contains("fx-off")) return;
-    var s = Math.floor(Math.random() * 5400); // start somewhere into the "tape"
-    function pad(n) { return String(n).padStart(2, "0"); }
-    setInterval(function () {
-      s++;
-      el.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
-    }, 1000);
-  })();
-
-  const topbar = document.querySelector(".topbar");
-  if (topbar) {
-    const updateScrollOffset = () => {
-      root.style.scrollPaddingTop = `${Math.ceil(topbar.getBoundingClientRect().height) + 16}px`;
-    };
-    updateScrollOffset();
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(updateScrollOffset).observe(topbar);
-  }
-
-  // ---------- 0b. Gallery (runs independently) ------------------
-  initGallery();
-
-  function initGallery() {
-    var gallery = document.getElementById("gallery");
-    if (!gallery) return;
-    var imgs = Array.prototype.slice.call(gallery.querySelectorAll(".shot img"));
-    var hasAlbumCard = !!gallery.querySelector(".shot-album");
-    if (!imgs.length && !hasAlbumCard) return;
-    function evaluate() {
-      var anyLoaded = hasAlbumCard;
-      imgs.forEach(function (img) {
-        var ok = img.complete && img.naturalWidth > 0;
-        var fig = img.closest(".shot");
-        if (fig) fig.classList.toggle("shot-missing", img.complete && !ok);
-        if (ok) anyLoaded = true;
-      });
-      // Keep pending lazy images visible so scrolling can trigger their requests.
-      gallery.style.display = "";
+  let elapsed = 0;
+  setInterval(() => {
+    if (!document.hidden && !document.body.classList.contains("fx-off")) {
+      byId("rec-time").textContent = new Date(++elapsed * 1000).toISOString().slice(11, 19);
     }
-    imgs.forEach(function (img) {
-      img.addEventListener("load", evaluate);
-      img.addEventListener("error", evaluate);
-    });
-    evaluate();
-    setTimeout(evaluate, 1000);
-  }
+  }, 1000);
 
-  // ---------- 1. Fetch all data -------------------------------
-  Promise.all([
-    fetch("data/sync-status.json").then(safeJson),
-    fetch("data/systems.json").then(safeJson),
-    fetch("data/changelog.json").then(safeJson),
-    fetch("data/roadmap.json").then(safeJson),
-  ])
-    .then(([syncStatus, systems, changelog, roadmap]) => {
-      renderHero(syncStatus.meta);
-      renderScenes(syncStatus.scenes);
-      renderSystems(systems.systems);
-      renderTimeline(changelog);
-      renderRoadmap(roadmap);
-      renderGitHubPanel(syncStatus.meta, roadmap);
-      initScrollSpy();
-      initFilters();
-      initProgressObservers();
-    })
-    .catch((err) => {
-      console.error("Failed to load site data:", err);
-      const main = document.querySelector("main");
-      if (main) {
-        const banner = document.createElement("div");
-        banner.style.cssText = "padding:20px;margin:20px;background:#7b1f1f;color:#fff;border-radius:10px;";
-        banner.textContent = "Failed to load site data — open via http://, not file://. Try: cd site && python -m http.server";
-        main.prepend(banner);
+  const menu = byId("nav-toggle");
+  const nav = byId("primary");
+  function expandNav(show) {
+    menu.setAttribute("aria-expanded", String(show));
+    nav.classList.toggle("expanded", show);
+  }
+  menu.addEventListener("click", () => expandNav(!nav.classList.contains("expanded")));
+  document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target)) expandNav(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("expanded")) {
+      expandNav(false);
+      menu.focus();
+    }
+  });
+  document.querySelectorAll("#connection button").forEach((button) => {
+    button.addEventListener("click", () => {
+      for (const other of document.querySelectorAll("#connection button")) {
+        other.setAttribute("aria-pressed", String(other === button));
+        byId(other.dataset.mode).hidden = other !== button;
       }
     });
+  });
+  function revealDetails() {
+    const target = byId(location.hash.slice(1));
+    if (target?.tagName === "DETAILS") target.open = true;
+  }
+  window.addEventListener("hashchange", revealDetails);
+  revealDetails();
+  initGallery();
+  initScrollSpy();
 
-  function safeJson(res) {
-    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${res.url}`);
-    return res.json();
+  function initGallery() {
+    const strip = byId("shots");
+    const shots = [...strip.querySelectorAll(".shot")];
+    const dialog = byId("viewer");
+    let current = 0;
+    const step = () => shots[1].offsetLeft - shots[0].offsetLeft;
+    const update = () => {
+      const first = Math.round(strip.scrollLeft / step());
+      const last = Math.min(shots.length, first + Math.round(strip.clientWidth / step()));
+      byId("slide-count").textContent = (first === last - 1 ? last : (first + 1) + "–" + last) + " / " + shots.length;
+      byId("prev-shot").disabled = strip.scrollLeft < 2;
+      byId("next-shot").disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+    };
+    strip.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    const shift = (dir) => strip.scrollBy({ left: dir * step(), behavior: reduce.matches ? "instant" : "smooth" });
+    byId("prev-shot").onclick = () => shift(-1);
+    byId("next-shot").onclick = () => shift(1);
+    function show(i) {
+      current = (i + shots.length) % shots.length;
+      const shot = shots[current];
+      const img = shot.querySelector("img");
+      byId("view-photo").src = img.src;
+      byId("view-photo").alt = img.alt;
+      byId("view-label").textContent = (current + 1) + " / " + shots.length + "   " + img.alt;
+      byId("view-text").textContent = shot.querySelector("figcaption").lastChild.textContent;
+      if (!dialog.open) dialog.showModal();
+    }
+    shots.forEach((shot, i) => {
+      shot.querySelector("a").addEventListener("click", (e) => {
+        if (!dialog.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        show(i);
+      });
+    });
+    byId("close-viewer").onclick = () => dialog.close();
+    byId("view-next").onclick = () => show(current + 1);
+    byId("view-back").onclick = () => show(current - 1);
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(current - 1);
+      if (e.key === "ArrowRight") show(current + 1);
+    });
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   }
 
-  // ---------- 2. Hero -----------------------------------------
-  function renderHero(meta) {
-    if (!meta) return;
-    const sub = document.getElementById("hero-subhead");
-    if (sub && meta.subhead) sub.textContent = meta.subhead;
-
-    const badges = document.getElementById("hero-badges");
-    if (badges) {
-      badges.innerHTML = "";
-      addBadge(badges, "badge-plugin", `PLUGIN ${meta.plugin}`);
-      addBadge(badges, "badge-proto", `PROTOCOL v${meta.protocol}`);
-      addBadge(badges, "badge-bep", `${meta.bepInEx}`.toUpperCase());
-      addBadge(badges, "badge-target", String(meta.targetFramework).toUpperCase());
-      addBadge(badges, "badge-status", "WIP");
-      addBadge(badges, "badge-updated", `SOURCE ${meta.lastUpdated}`);
-    }
-
-    const repo = document.getElementById("hero-repo");
-    if (repo && meta.repo) {
-      repo.href = meta.download?.url || meta.repo;
-    }
-
-    const hmeta = document.getElementById("hero-meta");
-    if (hmeta) {
-      hmeta.innerHTML = `Last source commit <code>${escapeHtml(meta.lastCommit)}</code> · ${escapeHtml(meta.lastUpdated)}`;
+  // Load each section independently so a missing history file leaves setup usable.
+  async function load(path, id, render) {
+    try {
+      const res = await fetch(path, { cache: "no-cache" });
+      if (!res.ok) throw new Error(String(res.status));
+      render(await res.json());
+    } catch (error) {
+      console.error("Could not load " + path, error);
+      const warning = document.createElement("p");
+      warning.className = "load-warning";
+      warning.textContent = "Couldn’t load this section. Refresh the page to try again.";
+      byId(id).appendChild(warning);
     }
   }
 
-  function addBadge(parent, cls, text) {
-    const b = document.createElement("span");
-    b.className = `badge ${cls}`;
-    b.textContent = text;
-    parent.appendChild(b);
-  }
+  load("data/sync-status.json", "scene-grid", ({ meta, scenes }) => {
+    renderScenes(scenes);
+    renderGitHubPanel(meta);
+    if (meta.subhead) byId("hero-subhead").textContent = meta.subhead;
+  });
+  load("data/systems.json", "systems-grid", ({ systems }) => { renderSystems(systems); initFilters(); });
+  load("data/changelog.json", "timeline", renderTimeline);
+  load("data/roadmap.json", "milestone-row", (data) => {
+    renderRoadmap(data);
+    renderCommits(data);
+  });
+  load("downloads/build-info.json", "hero-meta", (build) => {
+    const version = build.plugin;
+    const size = (build.sizeBytes / 1048576).toFixed(1);
+    byId("hero-repo").querySelector("span").textContent = "Download v" + version;
+    byId("hero-meta").textContent = "Test build  ·  " + size + " MB  ·  Protocol " + build.protocol + "  ·  " + build.builtAtUtc.slice(0, 10);
+    byId("download-note").textContent = "v" + version + " · " + size + " MB · Protocol " + build.protocol + ". Both players need this version.";
+    byId("build-proof").textContent = build.validation;
+    byId("report").href = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/docs/VALIDATION-" + encodeURIComponent(version) + ".md";
+    byId("download-hash").textContent = build.archiveSha256;
+    const copy = byId("copy-hash");
+    copy.hidden = !navigator.clipboard;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(build.archiveSha256);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Select the hash to copy";
+      }
+    };
+  });
 
   // ---------- 3. Scene cards ----------------------------------
   function renderScenes(scenes) {
@@ -196,6 +217,7 @@
         }
       `;
       card.innerHTML = head;
+      card.addEventListener("toggle", () => { card.querySelector(".expand-hint span").textContent = card.open ? "Hide details" : "Show details"; });
       grid.appendChild(card);
     }
   }
@@ -221,21 +243,33 @@
   }
 
   function initFilters() {
-    const chips = document.querySelectorAll("#filter-chips .chip");
-    chips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        chips.forEach((c) => {
-          c.classList.remove("is-active");
-          c.setAttribute("aria-selected", "false");
-        });
-        chip.classList.add("is-active");
-        chip.setAttribute("aria-selected", "true");
-        const f = chip.dataset.filter;
-        document.querySelectorAll("#systems-grid .system-row").forEach((row) => {
-          row.classList.toggle("is-hidden", !(f === "all" || row.dataset.status === f));
-        });
-      });
-    });
+    const chips = [...document.querySelectorAll("#filter-chips .chip")];
+    const rows = [...document.querySelectorAll("#systems-grid .system-row")];
+    const input = byId("system-search");
+    let filter = "all";
+    function update() {
+      const query = input.value.toLowerCase().trim();
+      let count = 0;
+      for (const row of rows) {
+        const show = (filter === "all" || row.dataset.status === filter) && row.textContent.toLowerCase().includes(query);
+        row.classList.toggle("is-hidden", !show);
+        if (show) count++;
+      }
+      byId("feature-count").textContent = count ? count + " of " + rows.length : "No results";
+    }
+    for (const chip of chips) {
+      chip.hidden = chip.dataset.filter !== "all" && !rows.some((row) => row.dataset.status === chip.dataset.filter);
+      chip.onclick = () => {
+        for (const other of chips) {
+          other.classList.toggle("is-active", other === chip);
+          other.setAttribute("aria-pressed", String(other === chip));
+        }
+        filter = chip.dataset.filter;
+        update();
+      };
+    }
+    input.oninput = update;
+    update();
   }
 
   // ---------- 5. Timeline -------------------------------------
@@ -270,7 +304,7 @@
     tl.appendChild(unr);
 
     // History (collapsed)
-    for (const v of changelog.history.slice(0, 12)) {
+    for (const v of changelog.history) {
       const ent = document.createElement("details");
       ent.className = "tl-entry";
       ent.innerHTML = `
@@ -310,31 +344,6 @@
         .join("");
     }
 
-    // Bugs
-    const bugList = document.getElementById("bug-list");
-    if (bugList && roadmap.bugs) {
-      bugList.innerHTML = roadmap.bugs
-        .map(
-          (b) => `
-        <article class="bug-card" data-sev="${escapeHtml(b.severity)}">
-          <header class="bug-head">
-            <h4>${escapeHtml(b.title)}</h4>
-            <span class="bug-effort">${escapeHtml(b.effort)}</span>
-          </header>
-          <p class="bug-detail">${escapeHtml(b.detail)}</p>
-          ${
-            b.sites && b.sites.length
-              ? `<div class="bug-sites">${b.sites
-                  .map((s) => `<code>${escapeHtml(s)}</code>`)
-                  .join(" · ")}</div>`
-              : ""
-          }
-        </article>`
-        )
-        .join("");
-    }
-
-    // Unsynced scenes
     const usList = document.getElementById("unsynced-list");
     if (usList && roadmap.unsyncedScenes) {
       usList.innerHTML = roadmap.unsyncedScenes
@@ -366,58 +375,10 @@
         .join("");
     }
 
-    // Distribution
-    const dist = document.getElementById("dist-grid");
-    if (dist && roadmap.distribution) {
-      dist.innerHTML = roadmap.distribution
-        .map(
-          (d) => `
-        <div class="dist-card">
-          <h4>${escapeHtml(d.title)}</h4>
-          <p>${escapeHtml(d.impact)}</p>
-          <div class="dist-effort">Effort: ${escapeHtml(d.effort)}</div>
-        </div>`
-        )
-        .join("");
-    }
-
-    // Popularity callout
-    const pop = document.getElementById("popularity-callout");
-    if (pop && roadmap.popularityProjection) {
-      const tiers = roadmap.popularityProjection.tiers
-        .map((t) => {
-          const cls =
-            t.likelihood.toLowerCase().indexOf("low") >= 0
-              ? "low"
-              : t.likelihood.toLowerCase().indexOf("very likely") >= 0
-              ? "likely"
-              : "plausible";
-          return `
-            <div class="pop-tier">
-              <div class="pop-tier-id">${escapeHtml(t.tier)}</div>
-              <div>
-                <div class="pop-tier-label">${escapeHtml(t.label)}</div>
-                <div style="font-size:12px;color:var(--fg-mute);">${escapeHtml(t.ceiling)}</div>
-              </div>
-              <span class="pop-tier-likelihood ${cls}">${escapeHtml(t.likelihood)}</span>
-            </div>`;
-        })
-        .join("");
-      const drivers = roadmap.popularityProjection.drivers
-        .map((d) => `<li>${escapeHtml(d)}</li>`)
-        .join("");
-      pop.innerHTML = `
-        <h4>Popularity projection</h4>
-        <div class="popularity-tiers">${tiers}</div>
-        <div class="pop-drivers">
-          <b>What actually decides between tiers:</b>
-          <ul style="margin:6px 0 0 0;padding-left:18px;">${drivers}</ul>
-        </div>`;
-    }
   }
 
   // ---------- 5c. GitHub panel --------------------------------
-  function renderGitHubPanel(meta, roadmap) {
+  function renderGitHubPanel(meta) {
     if (!meta || !meta.repo) return;
     const base = meta.repo.replace(/\/$/, "");
     const set = (id, href) => {
@@ -436,16 +397,10 @@
     set("gh-link-actions",   base + "/actions");
     set("gh-more",           base + "/commits/main");
 
-    if (meta.download && meta.download.url) {
-      const note = document.getElementById("download-note");
-      if (note) note.textContent = `${meta.download.label} / protocol ${meta.download.protocol}. ${meta.download.note}`;
-      const dl = document.getElementById("download-build");
-      if (dl) {
-        dl.href = meta.download.url;
-        dl.title = meta.download.label || "Download current test build";
-      }
-    }
+  }
 
+  function renderCommits(roadmap) {
+    const base = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod";
     const list = document.getElementById("commit-list");
     if (list && roadmap && roadmap.recentCommits) {
       list.innerHTML = roadmap.recentCommits
@@ -462,25 +417,6 @@
     }
   }
 
-  // ---------- 6. Deploy tabs ----------------------------------
-  function initDeployTabs() {
-    const btns = document.querySelectorAll("#deploy .tab-btn");
-    const panes = document.querySelectorAll("#deploy .tab-pane");
-    btns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        btns.forEach((b) => {
-          b.classList.remove("is-active");
-          b.setAttribute("aria-selected", "false");
-        });
-        btn.classList.add("is-active");
-        btn.setAttribute("aria-selected", "true");
-        const t = btn.dataset.tab;
-        panes.forEach((p) => p.classList.toggle("is-active", p.dataset.pane === t));
-      });
-    });
-  }
-
-  // ---------- 7. Scroll-spy nav -------------------------------
   function initScrollSpy() {
     const links = document.querySelectorAll(".topnav a");
     const map = new Map();
@@ -489,7 +425,7 @@
       const sec = document.getElementById(id);
       if (sec) map.set(sec, a);
     });
-    if (!map.size) return;
+    if (!map.size || !window.IntersectionObserver) return;
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -513,72 +449,6 @@
     for (const sec of map.keys()) io.observe(sec);
   }
 
-  // ---------- 8. Progress observers ---------------------------
-  function initProgressObservers() {
-    // Ring (hero) — animate stroke-dashoffset to target percent
-    const ring = document.getElementById("ring-fill");
-    if (ring) {
-      const target = Number(ring.dataset.targetPercent || 0);
-      const circumference = 2 * Math.PI * 52;
-      ring.style.strokeDasharray = String(circumference);
-      ring.style.strokeDashoffset = String(circumference);
-      const heroIO = new IntersectionObserver(
-        (entries, obs) => {
-          for (const e of entries) {
-            if (e.isIntersecting) {
-              ring.style.strokeDashoffset = String(circumference * (1 - target / 100));
-              obs.unobserve(e.target);
-            }
-          }
-        },
-        { threshold: 0.4 }
-      );
-      heroIO.observe(ring);
-    }
-
-    // Scene bars + percents
-    const fills = document.querySelectorAll(".scene-bar-fill[data-target]");
-    const fillIO = new IntersectionObserver(
-      (entries, obs) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const target = Number(e.target.dataset.target || 0);
-          e.target.style.right = `${100 - target}%`;
-          obs.unobserve(e.target);
-        }
-      },
-      { threshold: 0.3 }
-    );
-    fills.forEach((f) => fillIO.observe(f));
-
-    // Animated percent counters
-    const counters = document.querySelectorAll(".scene-card-percent[data-target]");
-    const countIO = new IntersectionObserver(
-      (entries, obs) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          animateCount(e.target, Number(e.target.dataset.target || 0));
-          obs.unobserve(e.target);
-        }
-      },
-      { threshold: 0.3 }
-    );
-    counters.forEach((c) => countIO.observe(c));
-  }
-
-  function animateCount(el, target) {
-    const dur = 1200;
-    const start = performance.now();
-    function step(now) {
-      const t = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = `${Math.round(eased * target)}%`;
-      if (t < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  // ---------- 9. utils ----------------------------------------
   function escapeHtml(str) {
     if (str == null) return "";
     return String(str)

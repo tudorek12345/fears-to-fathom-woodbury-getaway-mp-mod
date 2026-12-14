@@ -1,64 +1,85 @@
 {
   "meta": {
-    "compiled": "2026-12-07",
+    "compiled": "2026-12-14",
     "source": "Live project status"
   },
   "headlineFeatures": [
     {
-      "title": "Passenger seat — ride together in vehicles",
-      "summary": "Both players in the same vehicle during driving parts. Road Trip and Moe's Pizzeria ride-along are in active testing with F12 seatbelt toggles; Cabin intro seating is the remaining polish target.",
+      "title": "At the Ouija table",
+      "summary": "Guide the planchette together during each question. The host handles scripted movement and the guest returns to walking when play ends.",
+      "scenes": [
+        "Cabin"
+      ],
+      "status": "Paired test"
+    },
+    {
+      "title": "Walking and carrying",
+      "summary": "The traveler turns into a stride, curls their fingers and adjusts both hands for larger items. Shared objects follow the visible grip.",
+      "scenes": [
+        "All chapters"
+      ],
+      "status": "Implemented"
+    },
+    {
+      "title": "Steam connections",
+      "summary": "Lobby membership and packet connectivity are checked separately. Eligible initial failures get one relay retry. Two Steam accounts are needed for live play.",
+      "scenes": [
+        "Spacewar"
+      ],
+      "status": "Two-PC test pending"
+    },
+    {
+      "title": "Passenger seats in three chapters",
+      "summary": "Each player owns their ride-along position, sent through normal pose synchronization. Road Trip, Pizzeria and the Cabin intro have distinct seats. F12 toggles ride-along; Shift+F12 changes side. Vehicle exits and camera placement still need full-story visual calibration.",
       "scenes": [
         "Road Trip",
         "Pizzeria",
         "Cabin"
       ],
-      "status": "In progress — RoadTrip + Pizzeria in testing"
+      "status": "Implemented — paired validation"
     },
     {
-      "title": "Mid-game save & resume",
-      "summary": "Save together and pick up later from the same point, instead of both starting a chapter from the start.",
+      "title": "Named checkpoint save & resume",
+      "summary": "The host saves from F5 and resumes from F5 or Multiplayer. The menu names the native restart point. Twelve supported checkpoints cover six gameplay scenes; earlier chapters restart at arrival. Exact positions, dialogue and puzzle moves are not saved.",
       "scenes": [
-        "All chapters"
+        "Six gameplay scenes"
       ],
-      "status": "Planned"
+      "status": "Implemented — native checkpoints"
     },
     {
-      "title": "Synced death & ending",
-      "summary": "Cabin client-catch and native death mirroring have historical log evidence. Credits presentation is now host-driven; complete death/ending branches still require a paired story run.",
+      "title": "Shared death variants & credits",
+      "summary": "Clients now play the host-selected native run or close catch animation. The paired development route checks all three variants, all eight credits panels and return to the menu. Complete story routes leading to each ending remain unverified.",
       "scenes": [
-        "All chapters"
+        "Cabin",
+        "Credits"
       ],
-      "status": "Partial — Cabin death implemented; endings need validation"
+      "status": "Implemented — targeted branch tests"
     }
   ],
   "unsyncedScenes": [
     {
       "name": "Menus & loading",
-      "impact": "Native Multiplayer Host/Join controls are implemented; host scene changes drive the client. Shared save/resume and full story handoffs still need gameplay validation."
+      "impact": "Named checkpoint resume and scene handshakes are implemented. Complete story handoffs and gameplay reconnect still need a paired playthrough."
     },
     {
       "name": "Death & end credits",
-      "impact": "Cabin shared death and host-driven credits presentation are implemented. Complete death/ending branches and cinematic parity still require gameplay validation."
+      "impact": "All three Cabin death animations and credits presentation have targeted paired tests. The story decisions and cinematic paths leading to each ending remain unverified."
     },
     {
       "name": "Dark cabin — deeper beats",
-      "impact": "The dark return-to-cabin run is in; a few of its later moments still need polish."
+      "impact": "Selected late-story state is synchronized. A complete paired dark-chapter playthrough is still required."
     }
   ],
   "milestones": [
     {
-      "id": "0.4.49",
-      "title": "Validate complete gameplay and Spacewar",
-      "subtitle": "All build scenes have routing and repeatable sync checks; complete story and Internet gameplay remain",
+      "id": "Next",
+      "title": "Test a complete co-op run",
+      "subtitle": "Follow the full story with two players and retest Internet connections.",
       "items": [
-        "Complete all-scene visual/story calibration for customizable travelers, seated poses and held-item hands",
-        "Exercise Spacewar lobby join, packet exchange and disconnect on two Steam accounts",
-        "Retest Cabin Board Game episode entry: both remote bodies visible and oven casserole matches host",
-        "Exercise failed snapshot recovery with a delayed scene object",
-        "Run Cabin host catch and client catch through return to menu",
-        "Complete Pizzeria dialogue, pizza props, passenger exit and scene handoff",
-        "Verify Office/ParkingLot full snapshots after disconnect/reconnect",
-        "Record a complete paired story run before marking end-to-end playable"
+        "Join with two Steam accounts and check for the reported early disconnect.",
+        "Play from the Office through the ending, including the approach to the Ouija table.",
+        "Check hand placement on every item, passenger cameras and exits.",
+        "Test rejoining from active puzzles, late object spawns and dialogue."
       ]
     },
     {
@@ -66,36 +87,44 @@
       "title": "Playable end to end",
       "subtitle": "A full, clean run you can stream",
       "items": [
-        "Reconnect handling",
-        "Synced death + end credits",
-        "Menu / loading hand-off",
-        "Office + Parking Lot polish"
+        "Full story and ending routes",
+        "Gameplay reconnect recovery",
+        "Chapter exits and camera handoffs",
+        "Office + Parking Lot interaction polish"
       ]
     },
     {
       "id": "0.7",
-      "title": "Ride-along",
-      "subtitle": "Both players in the same vehicle for the drives",
+      "title": "Vehicle visual calibration",
+      "subtitle": "Polish implemented seats during complete driving sequences",
       "items": [
-        "Passenger seat — Road Trip",
-        "Passenger seat — Pizzeria drive-in / return-to-truck",
-        "Passenger seat — Cabin intro drive polish",
-        "Shared in-car camera & dialogue"
+        "Road Trip seat and hand placement",
+        "Pizzeria entry, passenger exit and return",
+        "Cabin intro camera and seating",
+        "Conversation cameras while seated"
       ]
     },
     {
       "id": "1.0",
       "title": "Full co-op",
-      "subtitle": "Save state, drop-in join, polish",
+      "subtitle": "Drop-in recovery and complete gameplay validation",
       "items": [
-        "Save & resume together",
+        "Checkpoint progression through a complete story run",
         "Drop-in join mid-session",
-        "Smoother play on higher-latency connections",
+        "Higher-latency connection testing",
         "Voice indicator + host controls"
       ]
     }
   ],
   "recentCommits": [
+    {
+      "sha": "0f8770b",
+      "subject": "Package verified runtime binaries without rebuilding after Source Link changes"
+    },
+    {
+      "sha": "9612eca",
+      "subject": "Release 0.4.51 with shared Ouija, item grips and Spacewar connection fixes"
+    },
     {
       "sha": "4aa6c84",
       "subject": "Fix UTF-8 Spacewar startup"
@@ -119,14 +148,6 @@
     {
       "sha": "14891fa",
       "subject": "coop: add cabin death diagnostics"
-    },
-    {
-      "sha": "b941d4b",
-      "subject": "site: refresh 0.4.43 metadata"
-    },
-    {
-      "sha": "0301703",
-      "subject": "coop: stabilize npc dialogue and cabin sync"
     }
   ]
 }
