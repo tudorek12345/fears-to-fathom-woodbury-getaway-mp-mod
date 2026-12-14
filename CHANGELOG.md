@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Allow packaging the exact DLL used by the game probes after a commit changes Source Link metadata. This path requires a matching full scene sweep, checks every supplied report hash and runs the regression suite.
+
+- Publish the 0.4.51 test overlay with release notes, installation instructions and a validation report. Refresh the Pages site with original winter artwork, responsive navigation, a screenshot viewer, connection guides, checksum copy, feature search, a separate Dark Cabin entry and a manifest-driven build summary.
+
 - Prepare Woodbury Co-op 0.4.51 with game protocol 9. Both players need the complete package. New configs follow the host into the Cabin by default, and scene discovery dumps are opt-in.
 - Animate the traveler’s fingers, one-handed and two-handed grips, separate held items, directional stride, turns, sprinting, and foot contact. The pose capture camera ignores baked room occlusion when rendering an isolated traveler.
 - Track authored items across reparenting, dispenser cups and lids, and vending cans from spawn through pickup and removal. Follow the visible grip and replicate cup contents. Route guest requests through native interaction checks and reject stale session, scene and reach data.

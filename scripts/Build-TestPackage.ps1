@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory = $true)] [string]$LoaderRoot,
     [string]$SpacewarDirectory = (Join-Path $PSScriptRoot '../build/spacewar-package/Spacewar'),
+    [string]$TestedPluginPath,
     [string[]]$SceneSmokeReports = @(),
     [string[]]$DevelopmentReports = @(),
     [string]$SevenZip = 'C:\Program Files\7-Zip\7z.exe'
@@ -13,9 +14,16 @@ if (-not (Test-Path -LiteralPath $SevenZip)) { $SevenZip = (Get-Command 7z -Erro
 foreach ($required in @('winhttp.dll','doorstop_config.ini','BepInEx/core/BepInEx.dll','BepInEx/core/0Harmony.dll','BepInEx/core/Mono.Cecil.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $loader $required))) { throw "Missing loader file: $required" }
 }
-& (Join-Path $PSScriptRoot 'Build.ps1')
+if ($TestedPluginPath) {
+    # A Git commit changes Source Link metadata on rebuild. Keep the exact DLL
+    # tested by Unity, still requiring a full matching sweep and all checks below.
+    if (!$SceneSmokeReports.Count) { throw 'A tested DLL requires a full scene report.' }
+    $dllPath = (Resolve-Path -LiteralPath $TestedPluginPath).Path
+} else {
+    & (Join-Path $PSScriptRoot 'Build.ps1')
+    $dllPath = Join-Path $repoRoot 'src/WoodburySpectatorSync/bin/Release/net472/WoodburySpectatorSync.dll'
+}
 & (Join-Path $PSScriptRoot 'Test-SyncRegression.ps1')
-$dllPath = Join-Path $repoRoot 'src/WoodburySpectatorSync/bin/Release/net472/WoodburySpectatorSync.dll'
 $dllHash = (Get-FileHash -LiteralPath $dllPath -Algorithm SHA256).Hash.ToLowerInvariant()
 $runtimeValidation = @()
 $developmentValidation = @()
@@ -160,6 +168,7 @@ $dirty = -not [string]::IsNullOrWhiteSpace((git -C $repoRoot status --porcelain 
 $manifest = [ordered]@{
     plugin = $version; protocol = $protocol; builtAtUtc = [DateTime]::UtcNow.ToString('o')
     sourceCommit = $commit; sourceHasLocalChanges = $dirty
+    packagingInput = if ($TestedPluginPath) { 'Verified scene-tested DLL' } else { 'Fresh release build' }
     pluginSha256 = $dllHash
     helperSha256 = $helperHash
     validation = 'Release build and pose/protocol/presentation/Steam-stream/snapshot/log regression checks passed; full gameplay pass pending.'
