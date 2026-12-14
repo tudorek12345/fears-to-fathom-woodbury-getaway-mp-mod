@@ -167,14 +167,21 @@ namespace WoodburySpectatorSync.Net
         public byte PlayerId;
         public string TargetPath;
         public byte ActionType;
+        public readonly int SessionId, Generation;
 
-        public InteractRequestMessage(byte playerId, string targetPath, byte actionType)
+        public InteractRequestMessage(byte playerId, string targetPath, byte actionType, int sessionId, int generation)
         {
             Type = MessageType.InteractRequest;
             PlayerId = playerId;
             TargetPath = targetPath ?? string.Empty;
             ActionType = actionType;
+            SessionId = sessionId;
+            Generation = generation;
         }
+
+        public bool Matches(int sessionId, int generation) => PlayerId == 1 && ActionType == 0 &&
+            sessionId > 0 && generation > 0 && SessionId == sessionId && Generation == generation &&
+            TargetPath.Length > 0 && TargetPath.Length <= 2048;
     }
 
     public sealed class DoorStateMessage : Message
@@ -554,7 +561,8 @@ namespace WoodburySpectatorSync.Net
     public enum PlayerPoseFlags : ushort
     {
         None = 0, Valid = 1, Crouching = 2, Sprinting = 4, Airborne = 8,
-        Seated = 16, LeftHand = 32, RightHand = 64, All = 127
+        Seated = 16, LeftHand = 32, RightHand = 64,
+        VehiclePassenger = 128, VehicleRight = 256, TwoHandCarry = 512, All = 1023
     }
 
     public struct PlayerTransformState
@@ -586,10 +594,22 @@ namespace WoodburySpectatorSync.Net
     public struct HoldableState
     {
         public string Path;
+        public int SessionId, Generation;
+        // The native story inventory is shared. 0 = world, 1 = host right, 2 = host left.
         public byte Holder;
         public Vector3 Position;
         public Quaternion Rotation;
+        public Quaternion GripRotation;
+        public Vector3 Scale;
+        public byte Layer, CupVisuals;
+        public bool Opened;
         public bool Active;
+
+        public bool IsValid() => !string.IsNullOrEmpty(Path) && Path.Length <= 2048 &&
+            SessionId > 0 && Generation > 0 && Holder <= 2 && (Active || Holder == 0) &&
+            Layer < 32 && (CupVisuals & 15) <= 11 &&
+            Coop.PlayerPoseRules.VectorValid(Position, 100000f) && Coop.PlayerPoseRules.VectorValid(Scale, 100000f) &&
+            Coop.PlayerPoseRules.RotationValid(Rotation) && Coop.PlayerPoseRules.RotationValid(GripRotation);
     }
 
     public struct AiTransformState
@@ -633,6 +653,12 @@ namespace WoodburySpectatorSync.Net
         public float AnimNormalizedTime;
         public float AnimSpeed;
         public int ScriptedFlags;
+        public bool VehicleAttached;
+        public string AttachmentPath;
+        public Vector3 AttachmentPosition;
+        public Quaternion AttachmentRotation;
+        public int RendererLayout;
+        public byte[] RendererEnabled;
     }
 
     public struct SceneActionIntent
@@ -746,8 +772,8 @@ namespace WoodburySpectatorSync.Net
     public static partial class Protocol
     {
         public const uint Magic = 0x57535331; // "WSS1"
-        public const ushort Version = 7;
-        public const string PluginVersion = "0.4.49";
+        public const ushort Version = 9;
+        public const string PluginVersion = "0.4.51";
         public const int MaxPayloadBytes = 1024 * 1024;
 
         public static byte[] BuildFrame(byte[] payload)
@@ -1030,15 +1056,17 @@ namespace WoodburySpectatorSync.Net
             }
         }
 
-        public static byte[] BuildInteractRequest(byte playerId, string targetPath, byte actionType)
+        public static byte[] BuildInteractRequest(InteractRequestMessage request)
         {
             using (var ms = new MemoryStream())
             using (var writer = new BinaryWriter(ms, Encoding.UTF8))
             {
                 WriteHeader(writer, MessageType.InteractRequest);
-                writer.Write(playerId);
-                WriteString(writer, targetPath);
-                writer.Write(actionType);
+                writer.Write(request.PlayerId);
+                WriteString(writer, request.TargetPath);
+                writer.Write(request.ActionType);
+                writer.Write(request.SessionId);
+                writer.Write(request.Generation);
                 return ms.ToArray();
             }
         }
@@ -1068,6 +1096,13 @@ namespace WoodburySpectatorSync.Net
                 WriteVector3(writer, state.Position);
                 WriteQuaternion(writer, state.Rotation);
                 writer.Write(state.Active);
+                writer.Write(state.SessionId);
+                writer.Write(state.Generation);
+                WriteVector3(writer, state.Scale);
+                WriteQuaternion(writer, state.GripRotation);
+                writer.Write(state.Layer);
+                writer.Write(state.CupVisuals);
+                writer.Write(state.Opened);
                 return ms.ToArray();
             }
         }
@@ -1320,7 +1355,10 @@ namespace WoodburySpectatorSync.Net
                             if (ms.Position != ms.Length) throw new InvalidDataException("Trailing player pose data");
                             return true;
                         case MessageType.InteractRequest:
-                            message = new InteractRequestMessage(reader.ReadByte(), ReadString(reader), reader.ReadByte());
+                            var request = new InteractRequestMessage(reader.ReadByte(), ReadString(reader), reader.ReadByte(), reader.ReadInt32(), reader.ReadInt32());
+                            if (!request.Matches(request.SessionId, request.Generation) || ms.Position != ms.Length)
+                                throw new InvalidDataException("Invalid interaction request");
+                            message = request;
                             return true;
                         case MessageType.DoorState:
                             message = new DoorStateMessage(new DoorState
@@ -1332,14 +1370,23 @@ namespace WoodburySpectatorSync.Net
                             });
                             return true;
                         case MessageType.HoldableState:
-                            message = new HoldableStateMessage(new HoldableState
+                            var item = new HoldableState
                             {
                                 Path = ReadString(reader),
                                 Holder = reader.ReadByte(),
                                 Position = ReadVector3(reader),
                                 Rotation = ReadQuaternion(reader),
-                                Active = reader.ReadBoolean()
-                            });
+                                Active = reader.ReadBoolean(),
+                                SessionId = reader.ReadInt32(),
+                                Generation = reader.ReadInt32(),
+                                Scale = ReadVector3(reader),
+                                GripRotation = ReadQuaternion(reader),
+                                Layer = reader.ReadByte(),
+                                CupVisuals = reader.ReadByte(),
+                                Opened = reader.ReadBoolean()
+                            };
+                            if (!item.IsValid() || ms.Position != ms.Length) throw new InvalidDataException("Invalid holdable state");
+                            message = new HoldableStateMessage(item);
                             return true;
                         case MessageType.StoryFlag:
                             message = new StoryFlagMessage(ReadString(reader), reader.ReadInt32());
@@ -1626,6 +1673,7 @@ namespace WoodburySpectatorSync.Net
 
         private static void WriteNpcBrainState(BinaryWriter writer, NpcBrainState state)
         {
+            ValidateNpcAttachment(state);
             writer.Write(state.SessionId);
             writer.Write(state.Generation);
             writer.Write(state.NpcSeq);
@@ -1657,11 +1705,47 @@ namespace WoodburySpectatorSync.Net
             writer.Write(state.AnimNormalizedTime);
             writer.Write(state.AnimSpeed);
             writer.Write(state.ScriptedFlags);
+            writer.Write(state.VehicleAttached);
+            WriteString(writer, state.AttachmentPath);
+            WriteVector3(writer, state.AttachmentPosition);
+            WriteQuaternion(writer, state.AttachmentRotation);
+            writer.Write(state.RendererLayout);
+            var renderers = state.RendererEnabled ?? new byte[0];
+            if (renderers.Length > 512) throw new InvalidDataException("Too many NPC renderers");
+            writer.Write((ushort)renderers.Length);
+            foreach (byte enabled in renderers) { if (enabled > 1) throw new InvalidDataException("Invalid renderer state"); writer.Write(enabled); }
+        }
+
+        private static void ValidateNpcAttachment(NpcBrainState state)
+        {
+            if (string.IsNullOrEmpty(state.AttachmentPath)) { if (state.VehicleAttached) throw new InvalidDataException("Missing vehicle parent"); return; }
+            // The additive typing scene keeps its Office workers under OfficeLayout.
+            // Keep the handshake scene as the active scene and scope this exception to Office NPCs.
+            bool office = state.SceneName == "Typing Shooter Final scene" && !state.VehicleAttached &&
+                (state.NpcId ?? "").StartsWith("Office/", StringComparison.Ordinal) &&
+                state.AttachmentPath.StartsWith("OfficeLayout/", StringComparison.Ordinal);
+            if (state.AttachmentPath.Length > 2048 || (!office && !state.AttachmentPath.StartsWith((state.SceneName ?? "") + "/", StringComparison.Ordinal)))
+                throw new InvalidDataException("Invalid NPC parent path");
+            var p = state.AttachmentPosition; var q = state.AttachmentRotation;
+            if (!Coop.PlayerPoseRules.Finite(p.x) || !Coop.PlayerPoseRules.Finite(p.y) || !Coop.PlayerPoseRules.Finite(p.z) ||
+                Math.Abs(p.x) > 100000 || Math.Abs(p.y) > 100000 || Math.Abs(p.z) > 100000) throw new InvalidDataException("Invalid NPC attachment position");
+            float length = q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w;
+            if (!Coop.PlayerPoseRules.Finite(length) || length < .9f || length > 1.1f) throw new InvalidDataException("Invalid NPC attachment rotation");
+        }
+
+        private static byte[] ReadRendererStates(BinaryReader reader)
+        {
+            int count = reader.ReadUInt16();
+            if (count > 512) throw new InvalidDataException("Too many NPC renderers");
+            var states = reader.ReadBytes(count);
+            if (states.Length != count) throw new EndOfStreamException();
+            foreach (byte state in states) if (state > 1) throw new InvalidDataException("Invalid renderer state");
+            return states;
         }
 
         private static NpcBrainState ReadNpcBrainState(BinaryReader reader)
         {
-            return new NpcBrainState
+            var state = new NpcBrainState
             {
                 SessionId = reader.ReadInt32(),
                 Generation = reader.ReadInt32(),
@@ -1693,8 +1777,16 @@ namespace WoodburySpectatorSync.Net
                 AnimTransition = reader.ReadBoolean(),
                 AnimNormalizedTime = reader.ReadSingle(),
                 AnimSpeed = reader.ReadSingle(),
-                ScriptedFlags = reader.ReadInt32()
+                ScriptedFlags = reader.ReadInt32(),
+                VehicleAttached = reader.ReadBoolean(),
+                AttachmentPath = ReadString(reader),
+                AttachmentPosition = ReadVector3(reader),
+                AttachmentRotation = ReadQuaternion(reader),
+                RendererLayout = reader.ReadInt32(),
+                RendererEnabled = ReadRendererStates(reader)
             };
+            ValidateNpcAttachment(state);
+            return state;
         }
 
         private static void WriteSceneActionIntent(BinaryWriter writer, SceneActionIntent state)

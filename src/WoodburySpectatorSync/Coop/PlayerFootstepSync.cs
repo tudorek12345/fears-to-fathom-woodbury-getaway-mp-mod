@@ -69,6 +69,7 @@ namespace WoodburySpectatorSync.Coop
             PlayerInputState input,
             Func<SceneEventState, bool> sendEvent)
         {
+            if (LocalPassengerSeat.Active || sceneName == "RoadTripLoop") { _hasLocalSample = false; _localDistance = 0f; return; }
             if (!IsEnabled() || !IsSceneAllowed(sceneName) || sendEvent == null)
             {
                 ResetLocal();

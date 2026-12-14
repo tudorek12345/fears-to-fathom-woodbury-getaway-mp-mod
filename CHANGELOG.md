@@ -2,13 +2,78 @@
 
 ## Unreleased
 
+- Prepare Woodbury Co-op 0.4.51 with game protocol 9. Both players need the complete package. New configs follow the host into the Cabin by default, and scene discovery dumps are opt-in.
+- Animate the traveler’s fingers, one-handed and two-handed grips, separate held items, directional stride, turns, sprinting, and foot contact. The pose capture camera ignores baked room occlusion when rendering an isolated traveler.
+- Track authored items across reparenting, dispenser cups and lids, and vending cans from spawn through pickup and removal. Follow the visible grip and replicate cup contents. Route guest requests through native interaction checks and reject stale session, scene and reach data.
+- Synchronize the basement Ouija camera, table, lights, sound cues, planchette, scripted answers, both rounds, scare and exit. Accept bounded guest movement during the current question and discard stale samples and repeat seat requests.
+- Preserve Office NPC parent paths only for Office characters during the additive typing game. This fixes a reproduced snapshot stall when leaving the Office for the mini-game.
+- Repair Spacewar startup, relay and reconnect handling. Publish the validated roster before packets, repeat missed probes, retry one eligible initial 5008 inside the same helper and separate Steam diagnostics from connection status. Protect a replacement guest’s Hello and clear old lobby and avatar state.
+- Add ordered two-helper transport tests, board and carry routes, capture visibility checks and local Spacewar peer runs. Improve paired launch paths, loopback isolation and preference restoration. Label test transports in the package manifest, reject fixture packaging and validate the download size and hash before site refresh.
+
+- Refresh the README, parity notes and website gallery for 0.4.50 using actual paired driving, F5 and character captures. The validation report records failures, repairs and remaining full-story/Spacewar limits.
+
+- Checkpoint log validation separately requires the game's own four Dark Cabin startup markers from both processes, so mirrored sequence fields alone cannot certify native resume execution.
+
+- Initialize the native Mike look-at target before mirroring Cabin `TalkingDriving`; a fresh rendered run caught `HandlePlayerStates` dereferencing that missing target. Until the target exists, retain the valid driving state rather than entering an incomplete native dialogue state.
+
+- Apply the requested obstruction-only partner hiding to Cabin driving dialogue as well. Reassert held client response subtitles after native Cabin UI clears them, reset prompt ownership across scene changes, and leave freecam camera ownership alone during Cabin ride synchronization.
+
+- The Cabin rendered route exposed two enabled client cameras and dialogue recovery forcing a driving player into the walking state. Mirror the native truck/walking presentation switch without running story callbacks, preserve driving dialogue state, and bind the seat to the native car camera. Hide the bottom brand mark while native subtitles are visible.
+
+- Extend rendered vehicle coverage to the Cabin intro on both players. Attachment checks require an active local seat and an existing peer, rather than accepting zero error when no attachment was measured.
+
+- Preserve checkpoint entry settings in process-local memory and restore them on scene activation before native startup; the paired checkpoint route exposed the client consuming `FROM_MENU=0` and staying in the Cabin driving setup. Log the actual entry sequence and menu flag on both players and test one-shot intent consumption.
+
+- Resolve the named checkpoint immediately when F5 opens, and clear owned response subtitles on disconnect; timed ambient subtitle updates do not replace a held dialogue response prompt.
+
+- Keep the native client subtitle visible while the host waits on a response, and clear only that owned prompt when the menu ends. Cancel previous native subtitle timers before a new host line; the decompiled ShowSubText implementation does not retain their handles. Vehicle dialogue probes check the actual native text component.
+
+- All-scene seated-pose detection accepts the additional vehicle-attachment flags while still requiring the seated bit and complete head/torso/arm rig on both players. The earlier exact text match incorrectly rejected the new valid flag combination.
+
+- Preserve Pizzeria Mike's native intro-truck parent rather than moving him to the later parked truck. Attached NPC poses carry parent-relative transforms and bypass independent world smoothing; individual renderer snapshots replace the remaining Pizzeria blanket visibility override.
+- Host dialogue and client camera/menu recovery respect F5 input capture instead of re-enabling player control or relocking the cursor while the tools own input.
+
+- New dialogue-choice entries also populate the native subtitle once; the compact response panel retains just the choices. This preserves the spoken prompt when a menu includes a continuation response.
+
+- All-scene log classification now fails on NPC renderer parity mismatches as well as managed/native crashes; parity-enabled sweeps log matching renderer inventories.
+
+- Vehicle regression captures now check camera/peer attachment error after rendering, reject black gameplay images and fail on NPC renderer-layout mismatches. Renderer identities are actor-relative so native Mike reparenting does not invalidate his mesh inventory.
+
+- Do not emit walking footsteps from vehicle movement while attached to a seat or during RoadTrip; reset the distance sampler on exit. Add protocol regressions for disabled renderer bits, malformed/truncated inventories, and the maximum supported inventory.
+
+- NPC/vehicle visibility now carries a bounded per-renderer snapshot with a hierarchy signature in protocol 8. Both NPC registries apply the host's individual enabled bits instead of enabling every child renderer from one aggregate flag, which could expose disabled helper panels. Mismatched layouts are reported and deferred.
+
+- Preserve the host Pizzeria intro/fade opacity and visibility after late native client startup; keep native startup coroutines running. Hide a nearby traveler only when it obstructs a scripted driving dialogue shot, as requested, and restore visibility when the shot clears. Compact choice-only panels keep continuation prompts unobtrusive.
+
+- Profile client/host sync stages during the vehicle probe. Cache inactive-inclusive, path-sorted pizza prop lists within each coordinator transaction instead of searching and sorting them for every received field; invalidate on folded-box inventory changes.
+
+- Avoid hiding seated partners against their own transmitted camera position; only suppress a body that overlaps the local camera. Choice overlays omit the repeated subtitle and leave native subtitle space clear.
+- Vehicle diagnostics capture native and both passenger views with frozen test-only look input and report frame, plugin and coordinator mean/p95 timings. Paired tests wait for the slower peer to finish capture.
+- Replace seat-mesh/truck-bed offsets with native camera anchors split across the passenger bench, correct traveler head height, refresh vehicle-local camera attachment before rendering, and transmit the chosen seat in validated protocol-8 pose flags. Remote seats follow the current local vehicle without separate prediction.
+- Passenger hints appear briefly at the top right; ordinary mirrored dialogue uses native subtitles instead of a duplicate choice panel. Traveler materials use the native human diffuse shader where available.
+
+- Guard native weather-particle teardown when scene unloading occurs before its visibility callback is initialized; preserve normal callback cleanup when the dependency exists.
+- Prevent local traffic sensors from starting acceleration/braking coroutines on disabled client car brains or cars without an initialized spline. Native host traffic retains its callbacks.
+- Add an isolated paired checkpoint route covering all twelve supported restart targets, including same-scene Cabin changes and peer checkpoint-entry settings.
+- Rendered development tests cap test-instance frame rates, allow longer native loads and stop checkpoint traversal on a failed handshake; these settings are opt-in diagnostics only.
+- Keep one-shot checkpoint start settings out of live story-flag replication, reset their application cache for new scene generations, and retain the resumed checkpoint while native setup still reports an earlier sequence enum.
+- Package the developer/checkpoint guide and record matching-DLL development reports in release metadata; update the roadmap to describe native checkpoint limits, passenger implementations and targeted ending tests.
+
+- Shared native deaths now preserve the host's selected run/close jumpscare variant, instead of always playing one run variant on the client. The development route exercises all three variants and the complete native credits loop with shortened test-only waits, comparing host/client credit-panel states.
+
+- 0.4.50 / protocol 8 development: host-owned co-op checkpoint files use bounded native checkpoint IDs, checksum validation, atomic replacement and backups. Main-menu Resume and F5 tools show the named restart point. Scene-entry settings survive native consumption for late joiners; newer same-scene generations reload the client and stale scene requests are ignored.
+- F5 developer menu: local freecam with input/cursor restoration, flight speed/FOV controls, scene dumps, overlay toggle, checkpoint controls and explicitly armed host catch/credits tests. The freecam retains a main camera for native UI and restores the gameplay camera on exit/scene changes.
+- Freecam keeps the original camera as the network pose source and blocks transmitted movement keys while tools capture input. Focused graphics tests use real window rendering so the IMGUI developer panel can be inspected.
+- Passenger positions now originate from each local player and travel in normal validated pose packets; remote replicas no longer independently override the seat. Added Cabin intro seat resolution alongside RoadTrip/Pizzeria and retained F12/Shift+F12 controls.
+- Custom traveler retains all appearance options, with subtler facial proportions, woven matte clothing, turn/hip motion, alternating foot contacts and terrain-aware leg placement. New regression and paired development probes cover checkpoints, camera restoration, seats and native death/credits transitions; validation is in progress.
+
 - Spacewar helper accepts one UTF-8 byte-order mark at process startup, fixing binary IPC corruption caused by .NET Framework on UTF-8 Windows. Native tests reject repeated/midstream preambles and invalid sizes; managed transport regressions force UTF-8 input encoding. CI also runs the native framing suite without requiring the Steamworks SDK. The tester's two-PC disconnect still requires verification.
 
 - Transport regression failures now include the actual connection status, retained reason and captured transport logs so clean-runner failures can be diagnosed.
 
 - Publication: concise README and website separate implemented sync from verified story parity, remove estimated percentages from the primary status views, and show six actual 0.4.49 menu/character captures. Keep lazy gallery images visible while loading and prevent status badges from overflowing phone layouts. Run the managed regression gate on Windows before Pages deployment.
 
-> Current iteration: Plugin 0.4.49, wire protocol 7. Update both players together.
+> Both players need plugin 0.4.51 and wire protocol 9.
 
 - October 24 character release validation: 873 managed/log checks and both native helper suites pass. Fresh TCP-only and TCP+UDP sweeps pass all ten build scenes on the same DLL, including changed partner appearances in every gameplay scene and the retained Office typing world, with zero mod runtime errors. A paired graphics run verifies the menu, visible outfit/face previews and both remote bodies after live edits. The package was refreshed and independently verified against all 30 file checksums; game preferences were restored byte-for-byte. Status/site metadata and evidence are updated in `docs/VALIDATION-0.4.49.md`; the tester's two-account Spacewar disconnect and complete story playthrough remain unverified.
 - Character editor: modern Co-op/Character tabs, isolated 3D preview, face/body framing, rotation and explicit Apply/Discard. Saved catalog choices cover face shape, skin, hair/color, three outerwear silhouettes, jacket/trouser/boot colors and accessories. Auto avatars use an original skinned winter-traveler model consistently across gameplay scenes; explicit legacy avatar overrides remain available.

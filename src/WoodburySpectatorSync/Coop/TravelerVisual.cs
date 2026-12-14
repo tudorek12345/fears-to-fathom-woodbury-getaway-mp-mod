@@ -9,12 +9,16 @@ namespace WoodburySpectatorSync.Coop
     internal sealed class TravelerVisual : MonoBehaviour
     {
         private readonly List<Transform> _bones = new List<Transform>();
+        // Two articulated links per digit. The same bones survive outfit and palette changes.
+        private readonly Transform[] _digits = new Transform[20];
+        internal IEnumerable<Transform> FingerBones => _digits;
         private readonly Dictionary<string,int> _ids = new Dictionary<string,int>();
         private readonly List<Vector3> _vertices = new List<Vector3>();
         private readonly List<BoneWeight> _weights = new List<BoneWeight>();
         private readonly List<int>[] _triangles = new List<int>[10];
         private SkinnedMeshRenderer _renderer;
         private Mesh _mesh;
+        private Texture2D _fabric;
         private Material[] _materials;
         private Matrix4x4[] _bind;
         private CharacterProfile _profile;
@@ -48,15 +52,21 @@ namespace WoodburySpectatorSync.Coop
                 string s=side<0?"Left":"Right";
                 Bone(s+"Arm","Chest",new Vector3(side*.25f,1.4f,0));
                 Bone(s+"ForeArm",s+"Arm",new Vector3(side*.29f,1.1f,0)); Bone(s+"Hand",s+"ForeArm",new Vector3(side*.32f,.85f,.015f));
+                Hand(side, s, true);
                 Bone(s+"UpLeg","Hips",new Vector3(side*.105f,.92f,0));
                 Bone(s+"Leg",s+"UpLeg",new Vector3(side*.11f,.52f,-.01f)); Bone(s+"Foot",s+"Leg",new Vector3(side*.11f,.10f,0));
             }
             _bind=new Matrix4x4[_bones.Count]; for(int i=0;i<_bones.Count;i++) _bind[i]=_bones[i].worldToLocalMatrix*transform.localToWorldMatrix;
             _renderer=gameObject.AddComponent<SkinnedMeshRenderer>(); _renderer.bones=_bones.ToArray(); _renderer.rootBone=_bones[0];
             _renderer.localBounds=new Bounds(new Vector3(0,.9f,0),new Vector3(2,3,2)); _renderer.updateWhenOffscreen=true;
-            _materials=new Material[10]; var shader=Shader.Find("Standard")??Shader.Find("Legacy Shaders/Diffuse");
+            _materials=new Material[10]; var shader=Shader.Find("Legacy Shaders/Diffuse")??Shader.Find("Standard");
             if(shader==null) throw new InvalidOperationException("No character shader available");
             for(int i=0;i<_materials.Length;i++) { _materials[i]=new Material(shader){name="Traveler palette "+i}; if(_materials[i].HasProperty("_Glossiness")) _materials[i].SetFloat("_Glossiness",.12f); _triangles[i]=new List<int>(); }
+            _fabric = new Texture2D(64,64,TextureFormat.RGB24,true); _fabric.name="Traveler woven fabric"; _fabric.wrapMode=TextureWrapMode.Repeat;
+            var pixels=new Color[4096]; var random=new System.Random(941);
+            for(int y=0;y<64;y++) for(int x=0;x<64;x++) { float shade=.9f+(float)random.NextDouble()*.07f+((x+y)%2)*.02f; pixels[y*64+x]=new Color(shade,shade,shade); }
+            _fabric.SetPixels(pixels); _fabric.Apply(true,true);
+            foreach(int slot in new[]{0,1,2,9}) { _materials[slot].mainTexture=_fabric; if (_materials[slot].HasProperty("_Glossiness")) _materials[slot].SetFloat("_Glossiness",.025f); }
             _renderer.sharedMaterials=_materials;
             _mesh=new Mesh {name="Woodbury traveler skin"}; _renderer.sharedMesh=_mesh;
         }
@@ -65,7 +75,7 @@ namespace WoodburySpectatorSync.Coop
             if(!profile.IsValid || (_initialized && _profile.Equals(profile))) return;
             _profile=profile; _initialized=true;
             Color top=TopColors[profile.Top], hair=HairColors[profile.HairColor];
-            var palette=new[] {top,PantColors[profile.Pants],BootColors[profile.Boots],SkinColors[profile.Skin],hair,new Color(.65f,.66f,.62f),new Color(.91f,.92f,.89f),new Color(.08f,.085f,.08f),new Color(.33f,.14f,.12f),Color.Lerp(top,Color.white,.3f)};
+            var palette=new[] {top,PantColors[profile.Pants],BootColors[profile.Boots],SkinColors[profile.Skin],hair,new Color(.65f,.66f,.62f),new Color(.91f,.92f,.89f),new Color(.08f,.085f,.08f),new Color(.33f,.14f,.12f),Color.Lerp(top,Color.white,.08f)};
             for(int i=0;i<palette.Length;i++) _materials[i].color=palette[i];
             _vertices.Clear(); _weights.Clear(); foreach(var triangles in _triangles) triangles.Clear();
             Body(profile); Face(profile);
@@ -73,7 +83,9 @@ namespace WoodburySpectatorSync.Coop
             // a rendered mesh with a different vertex count can stop rendering.
             var previous=_mesh;
             _mesh=new Mesh {name="Woodbury traveler skin"};
-            _mesh.SetVertices(_vertices); _mesh.boneWeights=_weights.ToArray(); _mesh.bindposes=_bind;
+            _mesh.SetVertices(_vertices);
+            var uv=new Vector2[_vertices.Count]; for(int i=0;i<uv.Length;i++) uv[i]=new Vector2((_vertices[i].x+_vertices[i].z)*5,_vertices[i].y*5); _mesh.uv=uv;
+            _mesh.boneWeights=_weights.ToArray(); _mesh.bindposes=_bind;
             _mesh.subMeshCount=_triangles.Length; for(int i=0;i<_triangles.Length;i++) _mesh.SetTriangles(_triangles[i],i);
             _mesh.RecalculateNormals(); _mesh.RecalculateBounds();
             _renderer.sharedMesh=null; _renderer.sharedMesh=_mesh;
@@ -96,9 +108,7 @@ namespace WoodburySpectatorSync.Coop
                     new[]{new Vector3(side*.32f,.87f,.01f),new Vector3(side*.30f,1.03f,.004f),new Vector3(side*.29f,1.1f,0),new Vector3(side*.265f,1.3f,0),new Vector3(side*.245f,1.425f,0)},
                     new[]{new Vector2(.059f,.067f),new Vector2(.071f,.077f),new Vector2(.075f,.08f),new Vector2(.087f,.093f),new Vector2(.072f,.078f)},0);
                 Ellipsoid(s+"ForeArm",new Vector3(side*.32f,.87f,.01f),new Vector3(.07f,.035f,.077f),9);
-                Ellipsoid(s+"Hand",new Vector3(side*.325f,.805f,.02f),new Vector3(.042f,.053f,.029f),3);
-                for(int finger=0;finger<4;finger++) Ellipsoid(s+"Hand",new Vector3(side*(.294f+finger*.02f),.752f+Mathf.Abs(finger-1.5f)*.005f,.025f),new Vector3(.010f,.035f,.013f),3,8,6);
-                Ellipsoid(s+"Hand",new Vector3(side*.282f,.81f,.045f),new Vector3(.019f,.04f,.021f),3);
+                Hand(side, s, false);
                 Tube(new[]{s+"Leg",s+"Leg",s+"UpLeg",s+"UpLeg",s+"UpLeg"},
                     new[]{new Vector3(side*.11f,.16f,0),new Vector3(side*.11f,.41f,-.01f),new Vector3(side*.11f,.52f,-.01f),new Vector3(side*.11f,.72f,0),new Vector3(side*.105f,.94f,0)},
                     new[]{new Vector2(.066f,.075f),new Vector2(.074f,.085f),new Vector2(.08f,.088f),new Vector2(.094f,.109f),new Vector2(.098f,.115f)},1);
@@ -133,21 +143,68 @@ namespace WoodburySpectatorSync.Coop
                 Box("Chest",new Vector3(.085f,1.34f,.16f),new Vector3(.07f,.27f,.025f),9);
             }
         }
+        private static readonly string[] DigitNames = { "Index", "Middle", "Ring", "Little", "Thumb" };
+        private static readonly float[] DigitLength = { .071f, .077f, .071f, .057f, .055f };
+
+        private void Hand(int side, string prefix, bool bind)
+        {
+            // Thumb forward, palm inward. Both the bind skeleton and every rebuilt mesh
+            // use these model-space positions, even if a wardrobe update arrives mid-grip.
+            if (!bind) Ellipsoid(prefix+"Hand", new Vector3(side*.32f,.812f,.015f), new Vector3(.026f,.052f,.05f), 3);
+            for (int digit=0; digit<5; digit++)
+            {
+                string name=prefix+DigitNames[digit];
+                int index=(side<0 ? 0 : 10) + 2*digit;
+                bool thumb=digit==4;
+                Vector3 basePoint=thumb ? new Vector3(side*.307f,.829f,.052f) :
+                    new Vector3(side*.32f,.786f,.015f+(1.5f-digit)*.0205f);
+                float length=DigitLength[digit];
+                Vector3 joint=basePoint + Vector3.down*(length*.53f);
+                if (bind)
+                {
+                    Bone(name, prefix+"Hand", basePoint);
+                    Bone(name+"Tip", name, joint);
+                    _digits[index]=_bones[_ids[name]];
+                    _digits[index+1]=_bones[_ids[name+"Tip"]];
+                }
+                else
+                {
+                    float radius=thumb ? .014f : digit==3 ? .009f : .0105f;
+                    Ellipsoid(name, (basePoint+joint)*.5f, new Vector3(radius,length*.265f+.006f,radius), 3, 8, 6);
+                    Ellipsoid(name+"Tip", joint+Vector3.down*(length*.235f), new Vector3(radius*.94f,length*.235f+.005f,radius*.94f), 3, 8, 6);
+                }
+            }
+        }
+
+        internal void AnimateFingers(bool left, float grip, float point, float swing)
+        {
+            int offset=left ? 0 : 10;
+            float inward=left ? 1f : -1f;
+            for (int digit=0; digit<5; digit++)
+            {
+                var curl=CharacterAnimation.FingerPose(digit, grip, point, swing);
+                int index=offset+digit*2;
+                _digits[index].localRotation=Quaternion.Euler(curl.z, 0, inward*curl.x);
+                _digits[index+1].localRotation=digit==4
+                    ? Quaternion.Euler(curl.y, 0, inward*8f)
+                    : Quaternion.Euler(0, 0, inward*curl.y);
+            }
+        }
+
         private void Face(CharacterProfile p)
         {
             float width=p.Face==1?.108f:p.Face==2?.13f:.115f, height=p.Face==3?.174f:p.Face==2?.143f:.16f;
             var center=new Vector3(0,1.68f,.005f);
             Ellipsoid("Head",center,new Vector3(width,height,.117f),3,12,10);
-            Ellipsoid("Head",new Vector3(0,1.645f,.10f),new Vector3(width*.72f,.07f,.034f),3);
-            Ellipsoid("Head",new Vector3(0,1.681f,.119f),new Vector3(p.Face==1?.027f:.021f,.041f,p.Face==3?.047f:.032f),3);
+            Ellipsoid("Head",new Vector3(0,1.683f,.115f),new Vector3(p.Face==1?.017f:.014f,.027f,p.Face==3?.025f:.020f),3);
             for(int side=-1;side<=1;side+=2)
             {
-                Ellipsoid("Head",new Vector3(side*(width+.002f),1.684f,0),new Vector3(.024f,.042f,.028f),3);
-                Ellipsoid("Head",new Vector3(side*.047f,1.716f,.106f),new Vector3(.029f,.014f,.013f),6);
-                Ellipsoid("Head",new Vector3(side*.046f,1.716f,.118f),new Vector3(.011f,.012f,.006f),7);
+                Ellipsoid("Head",new Vector3(side*(width+.002f),1.684f,0),new Vector3(.018f,.033f,.020f),3);
+                Ellipsoid("Head",new Vector3(side*.047f,1.716f,.106f),new Vector3(.020f,.009f,.008f),6);
+                Ellipsoid("Head",new Vector3(side*.046f,1.716f,.118f),new Vector3(.0065f,.0075f,.004f),7);
                 Box("Head",new Vector3(side*.047f,1.745f,.108f),new Vector3(.052f,.011f,.012f),4);
             }
-            Box("Head",new Vector3(0,1.612f,.121f),new Vector3(.052f,.009f,.007f),8);
+            Box("Head",new Vector3(0,1.625f,.117f),new Vector3(.047f,.005f,.006f),8);
             if(p.Hair!=4)
             {
                 Ellipsoid("Head",new Vector3(0,1.68f+height*.66f,-.019f),new Vector3(width*1.06f,height*.46f,.112f),p.Hair==3?9:4);
@@ -229,6 +286,6 @@ namespace WoodburySpectatorSync.Coop
             foreach(int index in indices) _triangles[material].Add(start+index);
         }
         private void OnDestroy()
-        { if(_mesh!=null) Destroy(_mesh); if(_materials!=null) foreach(var material in _materials) if(material!=null) Destroy(material); }
+        { if(_mesh!=null) Destroy(_mesh); if(_fabric!=null) Destroy(_fabric); if(_materials!=null) foreach(var material in _materials) if(material!=null) Destroy(material); }
     }
 }

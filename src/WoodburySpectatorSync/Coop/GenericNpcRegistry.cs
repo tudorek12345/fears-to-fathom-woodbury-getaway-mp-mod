@@ -243,6 +243,8 @@ namespace WoodburySpectatorSync.Coop
                 AnimSpeed = animSpeed,
                 ScriptedFlags = active ? 1 : 0
             };
+            NpcVehicleAttachment.Capture(transform, ref state);
+            NpcRendererVisibility.Capture(transform, ref state);
             return true;
         }
 
@@ -284,7 +286,9 @@ namespace WoodburySpectatorSync.Coop
             var activeToggle = _lastActiveById.TryGetValue(state.NpcId, out var lastActive) && lastActive != state.Active;
             if (state.Active)
             {
-                _smoother.Submit(state.NpcId, transform, state, snapshot || activeToggle);
+                if (!NpcVehicleAttachment.Apply(transform, state, out var attached)) return false;
+                if (attached) _smoother.Remove(state.NpcId);
+                else _smoother.Submit(state.NpcId, transform, state, snapshot || activeToggle);
             }
             else
             {
@@ -293,7 +297,7 @@ namespace WoodburySpectatorSync.Coop
                 transform.rotation = state.Rotation;
             }
 
-            ApplyVisibility(transform, state.Active && (state.Visible || ShouldForceVisibleNpcState(state)));
+            if (!NpcRendererVisibility.Apply(transform, state)) return false;
             ApplyAnimatorState(transform, state);
             if (!state.Active && transform.gameObject.activeSelf)
             {

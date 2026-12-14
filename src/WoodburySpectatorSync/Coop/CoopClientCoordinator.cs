@@ -19,6 +19,7 @@ namespace WoodburySpectatorSync.Coop
         private readonly Settings _settings;
         private readonly CoopClient _client;
         private readonly CoopClientInteractor _interactor;
+        private readonly HoldableSync _items = new HoldableSync();
         private RemoteAvatar _hostAvatar;
         private float _nextPoseSendTime;
         private readonly LocalPlayerPose _localPose = new LocalPlayerPose();
@@ -439,7 +440,8 @@ namespace WoodburySpectatorSync.Coop
             _roadTripNpcRegistry = SceneSyncRegistries.CreateRoadTripNpcRegistry(logger, sessionLogWrite, "client");
             _officeNpcRegistry = SceneSyncRegistries.CreateOfficeNpcRegistry(logger, sessionLogWrite, "client");
             _parkingLotNpcRegistry = SceneSyncRegistries.CreateParkingLotNpcRegistry(logger, sessionLogWrite, "client");
-            _interactor = new CoopClientInteractor(client, () => _hasHostDialogueMenu);
+            _items.Reset(SceneManager.GetActiveScene());
+            _interactor = new CoopClientInteractor(client, () => _hasHostDialogueMenu || CabinBoardGameSync.AtOuijaTable);
             _hostAvatar = new RemoteAvatar("CoopHostAvatar", new Color(1f, 0.2f, 0.2f, 0.8f));
 
             var doorType = typeof(NOTLonely_Door.DoorScript);
@@ -461,6 +463,7 @@ namespace WoodburySpectatorSync.Coop
 
         public void Shutdown()
         {
+            CabinBoardGameSync.ResetOuija();
             SceneManager.activeSceneChanged -= OnSceneChanged;
             _voiceChat?.Shutdown();
             _footstepSync?.Shutdown();
@@ -574,6 +577,7 @@ namespace WoodburySpectatorSync.Coop
 
         public void Update()
         {
+            SyncStageProfile.Begin();
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (!_client.IsConnected) _appearance.Reset(0);
 
@@ -639,8 +643,11 @@ namespace WoodburySpectatorSync.Coop
             }
 
             DrainIncoming();
+            SyncStageProfile.Mark("incoming");
             UpdateAppearance();
+            SyncStageProfile.Mark("appearance");
             UpdateVoice(nowMs);
+            SyncStageProfile.Mark("voice");
             ForceApplyLatchedTransform();
             UpdateHostTransformHeartbeat();
             UpdateSceneLoad();
@@ -649,6 +656,7 @@ namespace WoodburySpectatorSync.Coop
             UpdateRemoteDialogue();
             PollDialogueChoiceIntent(nowMs);
             CheckDialogueDrift();
+            SyncStageProfile.Mark("dialogue-scene");
             if (_isLoading)
             {
                 SendPingIfDue();
@@ -671,27 +679,35 @@ namespace WoodburySpectatorSync.Coop
                 EnsureLocalPlayerRefs();
             }
             EnsureCabinGameManager();
+            SynchronizeCabinRidePresentation();
             StabilizeLocalCabinPlayerState();
             StabilizeLocalCabinHouseState();
             SyncMikeVariantIfChanged();
             ApplyCabinSequenceVisuals();
             DisableLocalGameplay();
+            SyncStageProfile.Mark("local-state");
             SuppressLocalNpcBrain();
+            SyncStageProfile.Mark("npc-suppression");
             _controller?.Update();
             if (_settings.CoopRouteInteractions.Value || !_settings.CoopUseLocalPlayer.Value)
             {
-                _interactor.Update(GetActiveCamera());
+                if (_lifecycle.IsLive) _interactor.Update(GetActiveCamera(), _activeHostSessionId, _activeSceneGeneration, _items);
             }
 
             SendPlayerTransform();
+            SyncStageProfile.Mark("player-pose");
             SendInputState();
             UpdateFootsteps(nowMs);
+            SyncStageProfile.Mark("footsteps");
             TryForceCabinStart();
             ApplyPendingStates();
+            SyncStageProfile.Mark("pending-state");
             UpdateSmoothedAiStates();
             UpdateSmoothedNpcStates();
+            SyncStageProfile.Mark("npc-smoothing");
             UnlockLocalDialogueCamera();
             MaybeTeleportToHost();
+            SyncStageProfile.Mark("camera");
             SendPingIfDue();
 
             if (_settings.CoopSnapToHostOnSceneLoad.Value && !_isLoading && !_initialCameraSet && GetActiveCamera() != null && _hasPendingHostCam)
@@ -743,6 +759,7 @@ namespace WoodburySpectatorSync.Coop
 
         private static void KeepClientMenuInputUsable()
         {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured) return;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -770,6 +787,7 @@ namespace WoodburySpectatorSync.Coop
                 {
                     ui.enabled = false;
                 }
+                NativeInteraction.ClearTarget(PlayerController.GetInstance());
             }
 
             DisableDialogueUIComponents();
@@ -858,13 +876,13 @@ namespace WoodburySpectatorSync.Coop
             var state = new PlayerInputState
             {
                 PlayerId = 1,
-                MoveX = Input.GetAxisRaw("Horizontal"),
-                MoveY = Input.GetAxisRaw("Vertical"),
+                MoveX = WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured ? 0 : Input.GetAxisRaw("Horizontal"),
+                MoveY = WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured ? 0 : Input.GetAxisRaw("Vertical"),
                 LookYaw = euler.y,
                 LookPitch = euler.x,
-                Jump = Input.GetKey(KeyCode.Space),
-                Crouch = Input.GetKey(KeyCode.LeftControl),
-                Sprint = Input.GetKey(KeyCode.LeftShift)
+                Jump = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.Space),
+                Crouch = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.LeftControl),
+                Sprint = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.LeftShift)
             };
 
             var message = new PlayerInputMessage(state);
@@ -941,13 +959,13 @@ namespace WoodburySpectatorSync.Coop
             var input = new PlayerInputState
             {
                 PlayerId = 1,
-                MoveX = Input.GetAxisRaw("Horizontal"),
-                MoveY = Input.GetAxisRaw("Vertical"),
+                MoveX = WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured ? 0 : Input.GetAxisRaw("Horizontal"),
+                MoveY = WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured ? 0 : Input.GetAxisRaw("Vertical"),
                 LookYaw = euler.y,
                 LookPitch = euler.x,
-                Jump = Input.GetKey(KeyCode.Space),
-                Crouch = Input.GetKey(KeyCode.LeftControl),
-                Sprint = Input.GetKey(KeyCode.LeftShift)
+                Jump = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.Space),
+                Crouch = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.LeftControl),
+                Sprint = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.LeftShift)
             };
 
             var sessionId = _lifecycle.CurrentSessionId != 0 ? _lifecycle.CurrentSessionId : _activeHostSessionId;
@@ -1084,6 +1102,9 @@ namespace WoodburySpectatorSync.Coop
                     continue;
                 }
 
+                if (message is HoldableStateMessage incomingItem &&
+                    (incomingItem.State.SessionId != _activeHostSessionId || incomingItem.State.Generation != _activeSceneGeneration))
+                    continue;
                 if (_lifecycle.State == SessionState.SnapshotApplying && TryBufferSnapshotMessage(message))
                 {
                     _lifecycle.NotePreLive(
@@ -1172,6 +1193,9 @@ namespace WoodburySpectatorSync.Coop
                             " active=" + _activeHostSessionId + " ignoring");
                         continue;
                     }
+                    if (scene.Generation > 0 && scene.Generation < _activeSceneGeneration) continue;
+                    if (scene.Generation > _activeSceneGeneration) _lastStartPrefScene = string.Empty;
+                    bool reloadSameScene = scene.Generation > _activeSceneGeneration && _activeSceneGeneration > 0 && scene.SceneName == SceneManager.GetActiveScene().name;
                     if (scene.SessionId != 0)
                     {
                         _activeHostSessionId = scene.SessionId;
@@ -1192,8 +1216,8 @@ namespace WoodburySpectatorSync.Coop
                             _activeHostSessionId,
                             nowMsForScene);
                     }
-                    RequestSceneLoad(scene.SceneName, scene.BuildIndex, scene.StartSequence, scene.FromMenu);
-                    if (!_isLoading && scene.SceneName == SceneManager.GetActiveScene().name &&
+                    RequestSceneLoad(scene.SceneName, scene.BuildIndex, scene.StartSequence, scene.FromMenu, reloadSameScene);
+                    if (!_isLoading && string.IsNullOrEmpty(_pendingScene) && scene.SceneName == SceneManager.GetActiveScene().name &&
                         IsRequiredManagerReady(scene.SceneName, out _))
                     {
                         SendSceneReady(scene.SceneName, force: true, SceneReadyStatus.ReadyFull, GetSceneReadySuccessReason(scene.SceneName));
@@ -1555,7 +1579,7 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
-        private void RequestSceneLoad(string sceneName, int buildIndex, int startSeq, int fromMenu)
+        private void RequestSceneLoad(string sceneName, int buildIndex, int startSeq, int fromMenu, bool forceReload = false)
         {
             if (string.IsNullOrEmpty(sceneName)) return;
             var activeSceneName = SceneManager.GetActiveScene().name;
@@ -1601,7 +1625,7 @@ namespace WoodburySpectatorSync.Coop
             _deferredScene = null;
             _deferredSceneIndex = -1;
 
-            if (sceneName == activeSceneName)
+            if (sceneName == activeSceneName && !forceReload)
             {
                 MarkSceneReadyDirty("host-scene-mismatch-recovery");
                 return;
@@ -1878,6 +1902,8 @@ namespace WoodburySpectatorSync.Coop
 
         private void ResetDisconnectedOverlayState()
         {
+            CabinBoardGameSync.ResetOuija();
+            ClearHeldNativePrompt();
             Interlocked.Exchange(ref _lastHostAppliedTick, 0);
             _lastHostTransformReceiveMs = 0;
             _hostTransformReceiveCount = 0;
@@ -1974,6 +2000,9 @@ namespace WoodburySpectatorSync.Coop
         {
             if (flag == null) return;
             var key = flag.Key ?? string.Empty;
+            // These are one-shot scene-entry instructions, not live story progress.
+            // The host consumes FromMenu before the client finishes loading.
+            if (key == PlayerPrefKeys.START_SEQ || key == PlayerPrefKeys.FROM_MENU) return;
             if (PedestrianPoolSync.Apply(key, flag.Value)) return;
             if (!TryApplySceneAdapterFlag(key, flag.Value, allowDefer: true))
             {
@@ -2145,10 +2174,29 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
+        private string _heldNativePrompt;
+        private void ClearHeldNativePrompt()
+        {
+            var native = SubTextManager.GetInstance();
+            if (native != null && !string.IsNullOrEmpty(_heldNativePrompt)) {
+                var text = native.GetComponent<TMPro.TMP_Text>();
+                if (text != null && text.text == _heldNativePrompt) { native.StopAllCoroutines(); native.HideSubText(); }
+            }
+            _heldNativePrompt = null;
+        }
+        internal bool NativeDialoguePromptVisible()
+        {
+            if (!_hasHostDialogueMenu || string.IsNullOrEmpty(_lastHostDialogueMenu.Text)) return true;
+            var native = SubTextManager.GetInstance();
+            var text = native != null ? native.GetComponent<TMPro.TMP_Text>() : null;
+            return text != null && text.enabled && text.text == _heldNativePrompt;
+        }
+
         private void HandleDialogueMenuMirrorState(UiMirrorState state)
         {
             if (!state.Visible || string.IsNullOrEmpty(state.Text))
             {
+                ClearHeldNativePrompt();
                 _hasHostDialogueMenu = false;
                 HandleRemoteDialogue(new DialogueLineMessage(string.Empty, string.Empty, 0f, 3));
                 return;
@@ -2165,7 +2213,7 @@ namespace WoodburySpectatorSync.Coop
                 return;
             }
 
-            var text = DialogueUiMirrorSync.BuildDisplayText(menu);
+            var text = DialogueUiMirrorSync.BuildDisplayText(menu, menu.Choices == null || menu.Choices.Length == 0);
             if (string.IsNullOrEmpty(text))
             {
                 _hasHostDialogueMenu = false;
@@ -2183,19 +2231,25 @@ namespace WoodburySpectatorSync.Coop
                 {
                     _localDialogueChoiceCursor = Mathf.Clamp(_localDialogueChoiceCursor, 0, choiceCount - 1);
                     menu.ChoiceIndex = _localDialogueChoiceCursor;
-                    text = DialogueUiMirrorSync.BuildDisplayText(menu);
+                    text = DialogueUiMirrorSync.BuildDisplayText(menu, menu.Choices == null || menu.Choices.Length == 0);
                 }
             }
 
+            var duration = Mathf.Clamp(state.Duration, MinDialogueDisplaySeconds, 12f);
+            if (choiceCount > 0 && (_lastHostDialogueMenu.ConversationId != menu.ConversationId ||
+                _lastHostDialogueMenu.EntryId != menu.EntryId || _lastHostDialogueMenu.Text != menu.Text))
+            {
+                TryShowNativeRemoteDialogue(menu.Speaker, menu.Text, 3600f);
+                _heldNativePrompt = string.IsNullOrEmpty(menu.Speaker) ? menu.Text : menu.Speaker + ": " + menu.Text;
+            }
+            if (choiceCount == 0) ClearHeldNativePrompt();
             _lastHostDialogueMenu = menu;
             _hasHostDialogueMenu = choiceCount > 0;
-
-            var duration = Mathf.Clamp(state.Duration, MinDialogueDisplaySeconds, 12f);
             HandleRemoteDialogue(new DialogueLineMessage(
                 menu.Speaker ?? state.Speaker ?? string.Empty,
                 text,
                 duration,
-                3));
+                (byte)(choiceCount > 0 ? 3 : 0)));
 
             if (_settings.VerboseLogging.Value)
             {
@@ -2211,6 +2265,7 @@ namespace WoodburySpectatorSync.Coop
 
         private void PollDialogueChoiceIntent(long nowMs)
         {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured) return;
             if (!_hasHostDialogueMenu ||
                 !_lifecycle.IsLive ||
                 !_settings.CoopRouteInteractions.Value ||
@@ -2334,7 +2389,7 @@ namespace WoodburySpectatorSync.Coop
             var menu = _lastHostDialogueMenu;
             menu.ChoiceIndex = Mathf.Clamp(_localDialogueChoiceCursor, 0, menu.Choices.Length - 1);
             _lastHostDialogueMenu = menu;
-            var text = DialogueUiMirrorSync.BuildDisplayText(menu);
+            var text = DialogueUiMirrorSync.BuildDisplayText(menu, menu.Choices == null || menu.Choices.Length == 0);
             if (string.IsNullOrEmpty(text)) return;
 
             HandleRemoteDialogue(new DialogueLineMessage(
@@ -2473,6 +2528,12 @@ namespace WoodburySpectatorSync.Coop
 
         private void HandleSceneEventState(SceneEventState state)
         {
+            if (state.EventKind == OuijaFrame.Kind)
+            {
+                if (_lifecycle.IsLive && SceneManager.GetActiveScene().name == OuijaInput.Scene)
+                    CabinBoardGameSync.ReceiveOuijaFrame(state, _activeHostSessionId, _activeSceneGeneration);
+                return;
+            }
             if (state.SessionId != 0 && _activeHostSessionId != 0 && state.SessionId != _activeHostSessionId)
             {
                 return;
@@ -3157,6 +3218,9 @@ namespace WoodburySpectatorSync.Coop
 
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
+            if (fieldName == "Variant")
+            { if (value < 1 || value > 3) return false; SceneRuntimeRepairs.DeathVariant = value; return true; }
+
             if (string.Equals(fieldName, "Active", StringComparison.Ordinal))
             {
                 return true;
@@ -3234,15 +3298,15 @@ namespace WoodburySpectatorSync.Coop
                 death.hostIsChasing = false;
                 death.hostIsHaunting = false;
 
-                var beforeLine = "Co-op death diag client: native-death-start source=host-isDead-flag action=PerformJumpscareAtRun scene=" +
+                var beforeLine = "Co-op death diag client: native-death-start source=host-isDead-flag action=" + (SceneRuntimeRepairs.DeathVariant == 3 ? "PerformJumpscareCloseFixed" : "PerformJumpscareAtRun") + " scene=" +
                                  SceneManager.GetActiveScene().name +
                                  " gen=" + _activeSceneGeneration +
                                  " sid=" + _activeHostSessionId +
-                                 " before=" + FormatCabinDeathState(death);
+                                 " variant=" + SceneRuntimeRepairs.DeathVariant + " before=" + FormatCabinDeathState(death);
                 _logger.LogWarning(beforeLine);
                 _sessionLogWrite?.Invoke(beforeLine);
 
-                death.StartCoroutine(death.PerformJumpscareAtRun(true));
+                death.StartCoroutine(SceneRuntimeRepairs.DeathVariant == 3 ? death.PerformJumpscareCloseFixed() : death.PerformJumpscareAtRun(SceneRuntimeRepairs.DeathVariant == 1));
 
                 var line = "Co-op shared death client: native death sequence started scene=" +
                            SceneManager.GetActiveScene().name +
@@ -4737,14 +4801,18 @@ namespace WoodburySpectatorSync.Coop
 
         private bool TryApplyHoldableState(HoldableState state)
         {
-            var target = NetPath.FindByPath(state.Path);
-            if (target == null) return false;
-
-            target.gameObject.SetActive(state.Active);
-            target.position = state.Position;
-            target.rotation = state.Rotation;
-            return true;
+            return _items.Apply(state);
         }
+
+        internal void UpdateCarriedItems()
+        {
+            if (!_isLoading && _lifecycle.IsLive) _items.FollowHands(_hostProxy);
+        }
+
+        internal bool IsCarried(Holdable item) => _items.IsCarried(item);
+        internal bool GripMatches(Holdable item) => _hostProxy != null &&
+            _hostProxy.TryGetGrip(false, out var center, out _) && Vector3.Distance(item.transform.position, center) < .06f;
+        internal void ProbeInteraction(Iinteractable item) => _interactor.Request(item, _activeHostSessionId, _activeSceneGeneration, _items);
 
         private bool TryApplyAiState(AiTransformState state)
         {
@@ -6031,12 +6099,7 @@ namespace WoodburySpectatorSync.Coop
 
         private static bool IsCabinCookingHighFrequencyStoryFlag(string key)
         {
-            return key.IndexOf("Cooking.LivingRoomTV.VideoTimeMs", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.randomPositionMoveTimer", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.moveToYesPointTimer", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.roundTimer", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.mouseX", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.mouseY", StringComparison.Ordinal) >= 0;
+            return key.IndexOf("Cooking.LivingRoomTV.VideoTimeMs", StringComparison.Ordinal) >= 0;
         }
 
         private static bool IsClientLocalCabinRuntimeField(string fieldName)
@@ -6628,6 +6691,7 @@ namespace WoodburySpectatorSync.Coop
 
         private void MaybeTeleportToHost()
         {
+            if (CabinBoardGameSync.AtOuijaTable) return;
             if (!_hasPendingHostCam) return;
             if (_settings.CoopTeleportDistance.Value <= 0f) return;
             if (_isLoading) return;
@@ -6760,6 +6824,7 @@ namespace WoodburySpectatorSync.Coop
         private void PlaceLocalPlayerBesideHost(string reason)
         {
             if (!_hasPendingHostCam) return;
+            if (IsCabinRideState()) return;
             EnsureLocalPlayerRefs();
             if (_localFpc == null) return;
 
@@ -6792,6 +6857,8 @@ namespace WoodburySpectatorSync.Coop
 
         private Camera GetActiveCamera()
         {
+            if (CabinBoardGameSync.AtOuijaTable) return CabinBoardGameSync.OuijaCamera;
+            if (LocalPassengerSeat.Active && LocalPassengerSeat.Pose.Camera != null) return LocalPassengerSeat.Pose.Camera;
             if (_settings.CoopUseLocalPlayer.Value)
             {
                 if (_localFpc != null && _localFpc.playerCamera != null) return _localFpc.playerCamera;
@@ -6825,9 +6892,44 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
+        private bool _cabinRidePresentation;
+        private bool IsCabinRideState()
+        {
+            if (_cabinGameManager == null || SceneManager.GetActiveScene().name != "CabinScene") return false;
+            int state = _hostCabinPlayerState >= 0 ? _hostCabinPlayerState : (int)_cabinGameManager.currentPlayerState;
+            return state == (int)CabinGameManager.PlayerState.Driving || state == (int)CabinGameManager.PlayerState.TalkingDriving;
+        }
+        private void SynchronizeCabinRidePresentation()
+        {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured) return;
+            var player = _cabinGameManager != null ? PlayerController.GetInstance() as CabinPlayerController : null;
+            if (player == null) { _cabinRidePresentation = false; return; }
+            bool riding = IsCabinRideState();
+            if (!riding && !_cabinRidePresentation) return;
+            _cabinRidePresentation = riding;
+            // Native MoveToTruck/MoveToFPC switches these visual rigs. Do not run
+            // its story callbacks, but preserve that camera ownership on the peer.
+            if (_localFpc != null) {
+                _localFpc.gameObject.SetActive(!riding);
+                if (_localFpc.playerCamera != null) _localFpc.playerCamera.enabled = !riding;
+            }
+            if (player.truckPlayer != null) player.truckPlayer.SetActive(riding);
+            if (player.carCamera != null) player.carCamera.enabled = riding;
+            if (riding) {
+                var state = (CabinGameManager.PlayerState)(_hostCabinPlayerState >= 0 ? _hostCabinPlayerState : (int)CabinGameManager.PlayerState.Driving);
+                // Native HandlePlayerStates dereferences lookAt in TalkingDriving.
+                // The local dialogue brain is suppressed, so initialize the same
+                // serialized target used by native LookATMike before that state.
+                if (state == CabinGameManager.PlayerState.TalkingDriving && player.lookAt == null) player.lookAt = player.lookAtMike;
+                if (state == CabinGameManager.PlayerState.TalkingDriving && player.lookAt == null) state = CabinGameManager.PlayerState.Driving;
+                _cabinGameManager.currentPlayerState = state;
+            }
+        }
+
         private void StabilizeLocalCabinPlayerState()
         {
             if (SceneManager.GetActiveScene().name != "CabinScene") return;
+            if (IsCabinRideState()) return;
 
             if (_cabinGameManager == null)
             {
@@ -6930,117 +7032,11 @@ namespace WoodburySpectatorSync.Coop
 
             if (_cabinGameManager == null) return;
 
-            var seq = _cabinGameManager.CurrentSequence;
             CabinCookingPropSync.ApplyClientPhaseVisuals(_cabinGameManager, _logger);
-            CabinBoardGameSync.ApplyClientPhaseVisuals(_cabinGameManager, _logger);
+            CabinBoardGameSync.SuppressLocalBoardGameBrains(_cabinGameManager, _logger);
+            CabinBoardGameSync.FollowOuija(_cabinGameManager, _client, _activeHostSessionId, _activeSceneGeneration,
+                _lifecycle.IsLive && _settings.CoopRouteInteractions.Value && !_hasHostDialogueMenu);
             CabinAmbientSync.ApplyClientPhaseVisuals(_cabinGameManager, _logger);
-
-            if (seq != SequenceType.PlayingOuija && seq != SequenceType.GoingToPlayOuija)
-            {
-                SetPrivateBool(_cabinGameManager, "isPlayingOuija", false);
-                return;
-            }
-
-            SetPrivateBool(_cabinGameManager, "mikeHasPlacedBasementTable", true);
-            SetPrivateBool(_cabinGameManager, "isPlayingOuija", seq == SequenceType.PlayingOuija);
-
-            var cabinPlayer = PlayerController.GetInstance() as CabinPlayerController;
-            if (cabinPlayer == null)
-            {
-                cabinPlayer = UnityEngine.Object.FindObjectOfType<CabinPlayerController>();
-            }
-
-            if (cabinPlayer == null) return;
-
-            if (seq == SequenceType.PlayingOuija)
-            {
-                SetPrivateComponentGameObjectActive(cabinPlayer, "ouijaBoardGame", true);
-                SetPrivateGameObjectActive(cabinPlayer, "basementTableLight", true);
-                SetPrivateColliderEnabled(cabinPlayer, "basementTableCollider", false);
-                SetPrivateComponentGameObjectActive(cabinPlayer, "triggerSubGetOuija", false);
-            }
-        }
-
-        private static void SetPrivateBool(object target, string fieldName, bool value)
-        {
-            var field = target != null ? FindInstanceField(target.GetType(), fieldName) : null;
-            if (field == null || field.FieldType != typeof(bool)) return;
-            try
-            {
-                field.SetValue(target, value);
-            }
-            catch
-            {
-                // Best-effort scene visual sync; unsupported fields should not break co-op.
-            }
-        }
-
-        private static void SetPrivateEnum(object target, string fieldName, string valueName)
-        {
-            var field = target != null ? FindInstanceField(target.GetType(), fieldName) : null;
-            if (field == null || !field.FieldType.IsEnum) return;
-            try
-            {
-                field.SetValue(target, Enum.Parse(field.FieldType, valueName, ignoreCase: true));
-            }
-            catch
-            {
-                // Best-effort scene visual sync; unsupported fields should not break co-op.
-            }
-        }
-
-        private static void SetPrivateComponentGameObjectActive(object target, string fieldName, bool active)
-        {
-            var field = target != null ? FindInstanceField(target.GetType(), fieldName) : null;
-            if (field == null) return;
-            try
-            {
-                var component = field.GetValue(target) as Component;
-                if (component != null && component.gameObject != null)
-                {
-                    component.gameObject.SetActive(active);
-                }
-            }
-            catch
-            {
-                // Best-effort scene visual sync; unsupported fields should not break co-op.
-            }
-        }
-
-        private static void SetPrivateGameObjectActive(object target, string fieldName, bool active)
-        {
-            var field = target != null ? FindInstanceField(target.GetType(), fieldName) : null;
-            if (field == null || field.FieldType != typeof(GameObject)) return;
-            try
-            {
-                var gameObject = field.GetValue(target) as GameObject;
-                if (gameObject != null)
-                {
-                    gameObject.SetActive(active);
-                }
-            }
-            catch
-            {
-                // Best-effort scene visual sync; unsupported fields should not break co-op.
-            }
-        }
-
-        private static void SetPrivateColliderEnabled(object target, string fieldName, bool enabled)
-        {
-            var field = target != null ? FindInstanceField(target.GetType(), fieldName) : null;
-            if (field == null) return;
-            try
-            {
-                var collider = field.GetValue(target) as Collider;
-                if (collider != null)
-                {
-                    collider.enabled = enabled;
-                }
-            }
-            catch
-            {
-                // Best-effort scene visual sync; unsupported fields should not break co-op.
-            }
         }
 
         private static bool IsUnsafeClientCabinPlayerState(CabinGameManager.PlayerState state)
@@ -7116,6 +7112,10 @@ namespace WoodburySpectatorSync.Coop
 
         private void OnSceneChanged(Scene oldScene, Scene newScene)
         {
+            CabinBoardGameSync.ResetOuija();
+            _items.Reset(newScene);
+            ClearHeldNativePrompt();
+            _lastHostDialogueMenu = default;
             MaybeLogCabinDeathReturnToMenu(oldScene, newScene);
             _camera = null;
             _controller = null;
@@ -7264,6 +7264,7 @@ namespace WoodburySpectatorSync.Coop
             _lastScriptedHostSnapTime = 0f;
             _hostSceneScriptedLock = false;
             _hostCabinPlayerState = -1;
+            _cabinRidePresentation = false;
             _hostCabinPlayerTalking = false;
             _hostCabinInConversation = false;
             _hostCabinPhoneUi = false;
@@ -7396,6 +7397,7 @@ namespace WoodburySpectatorSync.Coop
                 {
                     effectiveFromMenu = 1;
                 }
+                CheckpointRuntime.PrepareEntry(sceneName, startSeq, effectiveFromMenu);
                 var changed = false;
                 if (effectiveFromMenu >= 0)
                 {
@@ -7481,6 +7483,8 @@ namespace WoodburySpectatorSync.Coop
 
         private void UnlockLocalDialogueCamera()
         {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured) return;
+            if (IsCabinRideState() || CabinBoardGameSync.AtOuijaTable) return;
             if (_settings.ModeSetting.Value != Mode.CoopClient) return;
             if (IsMenuOrUtilityScene(SceneManager.GetActiveScene().name))
             {
@@ -7836,6 +7840,7 @@ namespace WoodburySpectatorSync.Coop
 
         private bool TryShowNativeRemoteDialogue(string speaker, string text, float duration)
         {
+            if (duration < 3600f && _hasHostDialogueMenu && !string.IsNullOrEmpty(_heldNativePrompt)) return true;
             if (string.IsNullOrEmpty(text))
             {
                 return false;
@@ -7852,6 +7857,9 @@ namespace WoodburySpectatorSync.Coop
                 var displayText = string.IsNullOrEmpty(speaker)
                     ? text
                     : speaker + ": " + text;
+                // Native ShowSubText never retains its coroutine handle, so an
+                // older timer can otherwise hide this newer host-authored line.
+                subTextManager.StopAllCoroutines();
                 subTextManager.ShowSubText(displayText, Mathf.Max(MinDialogueDisplaySeconds, duration));
                 return true;
             }
@@ -7867,6 +7875,14 @@ namespace WoodburySpectatorSync.Coop
 
         private void UpdateRemoteDialogue()
         {
+            if (_hasHostDialogueMenu) {
+                // Native Cabin UI can clear subtitles after the snapshot. The
+                // host's still-open response menu owns this prompt until it ends.
+                if (!string.IsNullOrEmpty(_heldNativePrompt) && !NativeDialoguePromptVisible())
+                    TryShowNativeRemoteDialogue(string.Empty, _heldNativePrompt, 3600f);
+                return;
+            }
+            if (!string.IsNullOrEmpty(_heldNativePrompt)) ClearHeldNativePrompt();
             if (string.IsNullOrEmpty(_remoteDialogueText)) return;
             if (Time.realtimeSinceStartup >= _remoteDialogueExpiresAt)
             {

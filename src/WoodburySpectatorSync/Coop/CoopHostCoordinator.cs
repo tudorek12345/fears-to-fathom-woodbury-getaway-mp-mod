@@ -66,7 +66,7 @@ namespace WoodburySpectatorSync.Coop
 
         private CabinDoor[] _cabinDoors = new CabinDoor[0];
         private NOTLonely_Door.DoorScript[] _doorScripts = new NOTLonely_Door.DoorScript[0];
-        private Holdable[] _holdables = new Holdable[0];
+        private readonly HoldableSync _items = new HoldableSync();
         private NavmeshPathAgent[] _aiAgents = new NavmeshPathAgent[0];
         private NavMeshAgent[] _navMeshAgents = new NavMeshAgent[0];
         private CabinHouseManager _cabinHouseManager;
@@ -248,10 +248,8 @@ namespace WoodburySpectatorSync.Coop
             PlayerPrefKeys.SOMEONE_AT_DOOR,
             PlayerPrefKeys.RICK,
             PlayerPrefKeys.BASEMENT,
-            PlayerPrefKeys.FROM_MENU,
             PlayerPrefKeys.EATING_SOUNDS,
-            PlayerPrefKeys.TOILET_SOUNDS,
-            PlayerPrefKeys.START_SEQ
+            PlayerPrefKeys.TOILET_SOUNDS
         };
 
         private readonly string[] _cabinHouseFieldNames = new[]
@@ -560,6 +558,7 @@ namespace WoodburySpectatorSync.Coop
 
         public void Shutdown()
         {
+            CabinBoardGameSync.ResetOuija();
             ReleaseHostWait(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), "shutdown");
             SceneManager.activeSceneChanged -= OnSceneChanged;
             UnbindDialogueEvents();
@@ -573,11 +572,37 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
+        private void ClearClientSession(long nowMs)
+        {
+            CabinBoardGameSync.ResetOuija();
+            _lastClientConnected = false;
+            _sceneHandshakeSessionId = 0;
+            _clientSceneReady = false;
+            _awaitingSceneReady = false;
+            _clientSceneName = string.Empty;
+            _hasPendingClientTransform = false;
+            _lastClientTransformMs = 0;
+            _lastHostTransformSendMs = 0;
+            _sceneHandshake.ResetReady();
+            _lifecycle.ForceDisconnect("client-disconnected", nowMs);
+            ReleaseHostWait(nowMs, "client-disconnected");
+            if (_remotePlayer != null)
+            {
+                _remotePlayer.SetActive(false);
+            }
+            _clientAvatar.SetActive(false);
+        }
+
         public void Update()
         {
+            SyncStageProfile.Begin();
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            int session = _server.IsClientConnected ? _server.ActiveSessionId : 0;
+            if (_lastClientConnected && (!_server.IsRunning || session != _sceneHandshakeSessionId))
+                ClearClientSession(nowMs);
             if (!_server.IsRunning)
             {
+                CabinBoardGameSync.ResetOuija();
                 _appearance.Reset(0);
                 ReleaseHostWait(nowMs, "server-stopped");
                 if (_lifecycle.State != SessionState.Disconnected)
@@ -598,11 +623,11 @@ namespace WoodburySpectatorSync.Coop
                     nowMs);
             }
 
-            if (_server.IsClientConnected && !_lastClientConnected)
+            if (session != 0 && !_lastClientConnected)
             {
                 _lastClientConnected = true;
-                _sceneHandshakeSessionId = _server.ActiveSessionId;
-                _lifecycle.SetSessionId(_server.ActiveSessionId);
+                _sceneHandshakeSessionId = session;
+                _lifecycle.SetSessionId(session);
                 if (_lifecycle.State == SessionState.Disconnected)
                 {
                     _lifecycle.TryTransition(
@@ -610,41 +635,24 @@ namespace WoodburySpectatorSync.Coop
                         "server-started",
                         SceneManager.GetActiveScene().name,
                         _sceneGeneration,
-                        _server.ActiveSessionId,
+                        session,
                         nowMs);
                 }
                 _lifecycle.TryTransition(
                     SessionState.Hello,
-                    "client-tcp-accept",
+                    "client-accept",
                     SceneManager.GetActiveScene().name,
                     _sceneGeneration,
-                    _server.ActiveSessionId,
+                    session,
                     nowMs);
-                _logger.LogInfo("Co-op client connected, waiting for Hello session=" + _server.ActiveSessionId);
-            }
-            else if (!_server.IsClientConnected && _lastClientConnected)
-            {
-                _lastClientConnected = false;
-                _sceneHandshakeSessionId = 0;
-                _clientSceneReady = false;
-                _awaitingSceneReady = false;
-                _clientSceneName = string.Empty;
-                _hasPendingClientTransform = false;
-                _lastClientTransformMs = 0;
-                _lastHostTransformSendMs = 0;
-                _sceneHandshake.ResetReady();
-                _lifecycle.ForceDisconnect("client-disconnected", nowMs);
-                ReleaseHostWait(nowMs, "client-disconnected");
-                if (_remotePlayer != null)
-                {
-                    _remotePlayer.SetActive(false);
-                }
-                _clientAvatar.SetActive(false);
+                _logger.LogInfo("Co-op client connected, waiting for Hello session=" + session);
             }
 
             EnsureRemotePlayer();
             DrainIncoming();
+            SyncStageProfile.Mark("incoming");
             UpdateAppearance();
+            SyncStageProfile.Mark("appearance");
             BindDialogueUiSelection();
             MaintainHostDialogueInput(nowMs);
 
@@ -688,6 +696,7 @@ namespace WoodburySpectatorSync.Coop
             if (_server.IsClientConnected && nowMs >= _nextPlayerSendMs)
             {
                 SendPlayerTransform();
+            SyncStageProfile.Mark("player-pose");
                 _nextPlayerSendMs = nowMs + (long)Math.Max(1, 1000.0 / Math.Max(1, _settings.SendHz.Value));
             }
 
@@ -704,10 +713,14 @@ namespace WoodburySpectatorSync.Coop
             }
 
             UpdateVoice(nowMs);
+            SyncStageProfile.Mark("voice");
             UpdateFootsteps(nowMs);
+            SyncStageProfile.Mark("footsteps");
             UpdateCabinChaserTargetAssist(nowMs);
+            CabinBoardGameSync.SendOuijaFrame(_cabinGameManager, _server, _sceneGeneration);
             PollSubText();
             PollPhoneMirror(nowMs);
+            SyncStageProfile.Mark("presentation");
 
             if (nowMs >= _nextWorldSendMs)
             {
@@ -715,12 +728,14 @@ namespace WoodburySpectatorSync.Coop
                 SendHoldableStates();
                 SendAiStates();
                 SendNpcBrainDeltas();
+            SyncStageProfile.Mark("world-deltas");
                 _nextWorldSendMs = nowMs + 200;
             }
 
             if (nowMs >= _nextStorySendMs)
             {
                 SendStoryFlags();
+            SyncStageProfile.Mark("story-flags");
                 _nextStorySendMs = nowMs + 1000;
             }
 
@@ -1418,7 +1433,7 @@ namespace WoodburySpectatorSync.Coop
         private void DrainIncoming()
         {
             var nowSeconds = Time.realtimeSinceStartup;
-            while (_server.TryDequeueIncoming(out var message))
+            while (_server.TryDequeueIncoming(_sceneHandshakeSessionId, out var message))
             {
                 if (message is CharacterAppearanceMessage appearance)
                 {
@@ -1678,8 +1693,14 @@ namespace WoodburySpectatorSync.Coop
 
         private void HandleInteract(InteractRequestMessage interact)
         {
-            var target = NetPath.FindByPath(interact.TargetPath);
-            if (target == null) return;
+            if (!interact.Matches(_server.ActiveSessionId, _sceneGeneration) || CabinBoardGameSync.AtOuijaTable) return;
+            var target = _items.ResolveInteraction(interact.TargetPath);
+            if (target == null || !target.gameObject.activeInHierarchy ||
+                target.gameObject.scene != SceneManager.GetActiveScene() ||
+                target.gameObject.layer == HoldableSync.IgnoreRaycast) return;
+            var colliders = target.GetComponents<Collider>();
+            var active = Array.Find(colliders, c => c.enabled);
+            if (colliders.Length != 0 && active == null) return;
 
             if (!TryGetInteractionSource(out var source))
             {
@@ -1701,16 +1722,16 @@ namespace WoodburySpectatorSync.Coop
             {
                 try
                 {
-                    interactable.Clicked(null);
+                    NativeInteraction.Click(PlayerController.GetInstance(), interactable);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning("Co-op interact failed: " + ex.Message);
+                    _logger.LogWarning("Co-op interact failed: " + interact.TargetPath + " " + ex.GetBaseException().Message);
                 }
             }
         }
 
-        private bool TryGetInteractionSource(out Vector3 source)
+        internal bool TryGetInteractionSource(out Vector3 source)
         {
             source = Vector3.zero;
             if (_remotePlayer != null)
@@ -1740,7 +1761,7 @@ namespace WoodburySpectatorSync.Coop
         private static Vector3 GetInteractionTargetPoint(Transform target)
         {
             if (target == null) return Vector3.zero;
-            var collider = target.GetComponent<Collider>();
+            var collider = Array.Find(target.GetComponents<Collider>(), c => c.enabled);
             if (collider != null)
             {
                 return collider.bounds.center;
@@ -1894,13 +1915,13 @@ namespace WoodburySpectatorSync.Coop
             state = new PlayerInputState
             {
                 PlayerId = 0,
-                MoveX = Input.GetAxisRaw("Horizontal"),
-                MoveY = Input.GetAxisRaw("Vertical"),
+                MoveX = WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured ? 0 : Input.GetAxisRaw("Horizontal"),
+                MoveY = WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured ? 0 : Input.GetAxisRaw("Vertical"),
                 LookYaw = look.y,
                 LookPitch = look.x,
-                Jump = Input.GetKey(KeyCode.Space),
-                Crouch = Input.GetKey(KeyCode.LeftControl),
-                Sprint = Input.GetKey(KeyCode.LeftShift)
+                Jump = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.Space),
+                Crouch = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.LeftControl),
+                Sprint = !WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured && Input.GetKey(KeyCode.LeftShift)
             };
 
             return true;
@@ -1948,27 +1969,7 @@ namespace WoodburySpectatorSync.Coop
 
         private void SendHoldableStates()
         {
-            foreach (var holdable in _holdables)
-            {
-                if (holdable == null) continue;
-                var state = new HoldableState
-                {
-                    Path = NetPath.GetPath(holdable.transform),
-                    Holder = 0,
-                    Position = holdable.transform.position,
-                    Rotation = holdable.transform.rotation,
-                    Active = holdable.gameObject.activeInHierarchy
-                };
-
-                if (!_holdableStates.TryGetValue(state.Path, out var last) ||
-                    last.Active != state.Active ||
-                    Vector3.Distance(last.Position, state.Position) > 0.01f ||
-                    Quaternion.Angle(last.Rotation, state.Rotation) > 0.5f)
-                {
-                    _holdableStates[state.Path] = state;
-                    _server.Enqueue(new HoldableStateMessage(state));
-                }
-            }
+            _items.Emit(_server.ActiveSessionId, _sceneGeneration, _holdableStates, _server);
         }
 
         private void SendStoryFlags()
@@ -2251,6 +2252,7 @@ namespace WoodburySpectatorSync.Coop
             }
 
             MaybeLogCabinDeathState(death, nowMs);
+            EmitStoryFlagIfChanged(_cabinGameFlags, CabinDeathFlagPrefix + "Variant", SceneRuntimeRepairs.DeathVariant, nowMs);
 
             EmitStoryFlagIfChanged(_cabinGameFlags, CabinDeathFlagPrefix + "Active", death.gameObject.activeSelf ? 1 : 0, nowMs);
             EmitStoryFlagIfChanged(_cabinGameFlags, CabinDeathFlagPrefix + "hostIsChasing", death.hostIsChasing ? 1 : 0, nowMs);
@@ -3896,7 +3898,8 @@ namespace WoodburySpectatorSync.Coop
             bool allowCabinMike = false,
             bool? activeOverride = null)
         {
-            if (transform == null) return;
+            // The NPC smoother otherwise resurrects consumed items and overwrites hand poses.
+            if (transform == null || _items.Owns(transform)) return;
 
             var state = new AiTransformState
             {
@@ -3934,12 +3937,7 @@ namespace WoodburySpectatorSync.Coop
 
         private static bool IsCabinCookingHighFrequencyStoryFlag(string key)
         {
-            return key.IndexOf("Cooking.LivingRoomTV.VideoTimeMs", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.randomPositionMoveTimer", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.moveToYesPointTimer", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.roundTimer", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.mouseX", StringComparison.Ordinal) >= 0 ||
-                   key.IndexOf("Cooking.Ouija.mouseY", StringComparison.Ordinal) >= 0;
+            return key.IndexOf("Cooking.LivingRoomTV.VideoTimeMs", StringComparison.Ordinal) >= 0;
         }
 
         private static bool IsCoopProxyPath(string path)
@@ -4121,6 +4119,9 @@ namespace WoodburySpectatorSync.Coop
             var fromMenu = PlayerPrefs.HasKey(PlayerPrefKeys.FROM_MENU)
                 ? PlayerPrefs.GetInt(PlayerPrefKeys.FROM_MENU)
                 : -1;
+            // The game consumes FromMenu in Start(); retain scene-entry values for late joiners.
+            if (CheckpointRuntime.EntryScene == scene.name)
+            { startSeq = CheckpointRuntime.EntrySequence; fromMenu = CheckpointRuntime.EntryFromMenu; }
             var attempt = countAttempt
                 ? _sceneHandshake.IncrementAttempt()
                 : Math.Max(1, _sceneHandshake.LastSentAttemptCount);
@@ -4148,8 +4149,7 @@ namespace WoodburySpectatorSync.Coop
                 _server.ActiveSessionId != 0 &&
                 _sceneHandshakeSessionId != _server.ActiveSessionId)
             {
-                _sceneHandshakeSessionId = _server.ActiveSessionId;
-                BeginSceneHandshake();
+                // The next Update will initialize the new session and read its Hello.
                 return;
             }
 
@@ -4224,7 +4224,7 @@ namespace WoodburySpectatorSync.Coop
         {
             _cabinDoors = UnityEngine.Object.FindObjectsOfType<CabinDoor>();
             _doorScripts = UnityEngine.Object.FindObjectsOfType<NOTLonely_Door.DoorScript>();
-            _holdables = UnityEngine.Object.FindObjectsOfType<Holdable>();
+            _items.Reset(SceneManager.GetActiveScene());
             _aiAgents = UnityEngine.Object.FindObjectsOfType<NavmeshPathAgent>();
             _navMeshAgents = UnityEngine.Object.FindObjectsOfType<NavMeshAgent>();
             _cabinHouseManager = UnityEngine.Object.FindObjectOfType<CabinHouseManager>();
@@ -4340,6 +4340,7 @@ namespace WoodburySpectatorSync.Coop
 
         private void OnSceneChanged(Scene oldScene, Scene newScene)
         {
+            CabinBoardGameSync.ResetOuija();
             MaybeLogCabinDeathReturnToMenu(oldScene, newScene);
             CacheSceneObjects();
             _doorStates.Clear();
@@ -4726,6 +4727,12 @@ namespace WoodburySpectatorSync.Coop
         private void HandleSceneActionIntent(SceneActionIntent state, long nowMs)
         {
             var action = state.ActionId ?? string.Empty;
+            if (action == OuijaInput.Action)
+            {
+                if (_settings.CoopRouteInteractions.Value && IsSceneIntentCurrent(state))
+                    CabinBoardGameSync.ReceiveOuijaInput(state, _server.ActiveSessionId, _sceneGeneration);
+                return;
+            }
             if (string.Equals(action, DialogueChoiceIntentAction, StringComparison.OrdinalIgnoreCase))
             {
                 if (!IsSceneIntentCurrent(state))
@@ -4773,6 +4780,7 @@ namespace WoodburySpectatorSync.Coop
 
         private void MaintainHostDialogueInput(long nowMs)
         {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured) return;
             if (!HasActiveDialogueResponses())
             {
                 return;

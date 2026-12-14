@@ -166,6 +166,8 @@ namespace WoodburySpectatorSync.Coop
 
         public static Camera ResolveCamera(FirstPersonController firstPersonController)
         {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.GameplayCamera != null)
+                return WoodburySpectatorSync.UI.DeveloperMenu.GameplayCamera;
             if (IsUsableCamera(firstPersonController != null ? firstPersonController.playerCamera : null))
             {
                 return firstPersonController.playerCamera;

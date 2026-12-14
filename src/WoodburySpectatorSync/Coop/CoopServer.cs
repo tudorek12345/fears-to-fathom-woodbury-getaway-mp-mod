@@ -25,7 +25,7 @@ namespace WoodburySpectatorSync.Coop
         private SpacewarStream _spacewar;
         public string ConnectionStatus { get; private set; } = string.Empty;
         public string LastDisconnectReason { get; private set; } = string.Empty;
-        public ulong SpacewarLobbyId => _spacewar != null ? _spacewar.LobbyId : 0;
+        public ulong SpacewarLobbyId => _spacewar?.LobbyId ?? 0;
         private Thread _acceptThread;
         private Thread _sendThread;
         private Thread _receiveThread;
@@ -44,7 +44,7 @@ namespace WoodburySpectatorSync.Coop
         private long _lastHostStateSentMs;
         private int _lastHostStateType;
         private int _nextSessionId;
-        private ClientSessionInfo _activeClientSession;
+        private volatile ClientSessionInfo _activeClientSession;
 
         private struct OutboundFrame
         {
@@ -78,7 +78,7 @@ namespace WoodburySpectatorSync.Coop
         public long HostStateSent => Interlocked.Read(ref _hostStateSent);
         public long LastHostStateSentMs => Interlocked.Read(ref _lastHostStateSentMs);
         public MessageType LastHostStateType => (MessageType)Interlocked.CompareExchange(ref _lastHostStateType, 0, 0);
-        public int ActiveSessionId => _activeClientSession != null ? _activeClientSession.SessionId : 0;
+        public int ActiveSessionId => _activeClientSession?.SessionId ?? 0;
 
         public void UpdateHostTransform(PlayerTransformState state)
         {
@@ -172,6 +172,18 @@ namespace WoodburySpectatorSync.Coop
             });
         }
 
+        public bool TryDequeueIncoming(int sessionId, out Message message)
+        {
+            // Never consume the next session's Hello on a frame still processing the old peer.
+            lock (_clientLock)
+            {
+                if (_clientConnected && sessionId != 0 && sessionId == ActiveSessionId)
+                    return TryDequeueIncoming(out message);
+                message = null;
+                return false;
+            }
+        }
+
         public bool TryDequeueIncoming(out Message message)
         {
             if (_incoming.TryDequeue(out message))
@@ -208,9 +220,15 @@ namespace WoodburySpectatorSync.Coop
                     if (_useSpacewar)
                     {
                         var steam = new SpacewarStream(Path.Combine(BepInEx.Paths.PluginPath, "Spacewar"), true, 0,
-                            text => { ConnectionStatus = text; _logger.LogInfo(text); });
+                            text => { ConnectionStatus = text; _logger.LogInfo(text); }, line => _logger.LogInfo(line));
                         _spacewar = steam;
-                        try { steam.WaitForPeer(() => _running); } catch { steam.Dispose(); throw; }
+                        try { steam.WaitForPeer(() => _running); }
+                        catch
+                        {
+                            Interlocked.CompareExchange(ref _spacewar, null, steam);
+                            steam.Dispose();
+                            throw;
+                        }
                         connection = steam;
                     }
                     else
@@ -225,7 +243,6 @@ namespace WoodburySpectatorSync.Coop
                     {
                         _client = client;
                         _stream = connection;
-                        _clientConnected = true;
                         _activeClientSession = new ClientSessionInfo
                         {
                             SessionId = Interlocked.Increment(ref _nextSessionId),
@@ -234,6 +251,7 @@ namespace WoodburySpectatorSync.Coop
                                 : "Spacewar lobby " + SpacewarLobbyId,
                             ConnectedAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
                         };
+                        _clientConnected = true;
                     }
 
                     if (_udpChannel != null)
@@ -251,8 +269,8 @@ namespace WoodburySpectatorSync.Coop
                     _receiveThread.Start();
 
                     _logger.LogInfo("Co-op client connected session=" +
-                        (_activeClientSession != null ? _activeClientSession.SessionId : 0) +
-                        " remote=" + (_activeClientSession != null ? _activeClientSession.RemoteEndpoint : string.Empty));
+                        (_activeClientSession?.SessionId ?? 0) +
+                        " remote=" + (_activeClientSession?.RemoteEndpoint ?? string.Empty));
                 }
                 catch (SocketException)
                 {
@@ -540,7 +558,7 @@ namespace WoodburySpectatorSync.Coop
                 case MessageType.InteractRequest:
                 {
                     var msg = (InteractRequestMessage)message;
-                    return Protocol.BuildInteractRequest(msg.PlayerId, msg.TargetPath, msg.ActionType);
+                    return Protocol.BuildInteractRequest(msg);
                 }
                 case MessageType.DoorState:
                     return Protocol.BuildDoorState(((DoorStateMessage)message).State);

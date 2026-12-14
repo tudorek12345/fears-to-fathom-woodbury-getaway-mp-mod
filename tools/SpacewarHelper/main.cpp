@@ -234,10 +234,16 @@ class Bridge {
             if(!configured) std::cerr<<"Steam rejected automatic relay-only recovery configuration; retaining automatic routing\n";
             return configured;
         });
-        if(recovering) std::cerr<<"Steam route recovery: future sessions use relay only after initial 5008; established guests preserved. Relay/VPN reachability is still required.\n";
+        if(recovering) {
+            // Keep the validated lobby and the helper that owns the relay setting.
+            // Only the initial handshake can retry. No established game data is replayed.
+            closePeer(id);
+            Writer retry; retry.number(id,8);
+            emit(Op::RelayRetry,request_,std::move(retry.bytes));
+            return;
+        }
         std::string failure;
         if(!rendezvous) failure=std::string("Steam peer connection lost (")+context+", code "+std::to_string(result)+").";
-        else if(recovering) failure="Steam packet route failed (5008). The next connection will try relay only; reachable Steam relays are still required.";
         else if(relay.m_eAvail<0) failure="Steam packet route failed (5008): local Steam relay access is unavailable. Check this PC's Steam network access.";
         else if(std::strcmp(peerRelay,"unavailable")==0) failure="Steam packet route failed (5008): the other player's helper reports Steam relay access unavailable. Check their Steam network access.";
         else failure="Steam could not negotiate a packet route (5008). Check Steam network access on both PCs; lobby membership alone is not a connection.";
@@ -429,7 +435,8 @@ public:
             auto* msg=messages[i];
             try {
                 auto id=msg->m_identityPeer.GetSteamID64();
-                if(accepts(id) && msg->m_cbSize>0 && static_cast<size_t>(msg->m_cbSize)<=MaxPacket) {
+                if(id==peer_ && accepts(id) && msg->m_cbSize>0 && static_cast<size_t>(msg->m_cbSize)<=MaxPacket) {
+                    routing_.connected(id);
                     Writer w; w.number(id,8);
                     const auto* bytes=static_cast<const uint8_t*>(msg->m_pData);
                     w.bytes.insert(w.bytes.end(),bytes,bytes+msg->m_cbSize);
@@ -452,7 +459,10 @@ void Bridge::OnMembers(LobbyChatUpdate_t* event) { if(event->m_ulSteamIDLobby==l
 void Bridge::OnLobbyData(LobbyDataUpdate_t* event) { if(event->m_ulSteamIDLobby==lobby_) checkMembers(); }
 void Bridge::OnSessionRequest(SteamNetworkingMessagesSessionRequest_t* event) {
     const auto id=event->m_identityRemote.GetSteamID64();
-    const bool allowed=accepts(id);
+    // The session callback may precede the membership callback. Publish the
+    // validated roster to the pipe before accepting any packets from that peer.
+    if(lobby_ && id!=peer_ && member(id)) checkMembers();
+    const bool allowed=id==peer_ && accepts(id);
     const bool accepted=allowed && SteamNetworkingMessages()->AcceptSessionWithUser(event->m_identityRemote);
     std::cerr<<"Steam session request: peer="<<id<<" lobby="<<lobby_
         <<" eligible="<<allowed<<" accepted="<<accepted<<'\n';

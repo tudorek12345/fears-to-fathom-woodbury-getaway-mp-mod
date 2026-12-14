@@ -24,13 +24,14 @@ namespace WoodburySpectatorSync.Net
         private int _request = 2;
         private ulong _self, _peer;
         private bool _ready, _peerReady;
-        private long _routeStarted;
+        private long _routeStarted, _nextProbe;
+        private bool _retried, _probeSent;
         private static readonly byte[] RouteProbe = Protocol.BuildFrame(Protocol.BuildPing());
         private volatile bool _closed;
         private Exception _failure;
         public ulong LobbyId { get; private set; }
 
-        public SpacewarStream(string directory, bool host, ulong lobby, Action<string> status)
+        public SpacewarStream(string directory, bool host, ulong lobby, Action<string> status, Action<string> diagnostic = null)
         {
             _host = host; _targetLobby = lobby; _status = status;
             if (!host && lobby == 0) throw new IOException("Enter the host's Spacewar lobby ID.");
@@ -48,7 +49,7 @@ namespace WoodburySpectatorSync.Net
             _process = new Process { StartInfo = start };
             try
             {
-                _process.ErrorDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) _status?.Invoke("Spacewar: " + e.Data); };
+                _process.ErrorDataReceived += (s, e) => { if (!_closed && !string.IsNullOrEmpty(e.Data)) diagnostic?.Invoke("Spacewar: " + e.Data); };
                 if (!_process.Start()) throw new IOException("Could not launch Spacewar helper.");
                 _process.BeginErrorReadLine();
                 Queue(SpacewarOp.Init, 1, SpacewarWire.Data(w => { w.Write(Protocol.Version); SpacewarWire.Text(w, Protocol.PluginVersion); w.Write(0UL); }));
@@ -71,9 +72,27 @@ namespace WoodburySpectatorSync.Net
                         throw new IOException("Spacewar initialization/lobby timed out. Start Steam and verify App ID 480.");
                     if (_routeStarted != 0 && (Stopwatch.GetTimestamp() - _routeStarted) / (double)Stopwatch.Frequency > 65)
                         throw new IOException("Spacewar lobby joined, but no packets arrived from the other player within 65 seconds. Steam could not establish a direct or relay route.");
+                    if (_peer != 0 && Stopwatch.GetTimestamp() >= _nextProbe) SendProbe();
                     System.Threading.Monitor.Wait(_gate, 100);
                 }
             }
+        }
+
+        // Only while holding _gate and negotiating. A roster may arrive after
+        // the first probe. Repeat slowly until either peer proves the route.
+        private void BeginRoute()
+        {
+            _routeStarted = Stopwatch.GetTimestamp();
+            _nextProbe = _routeStarted + Stopwatch.Frequency * (_host ? 3 : 9) / 10;
+            _probeSent = false;
+        }
+
+        private void SendProbe()
+        {
+            Queue(SpacewarOp.Send, unchecked((uint)Interlocked.Increment(ref _request)),
+                SpacewarWire.Data(w => { w.Write(_peer); w.Write(RouteProbe); }));
+            _probeSent = true;
+            _nextProbe = Stopwatch.GetTimestamp() + Stopwatch.Frequency;
         }
 
         private void Queue(SpacewarOp op, uint request, byte[] data)
@@ -104,6 +123,7 @@ namespace WoodburySpectatorSync.Net
                     using (var reader = new BinaryReader(new MemoryStream(frame.Data)))
                     lock (_gate)
                     {
+                        if (_closed || _failure != null) return;
                         switch (frame.Op)
                         {
                             case SpacewarOp.Ready:
@@ -124,16 +144,17 @@ namespace WoodburySpectatorSync.Net
                                     reader.BaseStream.Position != reader.BaseStream.Length) throw new IOException("Invalid two-player Spacewar lobby.");
                                 if (_peer != 0 && _peer != peer) throw new IOException("Spacewar peer left. Start/connect again for a new session.");
                                 LobbyId = lobby; _peer = peer;
-                                if (peer != 0 && _routeStarted == 0)
-                                {
-                                    _routeStarted = Stopwatch.GetTimestamp();
-                                    // Lobby membership is not packet connectivity. A normal game Ping
-                                    // starts Steam route negotiation on both peers before returning
-                                    // Connected to Unity. Older peers can answer it with Pong too.
-                                    Queue(SpacewarOp.Send, unchecked((uint)Interlocked.Increment(ref _request)),
-                                        SpacewarWire.Data(w => { w.Write(peer); w.Write(RouteProbe); }));
-                                }
-                                _status?.Invoke("Spacewar lobby " + lobby + (peer == 0 ? " (waiting for player 2)" : " (establishing packet connection)"));
+                                if (peer != 0 && _routeStarted == 0) BeginRoute();
+                                if (!_peerReady) _status?.Invoke("Spacewar lobby " + lobby + (peer == 0 ? " (waiting for player 2)" : " (establishing packet connection)"));
+                                System.Threading.Monitor.PulseAll(_gate);
+                                break;
+                            case SpacewarOp.RelayRetry:
+                                if (frame.Request != 2 || _peerReady || _retried || _peer == 0 ||
+                                    frame.Data.Length != 8 || reader.ReadUInt64() != _peer)
+                                    throw new IOException("Unexpected Spacewar relay retry.");
+                                _retried = true;
+                                BeginRoute();
+                                _status?.Invoke("Spacewar direct connection failed (5008). Trying Steam relay once.");
                                 System.Threading.Monitor.PulseAll(_gate);
                                 break;
                             case SpacewarOp.Packet:
@@ -145,6 +166,7 @@ namespace WoodburySpectatorSync.Net
                                     throw new IOException("Spacewar receive queue overflow or invalid packet.");
                                 if (!_peerReady)
                                 {
+                                    if (!_probeSent) SendProbe();
                                     _peerReady = true;
                                     _status?.Invoke("Spacewar packet connection established.");
                                     System.Threading.Monitor.PulseAll(_gate);
@@ -214,7 +236,7 @@ namespace WoodburySpectatorSync.Net
             lock (_writeGate)
             {
                 CheckOpen();
-                ulong peer; lock (_gate) peer = _peer;
+                ulong peer; lock (_gate) peer = _peerReady ? _peer : 0;
                 if (peer == 0) throw new IOException("Spacewar peer is not ready.");
                 // Split the game's 1 MiB frames into bounded reliable Steam messages.
                 while (count > 0)

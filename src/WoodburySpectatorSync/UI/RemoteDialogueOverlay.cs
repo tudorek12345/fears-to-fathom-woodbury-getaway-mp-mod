@@ -24,11 +24,13 @@ namespace WoodburySpectatorSync.UI
 
             var isMenu = kind == 3;
             var lines = SplitLines(text);
-            var width = Mathf.Min(isMenu ? 760f : 900f, Screen.width - 40f);
+            if (isMenu) speaker = string.Empty;
+            bool continuation = isMenu && text.Trim().TrimStart('>').Trim() == "...";
+            var width = Mathf.Min(continuation ? 120f : isMenu ? 560f : 900f, Screen.width - 40f);
             var lineHeight = isMenu ? 24f : 22f;
             var titleHeight = string.IsNullOrEmpty(speaker) ? 0f : 22f;
-            var height = Mathf.Clamp(26f + titleHeight + Mathf.Max(1, lines.Length) * lineHeight, isMenu ? 116f : 92f, Screen.height * 0.42f);
-            var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - height - 42f, width, height);
+            var height = Mathf.Clamp(26f + titleHeight + Mathf.Max(1, lines.Length) * lineHeight, isMenu ? 50f : 92f, Screen.height * 0.42f);
+            var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - height - 100f, width, height);
 
             var previousDepth = GUI.depth;
             var previousColor = GUI.color;

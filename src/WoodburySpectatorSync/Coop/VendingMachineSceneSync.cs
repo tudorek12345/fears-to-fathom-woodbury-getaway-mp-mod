@@ -17,7 +17,7 @@ namespace WoodburySpectatorSync.Coop
             if (emit == null) return 0;
 
             var hash = 97;
-            var machines = UnityEngine.Object.FindObjectsOfType<VendingMachineManager>();
+            var machines = SceneLookup.All<VendingMachineManager>();
             SortByPath(machines);
             Emit(prefix + "Count", machines.Length, emit, ref hash);
             for (var i = 0; i < machines.Length; i++)
@@ -33,7 +33,7 @@ namespace WoodburySpectatorSync.Coop
             if (string.Equals(localKey, "Count", StringComparison.Ordinal)) return true;
             if (!TryParseIndexedKey(localKey, out var index, out var name)) return true;
 
-            var machines = UnityEngine.Object.FindObjectsOfType<VendingMachineManager>();
+            var machines = SceneLookup.All<VendingMachineManager>();
             SortByPath(machines);
             if (index < 0 || index >= machines.Length) return false;
 
@@ -47,14 +47,27 @@ namespace WoodburySpectatorSync.Coop
         public static void CollectSyncedTransforms(List<Transform> transforms)
         {
             if (transforms == null) return;
-            var machines = UnityEngine.Object.FindObjectsOfType<VendingMachineManager>();
-            SortByPath(machines);
+            var machines = SceneLookup.All<VendingMachineManager>();
             for (var i = 0; i < machines.Length; i++)
             {
                 var can = GetFieldObject(machines[i], "currentSodaCan") as GameObject;
-                if (can != null && can.activeInHierarchy) transforms.Add(can.transform);
+                // A dispensed can follows its own stable holdable identity through
+                // pickup and throw. Generic AI smoothing would otherwise move it too.
+                if (can != null && can.activeInHierarchy && can.GetComponent<Holdable>() == null)
+                    transforms.Add(can.transform);
             }
         }
+
+        internal static VendingMachineManager[] MachinesInWorld(string world)
+        {
+            var machines = Array.FindAll(UnityEngine.Object.FindObjectsOfType<VendingMachineManager>(true),
+                m => m != null && m.gameObject.scene.name == world);
+            SortByPath(machines);
+            return machines;
+        }
+
+        internal static GameObject[] CanPrefabs(VendingMachineManager machine) =>
+            GetFieldValue<GameObject[]>(machine, "sodaCanPrefabs");
 
         private static void EmitMachine(string prefix, VendingMachineManager machine, Action<string, int> emit, ref int hash)
         {
@@ -101,7 +114,7 @@ namespace WoodburySpectatorSync.Coop
             {
                 var can = GetFieldObject(machine, "currentSodaCan") as GameObject;
                 var body = can != null ? can.GetComponent<Rigidbody>() : null;
-                if (body != null) body.isKinematic = value != 0;
+                if (body != null) body.isKinematic = true;
                 return true;
             }
 

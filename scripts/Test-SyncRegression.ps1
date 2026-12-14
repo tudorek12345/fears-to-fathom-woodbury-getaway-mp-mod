@@ -120,6 +120,7 @@ $classifier = Join-Path $PSScriptRoot 'Classify-UnityLogErrors.ps1'
 $native = 'System.EntryPointNotFoundException: SteamAPI_ManualDispatch_Init assembly:<unknown>'
 $achievement = "NullReferenceException: Object reference not set to an instance of an object`n  at Steamworks.Data.Achievement.Trigger (System.Boolean apply)"
 foreach ($case in @(
+    @{ Text="NpcRendererParity FAIL id=Pizzeria/Mike/Main"; Runtime=1; Environment=0 },
     @{ Text=$native; Runtime=0; Environment=1 },
     @{ Text="$native`n$achievement"; Runtime=0; Environment=2 },
     @{ Text=$achievement; Runtime=1; Environment=0 },
@@ -132,7 +133,7 @@ foreach ($case in @(
     $classified = & $classifier -LogPaths @($unityFixture)
     if ($classified.RuntimeErrors.Count -ne $case.Runtime -or $classified.EnvironmentErrors.Count -ne $case.Environment) { throw 'Unity error classification regression.' }
 }
-Write-Host 'PASS: 7 Unity error classification regressions.'
+Write-Host 'PASS: 8 Unity error classification regressions.'
 
 $menuFixtureHost = Join-Path $fixtureRoot 'menu-animation-host.log'
 $menuFixtureClient = Join-Path $fixtureRoot 'menu-animation-client.log'

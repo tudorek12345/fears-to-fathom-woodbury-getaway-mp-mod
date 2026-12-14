@@ -339,6 +339,7 @@ namespace WoodburySpectatorSync.Coop
             Emit(prefix + "Exists", 1, emit, ref hash);
             Emit(prefix + "RootActive", ui.gameObject.activeSelf ? 1 : 0, emit, ref hash);
             Emit(prefix + "InConversation", ui.inCoversation ? 1 : 0, emit, ref hash);
+            Emit(prefix + "FadeAlpha", NativeFadeMirror.Alpha(ui), emit, ref hash);
             Emit(prefix + "FadeCanvas", IsObjectActive(GetFieldObject(ui, "fadeCanvas")) ? 1 : 0, emit, ref hash);
             Emit(prefix + "WhiteIntroCanvas", IsObjectActive(GetFieldObject(ui, "whiteIntroCanvas")) ? 1 : 0, emit, ref hash);
             Emit(prefix + "DialogueCamera", IsObjectActive(GetFieldObject(ui, "dialogueCamera")) ? 1 : 0, emit, ref hash);
@@ -753,8 +754,7 @@ namespace WoodburySpectatorSync.Coop
 
             if (string.Equals(name, "RootActive", StringComparison.Ordinal)) { ui.gameObject.SetActive(value != 0); return true; }
             if (string.Equals(name, "InConversation", StringComparison.Ordinal)) { ui.inCoversation = value != 0; return true; }
-            if (string.Equals(name, "FadeCanvas", StringComparison.Ordinal)) { SetObjectActive(GetFieldObject(ui, "fadeCanvas"), value != 0); return true; }
-            if (string.Equals(name, "WhiteIntroCanvas", StringComparison.Ordinal)) { SetObjectActive(GetFieldObject(ui, "whiteIntroCanvas"), value != 0); return true; }
+            if (name == "FadeCanvas" || name == "WhiteIntroCanvas" || name == "FadeAlpha") { NativeFadeMirror.Apply(ui, name, value); return true; }
             if (string.Equals(name, "DialogueCamera", StringComparison.Ordinal)) { SetObjectActive(GetFieldObject(ui, "dialogueCamera"), value != 0); return true; }
             if (string.Equals(name, "PhoneAllowed", StringComparison.Ordinal)) { if (ui.phoneUI != null) ui.phoneUI.allowPhone = value != 0; return true; }
             if (string.Equals(name, "PhonePaused", StringComparison.Ordinal)) { if (ui.phoneUI != null) ui.phoneUI.isPaused = value != 0; return true; }
@@ -1625,7 +1625,8 @@ namespace WoodburySpectatorSync.Coop
                     ApplyPizzeriaMikeVisibility(manager, mike, true);
                     break;
                 case PizzeriaMikePhase.DrivingIntro:
-                    ApplyPizzeriaMikeParentMode(mike, 1);
+                    // Keep the native intro truck parent; mikeTruckParent belongs
+                    // to the different parked truck used after the restaurant.
                     SetNavEnabled(mike, false, true);
                     if (mike.capsuleCollider != null) mike.capsuleCollider.enabled = false;
                     SetAnimatorInt(mike.animator, "State", 5);
@@ -1662,11 +1663,7 @@ namespace WoodburySpectatorSync.Coop
                 ApplyPizzeriaMikeOriginalLayer(mike);
             }
 
-            var renderers = mike.GetComponentsInChildren<Renderer>(true);
-            for (var i = 0; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null) renderers[i].enabled = effectiveVisible;
-            }
+            // NpcRendererVisibility owns individual renderer flags from the host.
         }
 
         private static int ResolvePizzeriaMikeParentMode(MikePizzeria mike)

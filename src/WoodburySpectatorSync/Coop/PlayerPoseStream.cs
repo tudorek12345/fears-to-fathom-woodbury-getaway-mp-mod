@@ -34,9 +34,9 @@ namespace WoodburySpectatorSync.Coop
     {
         public static bool Has(PlayerPoseFlags flags, PlayerPoseFlags bit) => (flags & bit) != 0;
         public static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
-        private static bool VectorValid(Vector3 v, float limit) => Finite(v.x) && Finite(v.y) && Finite(v.z) &&
+        internal static bool VectorValid(Vector3 v, float limit) => Finite(v.x) && Finite(v.y) && Finite(v.z) &&
             Math.Abs(v.x) <= limit && Math.Abs(v.y) <= limit && Math.Abs(v.z) <= limit;
-        private static bool RotationValid(Quaternion q)
+        internal static bool RotationValid(Quaternion q)
         {
             if (!Finite(q.x) || !Finite(q.y) || !Finite(q.z) || !Finite(q.w)) return false;
             float square = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
@@ -44,6 +44,10 @@ namespace WoodburySpectatorSync.Coop
         }
         public static bool IsValid(PlayerTransformState p) =>
             (p.PoseFlags & ~PlayerPoseFlags.All) == 0 && Has(p.PoseFlags, PlayerPoseFlags.Valid) &&
+            (!Has(p.PoseFlags, PlayerPoseFlags.VehiclePassenger) || Has(p.PoseFlags, PlayerPoseFlags.Seated)) &&
+            (!Has(p.PoseFlags, PlayerPoseFlags.VehicleRight) || Has(p.PoseFlags, PlayerPoseFlags.VehiclePassenger)) &&
+            (!Has(p.PoseFlags, PlayerPoseFlags.TwoHandCarry) ||
+                (Has(p.PoseFlags, PlayerPoseFlags.RightHand) && !Has(p.PoseFlags, PlayerPoseFlags.LeftHand))) &&
             VectorValid(p.Position, 100000f) && VectorValid(p.CameraPosition, 100000f) &&
             RotationValid(p.Rotation) && RotationValid(p.CameraRotation) && VectorValid(p.LocalVelocity, 30f) &&
             (!Has(p.PoseFlags, PlayerPoseFlags.LeftHand) || (VectorValid(p.LeftHandPosition, 3f) && RotationValid(p.LeftHandRotation))) &&
@@ -57,7 +61,8 @@ namespace WoodburySpectatorSync.Coop
             bool moving = speed > (previous == "Idle" || previous == "Crouch" || previous == null ? 0.2f : 0.1f);
             if (Has(flags, PlayerPoseFlags.Crouching)) return moving ? "CrouchWalk" : "Crouch";
             if (!moving) return "Idle";
-            return Has(flags, PlayerPoseFlags.Sprinting) || speed > (previous == "Run" ? 3f : 3.8f) ? "Run" : "Walk";
+            return Has(flags, PlayerPoseFlags.Sprinting) ||
+                (!Has(flags, PlayerPoseFlags.Valid) && speed > (previous == "Run" ? 3f : 3.8f)) ? "Run" : "Walk";
         }
     }
 }

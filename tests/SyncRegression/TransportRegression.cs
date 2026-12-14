@@ -12,7 +12,7 @@ using WoodburySpectatorSync.Net;
 
 static class TransportRegression
 {
-    static void Until(Func<bool> done) { var timer=Stopwatch.StartNew(); while(!done()) { if(timer.ElapsedMilliseconds>5000) throw new Exception("Transport wait timed out"); Thread.Sleep(10); } }
+    static void Until(Func<bool> done, [System.Runtime.CompilerServices.CallerLineNumber] int line=0) { var timer=Stopwatch.StartNew(); while(!done()) { if(timer.ElapsedMilliseconds>5000) throw new Exception("Transport wait timed out at line "+line); Thread.Sleep(10); } }
     public static void Run(string fake, Action<bool,string> expect)
     {
         var root=Path.Combine(Path.GetTempPath(),"WoodburyTransport-"+Guid.NewGuid().ToString("N"));
@@ -36,6 +36,7 @@ static class TransportRegression
             try
             {
                 Until(()=>!server.IsRunning);
+                expect(server.SpacewarLobbyId==0,"failed negotiation removes stale lobby ID");
                 expect(!server.IsClientConnected && server.ConnectionStatus.Contains("fixture route failure 5008"),"host retains Spacewar join failure; actual: " + server.LastDisconnectReason + "; status: " + server.ConnectionStatus);
             } finally { server.Stop(); }
             Environment.SetEnvironmentVariable("WSS_FAKE_SPACEWAR","disconnect");
@@ -52,6 +53,49 @@ static class TransportRegression
                 Until(()=>server.IsClientConnected); server.Enqueue(new PingMessage()); Until(()=>!server.IsRunning);
                 expect(server.LastDisconnectReason.Contains("peer disconnected"),"established Spacewar host departure has a reason");
             } finally { server.Stop(); }
+
+            // Exercise the production host and guest across two independent helper processes.
+            // Only Steam's remote peer is replaced by a private per-run named pipe.
+            var oldMode=Environment.GetEnvironmentVariable("WSS_MODE");
+            Environment.SetEnvironmentVariable("WSS_FAKE_SPACEWAR","pair-"+Guid.NewGuid().ToString("N"));
+            Environment.SetEnvironmentVariable("WSS_MODE","CoopHost");
+            server=new CoopServer(logger,settings); server.Start();
+            client=new CoopClient(logger,settings);
+            try
+            {
+                Until(()=>server.SpacewarLobbyId==900);
+                Environment.SetEnvironmentVariable("WSS_MODE","CoopClient");
+                client.Connect();
+                Until(()=>server.IsClientConnected && client.IsConnected);
+                int active=server.ActiveSessionId;
+                client.Enqueue(new HelloMessage(Protocol.Version,Protocol.PluginVersion,81,"Guest"));
+                Message incoming=null;
+                Thread.Sleep(150);
+                expect(!server.TryDequeueIncoming(active+1,out incoming),"old session cannot take a new Hello");
+                Until(()=>server.TryDequeueIncoming(active,out incoming));
+                expect(incoming is HelloMessage hello && hello.ClientNonce==81,"Spacewar host received guest Hello");
+                server.Enqueue(new HelloAckMessage(Protocol.Version,Protocol.PluginVersion,active,true,"","Host"));
+                Until(()=>client.TryDequeue(out incoming));
+                expect(incoming is HelloAckMessage ack && ack.SessionId==active && ack.Accepted,"Spacewar guest received host acceptance");
+                for(int batch=0;batch<12;batch++)
+                {
+                    for(int i=0;i<32;i++) server.Enqueue(new StoryFlagMessage("paired",batch*32+i));
+                    client.Enqueue(new SceneActionIntentMessage(OuijaInput.Sample(active,1,batch+1,1,1,-1)));
+                    for(int i=0;i<32;i++)
+                    {
+                        Until(()=>client.TryDequeue(out incoming));
+                        expect(incoming is StoryFlagMessage flag && flag.Value==batch*32+i,"Spacewar reliable order");
+                    }
+                    Until(()=>server.TryDequeueIncoming(active,out incoming));
+                    expect(incoming is SceneActionIntentMessage reply && reply.State.ActionSeq==batch+1 && reply.State.ActionId==OuijaInput.Action,"Spacewar guest reply");
+                    Thread.Sleep(100);
+                }
+            }
+            finally
+            {
+                client.Disconnect(); server.Stop();
+                Environment.SetEnvironmentVariable("WSS_MODE",oldMode);
+            }
 
             settings.Transport.Value=CoopTransport.Lan;
             var reservation=new TcpListener(IPAddress.Loopback,0); reservation.Start();

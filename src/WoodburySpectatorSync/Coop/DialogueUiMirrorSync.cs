@@ -162,10 +162,10 @@ namespace WoodburySpectatorSync.Coop
                 StringComparison.Ordinal);
         }
 
-        public static string BuildDisplayText(MenuState state)
+        public static string BuildDisplayText(MenuState state, bool includePrompt = true)
         {
             var builder = new StringBuilder(256);
-            if (!string.IsNullOrEmpty(state.Text))
+            if (includePrompt && !string.IsNullOrEmpty(state.Text))
             {
                 builder.Append(state.Text.Trim());
             }

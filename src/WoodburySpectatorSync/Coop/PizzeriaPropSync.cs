@@ -317,50 +317,10 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
-        private static List<PizzaBox> FindPizzaBoxes()
-        {
-            var list = FindSceneComponents<PizzaBox>();
-            SortByPath(list);
-            return list;
-        }
-
-        private static List<PizzaBoxLid> FindPizzaLids()
-        {
-            var list = FindSceneComponents<PizzaBoxLid>();
-            SortByPath(list);
-            return list;
-        }
-
-        private static List<PizzaSlice> FindPizzaSlices()
-        {
-            var list = FindSceneComponents<PizzaSlice>();
-            SortByPath(list);
-            return list;
-        }
-
-        private static List<PizzaBoxesManager> FindBoxManagers()
-        {
-            var list = FindSceneComponents<PizzaBoxesManager>();
-            SortByPath(list);
-            return list;
-        }
-
-        private static List<T> FindSceneComponents<T>() where T : Component
-        {
-            var results = new List<T>();
-            var all = Resources.FindObjectsOfTypeAll<T>();
-            for (var i = 0; i < all.Length; i++)
-            {
-                var component = all[i];
-                if (component == null || component.gameObject == null) continue;
-                var scene = component.gameObject.scene;
-                if (!scene.IsValid() || !scene.isLoaded) continue;
-                if (scene.name != SceneManager.GetActiveScene().name) continue;
-                results.Add(component);
-            }
-
-            return results;
-        }
+        private static List<PizzaBox> FindPizzaBoxes() => SceneLookup.OrderedScene<PizzaBox>();
+        private static List<PizzaBoxLid> FindPizzaLids() => SceneLookup.OrderedScene<PizzaBoxLid>();
+        private static List<PizzaSlice> FindPizzaSlices() => SceneLookup.OrderedScene<PizzaSlice>();
+        private static List<PizzaBoxesManager> FindBoxManagers() => SceneLookup.OrderedScene<PizzaBoxesManager>();
 
         private static bool IsOptionalMissing(string name, int value)
         {
@@ -457,6 +417,7 @@ namespace WoodburySpectatorSync.Coop
             if (foldedBoxes == null) return;
 
             var safeCount = Mathf.Clamp(hostCount, 0, 30);
+            if (foldedBoxes.Count != safeCount) NetPath.InvalidateCache();
             while (foldedBoxes.Count > safeCount)
             {
                 var last = foldedBoxes.Count - 1;

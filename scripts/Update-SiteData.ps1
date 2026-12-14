@@ -136,7 +136,7 @@ function New-StatusSnapshot {
     $lines += ""
     $lines += "**Plugin** ``$($Meta.plugin)`` · **Protocol** ``$($Meta.protocol)`` · **Experimental test build**"
     $lines += ""
-    $lines += "Scene smoke tests pass; complete story parity and two-PC Spacewar gameplay remain unverified."
+    $lines += $Meta.download.note
     Set-Content -LiteralPath $OutPath -Value ($lines -join "`n") -Encoding UTF8 -NoNewline
     Add-Content -LiteralPath $OutPath -Value "`n" -Encoding UTF8 -NoNewline
 }
@@ -214,6 +214,7 @@ $manifestPath = 'site/downloads/build-info.json'
 if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'Package manifest missing; run Build-TestPackage.ps1.' }
 $package = Read-Json -Path $manifestPath
 $archiveHash = (Get-FileHash -LiteralPath 'site/downloads/woodbury-coop-latest.7z' -Algorithm SHA256).Hash
+if ((Get-Item -LiteralPath 'site/downloads/woodbury-coop-latest.7z').Length -ne $package.sizeBytes) { throw 'Download size does not match the manifest.' }
 if ($archiveHash -ne $package.archiveSha256) { throw 'Download archive checksum does not match its manifest.' }
 if ($package.plugin -ne $plugin -or $package.protocol -ne $protocol) {
     throw 'Download package does not match current source; rebuild it before refreshing/deploying.'
@@ -230,7 +231,7 @@ $roadmap = Read-Json -Path $roadmapPath
 if ($commits -and $commits.Count -gt 0) {
     $roadmap.recentCommits = $commits
 }
-$roadmap.meta.compiled = $today
+$roadmap.meta.compiled = $sourceParts[1]
 Write-Json -Object $roadmap -Path $roadmapPath
 
 Write-Host "-> Writing site/badges/coverage.svg..."

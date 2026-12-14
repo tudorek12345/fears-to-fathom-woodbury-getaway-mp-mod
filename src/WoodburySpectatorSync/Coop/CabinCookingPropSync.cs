@@ -20,9 +20,6 @@ namespace WoodburySpectatorSync.Coop
         private const string MikeCookRigPrefix = MikeCookPrefix + "Rig.";
         private const string LivingRoomTvPrefix = KeyPrefix + "LivingRoomTV.";
         private const string LivingRoomTvActivePrefix = LivingRoomTvPrefix + "Active.";
-        private const string OuijaPrefix = KeyPrefix + "Ouija.";
-        private const string OuijaActivePrefix = OuijaPrefix + "Active.";
-
         private const BindingFlags FieldFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const int TvTimeQuantizeMs = 250;
 
@@ -84,7 +81,6 @@ namespace WoodburySpectatorSync.Coop
 
         private static readonly string[] MikeCookOuijaRigFields =
         {
-            "tableHoldRig",
             "ouijaRig",
             "sittingHeadRigBasementTable",
             "basementSoundRig"
@@ -112,36 +108,6 @@ namespace WoodburySpectatorSync.Coop
         {
             "tvLight",
             "videoMesh"
-        };
-
-        private static readonly string[] OuijaBoolFields =
-        {
-            "canTakeMouseInput",
-            "startRound",
-            "movingToYesPoint",
-            "hasStartedMovingToYes",
-            "hasReachedYesPoint",
-            "startMoveYesTimer",
-            "canMoveToNextTarget",
-            "canRandomlyMove",
-            "hasReachedRandomPoint",
-            "parentIsMoving"
-        };
-
-        private static readonly string[] OuijaIntFields =
-        {
-            "roundIndex"
-        };
-
-        private static readonly string[] OuijaScaledFloatFields =
-        {
-            "randomPositionMoveTimer",
-            "moveToYesPointTimer",
-            "roundTimer",
-            "timeBetweenRounds",
-            "timeAfterWhichMoveToYesPoint",
-            "mouseX",
-            "mouseY"
         };
 
         private static readonly Dictionary<string, FieldInfo> FieldCache = new Dictionary<string, FieldInfo>(StringComparer.Ordinal);
@@ -226,8 +192,6 @@ namespace WoodburySpectatorSync.Coop
                     var name = MikeCookOuijaRigFields[i];
                     Emit(fullPrefix + MikeCookRigPrefix + name, Mathf.RoundToInt(GetRigWeight(cook, name) * 1000f), emit, ref hash);
                 }
-
-                Emit(fullPrefix + MikeCookPrefix + "OuijaTableActive", GetObjectActive(cook, "ouijaTable") ? 1 : 0, emit, ref hash);
             }
 
             var tv = GetLivingRoomTv(manager);
@@ -250,32 +214,6 @@ namespace WoodburySpectatorSync.Coop
                 {
                     var name = LivingRoomTvActiveFields[i];
                     Emit(fullPrefix + LivingRoomTvActivePrefix + name, GetObjectActive(tv, name) ? 1 : 0, emit, ref hash);
-                }
-            }
-
-            var ouija = GetOuijaController(manager);
-            if (ouija != null)
-            {
-                Emit(fullPrefix + OuijaPrefix + "RootActive", ouija.gameObject.activeSelf ? 1 : 0, emit, ref hash);
-                Emit(fullPrefix + OuijaPrefix + "Enabled", ouija.enabled ? 1 : 0, emit, ref hash);
-                Emit(fullPrefix + OuijaPrefix + "TargetCode", BuildOuijaTargetCode(ouija), emit, ref hash);
-
-                for (var i = 0; i < OuijaBoolFields.Length; i++)
-                {
-                    var name = OuijaBoolFields[i];
-                    Emit(fullPrefix + OuijaPrefix + name, GetBool(ouija, name) ? 1 : 0, emit, ref hash);
-                }
-
-                for (var i = 0; i < OuijaIntFields.Length; i++)
-                {
-                    var name = OuijaIntFields[i];
-                    Emit(fullPrefix + OuijaPrefix + name, GetInt(ouija, name), emit, ref hash);
-                }
-
-                for (var i = 0; i < OuijaScaledFloatFields.Length; i++)
-                {
-                    var name = OuijaScaledFloatFields[i];
-                    EmitTransient(fullPrefix + OuijaPrefix + name, QuantizeOuijaScaledFloat(name, Mathf.RoundToInt(GetFloat(ouija, name) * 1000f)), emit);
                 }
             }
 
@@ -323,21 +261,6 @@ namespace WoodburySpectatorSync.Coop
             if (casserole != null)
             {
                 AddUniqueTransform(transforms, casserole);
-            }
-
-            var sequence = manager.CurrentSequence;
-            if (sequence == SequenceType.GoingToPlayOuija || sequence == SequenceType.PlayingOuija)
-            {
-                var cook = GetMikeCookController(manager);
-                var ouijaTable = GetFieldValue<Transform>(cook, "ouijaTable");
-                if (ouijaTable != null)
-                {
-                    AddUniqueTransform(transforms, ouijaTable);
-                }
-
-                var ouija = GetOuijaController(manager);
-                AddUniqueTransform(transforms, GetFieldValue<Transform>(ouija, "parentTransform"));
-                AddUniqueTransform(transforms, GetFieldValue<Transform>(ouija, "planchetteTransform"));
             }
         }
 
@@ -433,10 +356,6 @@ namespace WoodburySpectatorSync.Coop
                 {
                     applied = TryApplyGameObjectArrayMask(cook, "plates", value);
                 }
-                else if (string.Equals(name, "OuijaTableActive", StringComparison.Ordinal))
-                {
-                    applied = TrySetObjectActive(cook, "ouijaTable", value != 0);
-                }
                 else
                 {
                     applied = TrySetBool(cook, name, value != 0) || TrySetInt(cook, name, value);
@@ -485,41 +404,6 @@ namespace WoodburySpectatorSync.Coop
                 }
 
                 ApplyLivingRoomTvVisualState(tv);
-            }
-            else if (fieldName.StartsWith(OuijaActivePrefix, StringComparison.Ordinal))
-            {
-                var ouija = GetOuijaController(manager);
-                if (ouija == null) return value == 0;
-                applied = TrySetObjectActive(ouija, fieldName.Substring(OuijaActivePrefix.Length), value != 0);
-                SuppressLocalOuijaBrain(ouija);
-            }
-            else if (fieldName.StartsWith(OuijaPrefix, StringComparison.Ordinal))
-            {
-                var ouija = GetOuijaController(manager);
-                if (ouija == null) return value == 0;
-                var name = fieldName.Substring(OuijaPrefix.Length);
-                if (string.Equals(name, "RootActive", StringComparison.Ordinal))
-                {
-                    ouija.gameObject.SetActive(value != 0);
-                    applied = true;
-                }
-                else if (string.Equals(name, "Enabled", StringComparison.Ordinal))
-                {
-                    SuppressLocalOuijaBrain(ouija);
-                    applied = true;
-                }
-                else if (string.Equals(name, "TargetCode", StringComparison.Ordinal))
-                {
-                    applied = ApplyOuijaTargetCode(ouija, value);
-                }
-                else
-                {
-                    applied = TrySetBool(ouija, name, value != 0) ||
-                              TrySetInt(ouija, name, value) ||
-                              TrySetFloat(ouija, name, value / 1000f);
-                }
-
-                SuppressLocalOuijaBrain(ouija);
             }
 
             if (!applied && logger != null)
@@ -600,22 +484,6 @@ namespace WoodburySpectatorSync.Coop
                    path.IndexOf("Living", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private static CabinPlayerController GetCabinPlayerController(CabinGameManager manager)
-        {
-            return GetFieldValue<CabinPlayerController>(manager, "cabinPlayerController") ??
-                   UnityEngine.Object.FindObjectOfType<CabinPlayerController>();
-        }
-
-        private static OuijaController GetOuijaController(CabinGameManager manager)
-        {
-            var ouija = GetFieldValue<OuijaController>(manager, "ouijaController");
-            if (ouija != null) return ouija;
-
-            var player = GetCabinPlayerController(manager);
-            ouija = GetFieldValue<OuijaController>(player, "ouijaBoardGame");
-            return ouija ?? UnityEngine.Object.FindObjectOfType<OuijaController>();
-        }
-
         private static void AddUniqueTransform(List<Transform> transforms, Transform transform)
         {
             if (transforms == null || transform == null) return;
@@ -631,16 +499,6 @@ namespace WoodburySpectatorSync.Coop
         {
             if (value <= 0 || quantum <= 1) return Mathf.Max(0, value);
             return (value / quantum) * quantum;
-        }
-
-        private static int QuantizeOuijaScaledFloat(string name, int value)
-        {
-            var quantum = string.Equals(name, "mouseX", StringComparison.Ordinal) ||
-                          string.Equals(name, "mouseY", StringComparison.Ordinal)
-                ? 100
-                : 250;
-            if (value >= 0) return QuantizeMs(value, quantum);
-            return -QuantizeMs(-value, quantum);
         }
 
         private static int GetLivingRoomTvClipHash(InteractableTV tv)
@@ -837,67 +695,6 @@ namespace WoodburySpectatorSync.Coop
                 }
 
                 return hash == 0 ? 1 : hash;
-            }
-        }
-
-        private static int BuildOuijaTargetCode(OuijaController ouija)
-        {
-            if (ouija == null) return -1;
-
-            var current = GetFieldValue<Transform>(ouija, "currentTarget");
-            if (current == null) return -1;
-            if (current == GetFieldValue<Transform>(ouija, "yesTransformPoint")) return -2;
-            if (current == GetFieldValue<Transform>(ouija, "noTransformPoint")) return -3;
-
-            var randomPoints = GetFieldValue<Array>(ouija, "randomPointsOnBoardToMoveTowards");
-            if (randomPoints == null) return -1;
-            for (var i = 0; i < randomPoints.Length; i++)
-            {
-                var point = randomPoints.GetValue(i) as Transform;
-                if (current == point)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private static bool ApplyOuijaTargetCode(OuijaController ouija, int code)
-        {
-            if (ouija == null) return false;
-
-            Transform target = null;
-            if (code == -2)
-            {
-                target = GetFieldValue<Transform>(ouija, "yesTransformPoint");
-            }
-            else if (code == -3)
-            {
-                target = GetFieldValue<Transform>(ouija, "noTransformPoint");
-            }
-            else if (code >= 0)
-            {
-                var randomPoints = GetFieldValue<Array>(ouija, "randomPointsOnBoardToMoveTowards");
-                if (randomPoints != null && code < randomPoints.Length)
-                {
-                    target = randomPoints.GetValue(code) as Transform;
-                }
-            }
-
-            return SetFieldValue(ouija, "currentTarget", target);
-        }
-
-        private static void SuppressLocalOuijaBrain(OuijaController ouija)
-        {
-            if (ouija == null) return;
-
-            ouija.enabled = false;
-            var audio = GetFieldValue<AudioSource>(ouija, "dragSFXAudioSource");
-            if (audio != null)
-            {
-                audio.volume = 0f;
-                if (audio.isPlaying) audio.Stop();
             }
         }
 
@@ -1180,21 +977,6 @@ namespace WoodburySpectatorSync.Coop
             }
 
             return 0f;
-        }
-
-        private static bool TrySetFloat(object target, string fieldName, float value)
-        {
-            var field = FindField(target, fieldName);
-            if (field == null || field.FieldType != typeof(float)) return false;
-            try
-            {
-                field.SetValue(target, value);
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
         }
 
         private static bool TrySetBool(object target, string fieldName, bool value)

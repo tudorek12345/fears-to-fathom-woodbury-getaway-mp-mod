@@ -260,7 +260,7 @@ namespace WoodburySpectatorSync.Coop
                     if (_useSpacewar)
                     {
                         var steam = new SpacewarStream(Path.Combine(BepInEx.Paths.PluginPath, "Spacewar"), false, _settings.SpacewarLobbyId.Value,
-                            text => { Status = text; _logger.LogInfo(text); });
+                            text => { Status = text; _logger.LogInfo(text); }, line => _logger.LogInfo(line));
                         _spacewar = steam;
                         _stream = steam;
                         steam.WaitForPeer(() => _running);
@@ -580,7 +580,7 @@ namespace WoodburySpectatorSync.Coop
                 case MessageType.InteractRequest:
                 {
                     var msg = (InteractRequestMessage)message;
-                    return Protocol.BuildInteractRequest(msg.PlayerId, msg.TargetPath, msg.ActionType);
+                    return Protocol.BuildInteractRequest(msg);
                 }
                 case MessageType.PlayerInput:
                     return Protocol.BuildPlayerInput(((PlayerInputMessage)message).State);

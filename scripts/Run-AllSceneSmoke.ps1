@@ -43,6 +43,8 @@ $runDir = (Resolve-Path -LiteralPath $runDir).Path
 $prefsKey = 'HKCU\Software\Rayll Studios\Fears to Fathom - Woodbury Getaway'
 $prefsBackup = Join-Path $runDir 'playerprefs-before.reg'
 $hadPrefs = Test-Path 'HKCU:\Software\Rayll Studios\Fears to Fathom - Woodbury Getaway'
+$prefsPath = 'HKCU:\Software\Rayll Studios\Fears to Fathom - Woodbury Getaway'
+$originalNames = if ($hadPrefs) { @((Get-Item -LiteralPath $prefsPath).GetValueNames()) } else { @() }
 if ($hadPrefs) {
     & reg.exe export $prefsKey $prefsBackup /y | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not back up game PlayerPrefs.' }
@@ -95,6 +97,11 @@ finally {
             if ($path -and (Test-Path -LiteralPath $path)) { Copy-Item -LiteralPath $path -Destination $runDir }
         }
     }
+    if (Test-Path -LiteralPath $prefsPath) {
+        foreach ($name in (Get-Item -LiteralPath $prefsPath).GetValueNames()) {
+            if ($originalNames -cnotcontains $name) { Remove-ItemProperty -LiteralPath $prefsPath -Name $name }
+        }
+    }
     if ($hadPrefs) {
         & reg.exe import $prefsBackup | Out-Null
         if ($LASTEXITCODE -ne 0) { $failure += ' PlayerPrefs restore failed.' }
@@ -127,7 +134,7 @@ if ($Scenes -contains 'Typing Shooter Final scene' -and $clientText -notmatch 'S
 if ($Scenes -contains 'RoadTripLoop') {
     foreach ($player in @(0,1)) {
         $text = if ($player -eq 0) { $clientText } else { [IO.File]::ReadAllText($logs[0]) }
-        if ($text -notmatch "Remote player pose received: player=$player [^\r\n]*flags=[^\r\n]*Seated scene=RoadTripLoop [^\r\n]*head=True torso=True leftArm=True rightArm=True") {
+        if ($text -notmatch "Remote player pose received: player=$player [^\r\n]*flags=[^\r\n]*\bSeated\b[^\r\n]* scene=RoadTripLoop [^\r\n]*head=True torso=True leftArm=True rightArm=True") {
             $activityProblems += "RoadTrip seated human pose was not applied for player $player."
         }
     }

@@ -16,8 +16,8 @@ using WoodburySpectatorSync.UI;
 namespace WoodburySpectatorSync
 {
     // TODO (IL2CPP): Swap to BepInEx IL2CPP chainloader and update project references.
-    [BepInPlugin("com.woodbury.spectatorsync", "Woodbury Spectator Sync", "0.4.49")]
-    public sealed class Plugin : BaseUnityPlugin
+    [BepInPlugin("com.woodbury.spectatorsync", "Woodbury Spectator Sync", "0.4.51")]
+    public sealed partial class Plugin : BaseUnityPlugin
     {
         private Settings _settings;
         private HostServer _hostServer;
@@ -27,6 +27,9 @@ namespace WoodburySpectatorSync
         private Overlay _overlay;
         private CoopMainMenuPanel _coopMenuPanel;
         private NativeCoopMenu _nativeCoopMenu;
+        private CheckpointRuntime _checkpoints;
+        private DeveloperMenu _developerMenu;
+        private LocalPassengerSeat _passengerSeat;
         private bool _mainMenuDiagnosticsRequested;
         private CoopBrandMark _brandMark;
         private WaitingSpinnerOverlay _waitingSpinnerOverlay;
@@ -86,8 +89,14 @@ namespace WoodburySpectatorSync
             _spectatorClient = new SpectatorClient(Logger, _settings);
             _coopServer = new CoopServer(Logger, _settings);
             _coopClient = new CoopClient(Logger, _settings);
-            _nativeCoopMenu = new NativeCoopMenu(_settings, _coopServer, _coopClient,
+            _passengerSeat = new LocalPassengerSeat(message => { Logger.LogInfo(message); _sessionLog?.Write(message); });
+            _checkpoints = new CheckpointRuntime(() => _settings.ModeSetting.Value == Mode.CoopHost && _coopServer.IsRunning,
                 message => { Logger.LogInfo(message); _sessionLog?.Write(message); });
+            _developerMenu = new DeveloperMenu(_checkpoints, () => _settings.ModeSetting.Value == Mode.CoopHost && _coopServer.IsRunning,
+                () => _settings.ModeSetting.Value + " | " + SceneManager.GetActiveScene().name + " | " + (_settings.ModeSetting.Value == Mode.CoopHost ? _coopHost?.SessionStateLabel : _coopClientCoordinator?.SessionStateLabel),
+                DumpSceneDiscoveryNow, () => _overlay.Toggle(), message => { Logger.LogInfo(message); _sessionLog?.Write(message); });
+            _nativeCoopMenu = new NativeCoopMenu(_settings, _coopServer, _coopClient,
+                message => { Logger.LogInfo(message); _sessionLog?.Write(message); }, _checkpoints);
             _coopHost = new CoopHostCoordinator(
                 Logger,
                 _settings,
@@ -99,6 +108,7 @@ namespace WoodburySpectatorSync
                 _coopClient,
                 _sessionLog != null ? new Action<string>(_sessionLog.Write) : null);
 
+            if (Environment.GetEnvironmentVariable("WSS_DEV_PROBE") == "1") StartCoroutine(RunDevelopmentProbe());
             SceneManager.activeSceneChanged += OnActiveSceneChanged;
             SceneManager.sceneLoaded += OnCrawlerSceneLoaded;
             Logger.LogInfo("Woodbury Spectator Sync loaded (runInBackground enabled)");
@@ -325,6 +335,9 @@ namespace WoodburySpectatorSync
 
         private void OnDestroy()
         {
+            _passengerSeat?.Dispose();
+            _developerMenu?.Dispose();
+            _checkpoints?.Dispose();
             _nativeCoopMenu?.Dispose();
             SceneManager.activeSceneChanged -= OnActiveSceneChanged;
             SceneManager.sceneLoaded -= OnCrawlerSceneLoaded;
@@ -342,6 +355,9 @@ namespace WoodburySpectatorSync
 
         private void Update()
         {
+            long profileStart = VehicleProfileTick();
+            _developerMenu?.Update();
+            _passengerSeat?.Update(_settings.ModeSetting.Value == Mode.CoopClient ? "CLIENT" : "HOST", _settings.CoopVehiclePassengerSeat.Value && (_coopServer.IsRunning || _coopClient.IsConnected));
             _nativeCoopMenu?.Update();
             _coopMenuPanel.NativeMenuBound = _nativeCoopMenu?.IsBound ?? false;
             HandleHotkeys();
@@ -370,19 +386,35 @@ namespace WoodburySpectatorSync
             }
             else if (_settings.ModeSetting.Value == Mode.CoopHost)
             {
+                long coordinatorStart = VehicleProfileTick();
                 using (SceneLookup.Begin()) _coopHost.Update();
+                VehicleCoordinatorTime(coordinatorStart);
             }
             else if (_settings.ModeSetting.Value == Mode.CoopClient)
             {
+                long coordinatorStart = VehicleProfileTick();
                 using (SceneLookup.Begin()) _coopClientCoordinator.Update();
+                VehicleCoordinatorTime(coordinatorStart);
             }
 
+            ObserveEndingProbe();
             MaybeLogHeartbeat();
             SceneLookup.Report(line => _sessionLog?.Write(line));
+            VehicleProfileFrame(profileStart);
+        }
+
+        private void LateUpdate()
+        {
+            _passengerSeat?.LateUpdate();
+            if (_settings?.ModeSetting.Value == Mode.CoopClient) _coopClientCoordinator?.UpdateCarriedItems();
+            FlushBoardCapture();
         }
 
         private void OnGUI()
         {
+            _developerMenu?.Draw();
+            if (_developerMenu?.IsOpen ?? false) return;
+            _passengerSeat?.Draw(_settings.CoopVehiclePassengerSeatPrompt.Value);
             var modeLabel = _settings.ModeSetting.Value.ToString();
             var status = _settings.ModeSetting.Value == Mode.Host
                 ? (_hostServer.IsRunning ? (_hostServer.IsClientConnected ? "Hosting (client connected)" : "Hosting (waiting)") : "Host idle")

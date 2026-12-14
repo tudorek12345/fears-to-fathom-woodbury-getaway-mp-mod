@@ -833,7 +833,8 @@ namespace WoodburySpectatorSync.Coop
             if (string.Equals(name, "Kinematic", StringComparison.Ordinal))
             {
                 var body = suitcase.GetComponent<Rigidbody>();
-                if (body != null) body.isKinematic = value != 0;
+                // Only the host simulates a dropped suitcase.
+                if (body != null) body.isKinematic = true;
                 return true;
             }
 

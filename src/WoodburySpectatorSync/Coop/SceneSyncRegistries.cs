@@ -64,7 +64,7 @@ namespace WoodburySpectatorSync.Coop
                        CountLoadedComponentsByName("Mike", exact: false) +
                        CountLoadedComponentsByName("Hiker", exact: false);
             var doors = CountLoadedComponentsByName("Door", exact: false);
-            var holdables = CountLoadedComponentsByName("Holdable", exact: true);
+            var holdables = UnityEngine.Object.FindObjectsOfType<Holdable>(true).Length;
             var ui = CountLoadedComponentsByName("UI", exact: false);
 
             Log("SceneManifest " + side +

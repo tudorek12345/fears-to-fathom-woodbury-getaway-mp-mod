@@ -20,7 +20,7 @@ static class Program
             try
             {
                 var clock=System.Diagnostics.Stopwatch.StartNew();
-                using(var stream=new SpacewarStream(args[1],true,0,Console.WriteLine))
+                using(var stream=new SpacewarStream(args[1],true,0,Console.WriteLine,Console.WriteLine))
                 {
                     try { stream.WaitForPeer(()=>clock.Elapsed.TotalSeconds<15); }
                     catch(OperationCanceledException) { }
@@ -45,6 +45,11 @@ static class Program
     };
     static void Run(string fake)
     {
+        CheckpointRegression.Run(Expect);
+        InteractionRegression.Run(Expect);
+        VendingRegression.Run(Expect);
+        MotionRegression.Run(Expect);
+        BoardRegression.Run(Expect);
         TransportRegression.Run(fake, Expect);
         CharacterRegression.Run(Expect);
         AnimationAndMenu();
@@ -92,6 +97,36 @@ static class Program
         Expect(SceneCatalog.AdapterFor("Typing Shooter Final scene") == "TypingShooter" && SceneCatalog.HasOfficeWorld("Typing Shooter Final scene"), "additive typing retains Office sync");
         Expect(SceneCatalog.AdapterFor("CreditsScene") == "Credits" && !SceneCatalog.HasOfficeWorld("CreditsScene"), "credits routing is separate");
         var p=Pose(); Message message; string error; ProtocolParseErrorCode code;
+        var npc = new NpcBrainState { NpcId="RoadTrip/Vehicle/MikeTruckLoop", RendererLayout=12345, RendererEnabled=new byte[]{1,0,1,0} };
+        var npcBytes = Protocol.BuildNpcBrainState(npc);
+        Expect(Protocol.TryParsePayload(npcBytes,out message,out error),"NPC renderer state parses");
+        var npcRound = ((NpcBrainStateMessage)message).State;
+        Expect(npcRound.RendererLayout==12345 && npcRound.RendererEnabled.SequenceEqual(npc.RendererEnabled),"disabled helper renderers survive round trip");
+        Expect(!Protocol.TryParsePayload(npcBytes.Take(npcBytes.Length-1).ToArray(),out message,out error),"truncated renderer inventory rejected");
+        npcBytes[npcBytes.Length-1]=2;
+        Expect(!Protocol.TryParsePayload(npcBytes,out message,out error),"nonboolean renderer state rejected");
+        npc.VehicleAttached=true; npc.SceneName="Pizzeria"; npc.AttachmentPath="Pizzeria/Truck[0]";
+        npc.AttachmentPosition=new Vector3(.2f,1.5f,-.1f); npc.AttachmentRotation=Quaternion.identity;
+        Expect(Protocol.TryParsePayload(Protocol.BuildNpcBrainState(npc),out message,out error),"vehicle-relative NPC pose parses");
+        npcRound=((NpcBrainStateMessage)message).State;
+        Expect(npcRound.VehicleAttached && npcRound.AttachmentPath==npc.AttachmentPath && npcRound.AttachmentPosition.x==.2f,"native vehicle parent and local pose survive transport");
+        var office=npc; office.VehicleAttached=false; office.SceneName="Typing Shooter Final scene";
+        office.NpcId="Office/Janitor/Main"; office.AttachmentPath="OfficeLayout/-- All --[0]";
+        Expect(Protocol.TryParsePayload(Protocol.BuildNpcBrainState(office),out message,out error),"typing overlay keeps the Office NPC hierarchy");
+        office.NpcId="Cabin/Other"; bool unrelated=false;
+        try { Protocol.BuildNpcBrainState(office); } catch(InvalidDataException) { unrelated=true; }
+        Expect(unrelated,"additive Office exception stays scoped to Office NPCs");
+        var badNpc=npc;badNpc.AttachmentPath="OtherScene/Truck[0]";bool badParent=false;
+        try { Protocol.BuildNpcBrainState(badNpc); } catch(InvalidDataException) { badParent=true; }
+        Expect(badParent,"cross-scene NPC attachment rejected");
+        badNpc=npc;badNpc.AttachmentPosition.x=float.NaN;badParent=false;
+        try { Protocol.BuildNpcBrainState(badNpc); } catch(InvalidDataException) { badParent=true; }
+        Expect(badParent,"NaN attachment rejected");
+        npc.RendererEnabled=new byte[513]; bool oversized=false;
+        try { Protocol.BuildNpcBrainState(npc); } catch(InvalidDataException) { oversized=true; }
+        Expect(oversized,"renderer inventory is bounded");
+        npc.RendererEnabled=new byte[512];
+        Expect(Protocol.TryParsePayload(Protocol.BuildNpcBrainState(npc),out message,out error),"maximum renderer inventory parses");
         byte[] payload=Protocol.BuildPlayerTransform(p);
         Expect(Protocol.TryParsePayload(payload,out message,out error),"pose parses");
         var round=((PlayerTransformMessage)message).State;
@@ -107,6 +142,10 @@ static class Program
         p=Pose();p.RightHandPosition.x=999;
         Expect(!PlayerPoseRules.IsValid(p),"unbounded reach rejected");
         p=Pose();p.CameraRotation=new Quaternion(); Expect(!PlayerPoseRules.IsValid(p),"zero rotation rejected");
+        p=Pose();p.PoseFlags |= PlayerPoseFlags.VehicleRight;Expect(!PlayerPoseRules.IsValid(p),"seat side requires vehicle attachment");
+        p=Pose();p.PoseFlags |= PlayerPoseFlags.VehiclePassenger;Expect(!PlayerPoseRules.IsValid(p),"vehicle attachment requires seated pose");
+        p=Pose();p.PoseFlags |= PlayerPoseFlags.VehiclePassenger | PlayerPoseFlags.Seated;Expect(PlayerPoseRules.IsValid(p),"inner passenger pose accepted");
+        p.PoseFlags |= PlayerPoseFlags.VehicleRight;Expect(PlayerPoseRules.IsValid(p),"window passenger pose accepted");
         p=Pose();p.PoseFlags=(PlayerPoseFlags)65535;Expect(!PlayerPoseRules.IsValid(p),"unknown flags rejected");
         var gate=new PlayerPoseStream();
         Expect(gate.Accept(Pose(3),1,7,4),"first accepted");
@@ -141,7 +180,7 @@ static class Program
         using(var partial=new ChunkStream(frame)) Expect(TcpFraming.TryReadFrame(partial,new byte[4],out payload)==FrameReadResult.Success,"partial stream reads reassemble");
         using(var partial=new MemoryStream(frame.Take(frame.Length-1).ToArray())) Expect(TcpFraming.TryReadFrame(partial,new byte[4],out payload)==FrameReadResult.Disconnected,"truncated frame disconnects");
         using(var partial=new MemoryStream(BitConverter.GetBytes(Protocol.MaxPayloadBytes+1))) Expect(TcpFraming.TryReadFrame(partial,new byte[4],out payload)==FrameReadResult.PayloadTooLarge,"oversize frame rejected before allocation");
-        foreach(string mode in new[]{"echo","spoof"})
+        foreach(string mode in new[]{"echo","spoof","dropped-probe","retry"})
         {
             Environment.SetEnvironmentVariable("WSS_FAKE_SPACEWAR",mode);
             using(var stream=new SpacewarStream(fake,true,0,null))

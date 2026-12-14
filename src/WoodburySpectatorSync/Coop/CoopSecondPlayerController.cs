@@ -94,7 +94,7 @@ namespace WoodburySpectatorSync.Coop
             var seated = TryResolveVehicleSeat(out var seatPose);
             if (seated)
             {
-                appliedPosition = PredictSeatPosition(seatPose);
+                appliedPosition = seatPose.Position;
                 appliedRotation = seatPose.Rotation;
                 _lastSeatPose = seatPose;
                 _hasLastSeatPose = true;
@@ -159,24 +159,9 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
-        private void Update()
+        internal float VehicleAttachmentError()
         {
-            if (!_vehicleSeatEnabled)
-            {
-                return;
-            }
-
-            var shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            if (shift && Input.GetKeyDown(KeyCode.F12))
-            {
-                CycleSeatSide();
-                return;
-            }
-
-            if (Input.GetKeyDown(KeyCode.F12))
-            {
-                _seatbeltLocked = !_seatbeltLocked;
-            }
+            return TryResolveVehicleSeat(out var seat) ? Vector3.Distance(transform.position, seat.Position) : 0f;
         }
 
         private void LateUpdate()
@@ -196,7 +181,7 @@ namespace WoodburySpectatorSync.Coop
             _lastSeatPose = seatPose;
             _hasLastSeatPose = true;
 
-            var appliedPosition = PredictSeatPosition(seatPose);
+            var appliedPosition = seatPose.Position;
             var appliedRotation = seatPose.Rotation;
             ApplyPose(appliedPosition, appliedRotation);
 
@@ -208,7 +193,7 @@ namespace WoodburySpectatorSync.Coop
 
         private void OnGUI()
         {
-            if (!_vehicleSeatEnabled || !_vehicleSeatPrompt)
+            if (!_vehicleSeatEnabled || !_vehicleSeatPrompt || PlayerPoseRules.Has(_lastNetworkState.PoseFlags, PlayerPoseFlags.Valid))
             {
                 return;
             }
@@ -230,12 +215,15 @@ namespace WoodburySpectatorSync.Coop
         private bool TryResolveVehicleSeat(out CoopVehiclePassengerSeat.SeatPose seatPose)
         {
             seatPose = default;
+            if (!PlayerPoseRules.Has(_lastNetworkState.PoseFlags, PlayerPoseFlags.VehiclePassenger)) return false;
+            var transmittedSide = PlayerPoseRules.Has(_lastNetworkState.PoseFlags, PlayerPoseFlags.VehicleRight)
+                ? CoopVehiclePassengerSeat.SeatSide.BackRight : CoopVehiclePassengerSeat.SeatSide.BackLeft;
             if (!_vehicleSeatEnabled || !_seatbeltLocked)
             {
                 return false;
             }
 
-            if (!CoopVehiclePassengerSeat.TryResolve(_role, _requestedSeatSide, out seatPose))
+            if (!CoopVehiclePassengerSeat.TryResolve(_role, transmittedSide, out seatPose))
             {
                 return false;
             }

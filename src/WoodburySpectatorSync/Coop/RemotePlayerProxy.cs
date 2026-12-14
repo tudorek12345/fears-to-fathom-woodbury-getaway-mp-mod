@@ -568,6 +568,13 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
+        public bool TryGetGrip(bool left, out Vector3 position, out Quaternion rotation)
+        {
+            position = default;
+            rotation = Quaternion.identity;
+            return _poseDriver != null && _poseDriver.TryGetGrip(left, out position, out rotation);
+        }
+
         public void ApplyTransform(PlayerTransformState state)
         {
             if (_root == null) return;
@@ -579,9 +586,26 @@ namespace WoodburySpectatorSync.Coop
 
             var bodyPosition = ResolveBodyRootPosition(state);
             var bodyRotation = ResolveUprightBodyRotation(state);
-            SmoothBodyTransform(ref bodyPosition, ref bodyRotation);
             bool networkPose = PlayerPoseRules.Has(state.PoseFlags, PlayerPoseFlags.Valid);
             var seatedVisual = networkPose ? PlayerPoseRules.Has(state.PoseFlags, PlayerPoseFlags.Seated) : InferSeatedVisual(state, bodyPosition);
+            if (networkPose && CabinBoardGameSync.AtOuijaTable)
+            {
+                // Both peers see the same scripted seat. Put the visible partner
+                // on the adjacent side, facing the table, clear of the shared view.
+                seatedVisual = true;
+                float side = state.PlayerId == 0 ? -1f : 1f;
+                if (CabinBoardGameSync.TryGetOuijaCenter(out var center))
+                {
+                    var facing = Vector3.ProjectOnPlane(center - state.CameraPosition, Vector3.up);
+                    if (facing.sqrMagnitude > .025f && facing.sqrMagnitude < 4f)
+                        bodyRotation = Quaternion.LookRotation(facing);
+                    bodyPosition = center + bodyRotation * new Vector3(side * .62f, -1.23f, -.2f);
+                    bodyRotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(center - bodyPosition, Vector3.up))
+                        * Quaternion.Euler(0, side * 18f, 0);
+                }
+                else bodyPosition += bodyRotation * (Vector3.right * (side * .62f));
+            }
+            SmoothBodyTransform(ref bodyPosition, ref bodyRotation, out var predicted);
             if (!networkPose) ClampVisualPositionToSurface(ref bodyPosition, state, seatedVisual);
             if (_secondPlayerController != null)
             {
@@ -599,13 +623,13 @@ namespace WoodburySpectatorSync.Coop
             SetVehicleClipVisualHidden(
                 _secondPlayerController != null &&
                 _secondPlayerController.IsVehicleSeated &&
-                ShouldHideSeatedBodyForCamera(bodyPosition, state.CameraPosition));
+                ShouldHideSeatedBodyForCamera(bodyPosition, LocalPassengerSeat.Active ? LocalPassengerSeat.Pose.EyePosition : (Camera.main != null ? Camera.main.transform.position : Vector3.zero)));
 
             _lastSeatedVisual = seatedVisual;
             if (networkPose)
             {
                 _hasNetworkPose = true;
-                _poseDriver.Receive(state, seatedVisual);
+                _poseDriver.Receive(state, seatedVisual, predicted);
                 if (Time.realtimeSinceStartup >= _nextPoseLog)
                 {
                     _nextPoseLog = Time.realtimeSinceStartup + 10f;
@@ -628,9 +652,12 @@ namespace WoodburySpectatorSync.Coop
             }
         }
 
-        private void SmoothBodyTransform(ref Vector3 bodyPosition, ref Quaternion bodyRotation)
+        private void SmoothBodyTransform(ref Vector3 bodyPosition, ref Quaternion bodyRotation, out Vector3 predicted)
         {
             ApplyVisualPrediction(ref bodyPosition);
+            // The traveler integrates this same target every rendered frame. It
+            // must not integrate an already-filtered network root a second time.
+            predicted = bodyPosition;
 
             var now = Time.realtimeSinceStartup;
             if (!_hasSmoothedRoot || Vector3.Distance(_smoothedRootPosition, bodyPosition) > 4f)
@@ -921,7 +948,11 @@ namespace WoodburySpectatorSync.Coop
             if (cameraPosition == Vector3.zero) return false;
             var horizontalDelta = new Vector2(bodyPosition.x - cameraPosition.x, bodyPosition.z - cameraPosition.z).magnitude;
             var verticalDelta = Mathf.Abs(bodyPosition.y - cameraPosition.y);
-            return horizontalDelta <= 0.92f && verticalDelta <= 1.85f;
+            if (horizontalDelta <= 0.30f && verticalDelta <= 1.85f) return true;
+            var camera = Camera.main;
+            if (!LocalPassengerSeat.Active || !CoopVehiclePassengerSeat.IsDialogueShot || camera == null) return false;
+            var toHead = bodyPosition + Vector3.up * 1.67f - cameraPosition;
+            return toHead.sqrMagnitude < 1.21f && Vector3.Dot(camera.transform.forward, toHead.normalized) > .65f;
         }
 
         private void SetVehicleClipVisualHidden(bool hidden)

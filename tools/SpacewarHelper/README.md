@@ -21,3 +21,11 @@ The helper uses App ID 480 only in its process and directory. The mod sends its 
 ```
 
 Startup input accepts one UTF-8 BOM emitted by .NET Framework on UTF-8 Windows. Later frames remain strictly binary; repeated/midstream preambles and invalid lengths are rejected. The native core suite covers this without a Steamworks SDK.
+
+## Joining in 0.4.51
+
+The host and guest check lobby membership, then exchange reliable probes before starting the game handshake. If the first probe arrives before the guest starts sending, the guest replies immediately. Pending probes repeat at one-second intervals. They stop as soon as the peer sends a valid packet.
+
+For an initial Steam rendezvous failure (5008) with both relays ready and the SDK configuration accepted, the native process closes that peer session, keeps the lobby and emits a single `RelayRetry` event (113). The managed stream starts another bounded probe window in that same process. An established connection loss still ends the session. Install the helper and plugin together.
+
+`Test-SyncRegression.ps1` runs two production managed endpoints through two test-only helper processes connected by a local named pipe. It also checks a dropped probe, a relay retry and terminal failures. `SyncRegression.exe --probe <Spacewar directory>` exercises the real App ID 480 host on one account. A test across accounts still requires two players.

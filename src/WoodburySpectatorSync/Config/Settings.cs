@@ -116,7 +116,7 @@ namespace WoodburySpectatorSync.Config
             settings.CoopDisplayName = config.Bind("Coop", "DisplayName", string.Empty, "Optional co-op nametag display name. Leave empty to use Steam name when available.");
             settings.CoopHostWaitForClient = config.Bind("Coop", "HostWaitForClient", true, "Pause co-op host gameplay while a connected client loads a scene or applies a snapshot.");
             settings.CoopHostWaitIndicator = config.Bind("UI", "HostWaitIndicator", true, "Show a small host-side waiting spinner while waiting for a co-op client.");
-            settings.CoopForceCabinStart = config.Bind("Coop", "ForceCabinStartSequence", true, "Force the client to start at a cabin testing sequence (skips driving intro)");
+            settings.CoopForceCabinStart = config.Bind("Coop", "ForceCabinStartSequence", false, "Force the client to start at a cabin testing sequence (skips driving intro)");
             settings.CoopCabinStartSequence = config.Bind("Coop", "CabinStartSequence", "StartAfterShower", "CabinSceneSequences enum name (StartAfterShower, StartInKitchenAfterOvenStart, StartHiding)");
             settings.CoopRemotePlayerPrefabPath = config.Bind("Coop", "RemotePlayerPrefabPath", string.Empty, "Optional dedicated remote player source path (NetPath or Resources path). If empty, fallback uses local FPC clone.");
             settings.CoopRemotePlayerRig = config.Bind("Coop", "RemotePlayerRig", "Auto", "Animator rig profile for remote player proxies (Auto, WoodburyFpc, ThirdPersonBasic, LegacyHumanoid).");
@@ -129,7 +129,7 @@ namespace WoodburySpectatorSync.Config
             settings.CoopRemotePlayerPrediction = config.Bind("Sync", "RemotePlayerPrediction", true, "Predict remote player proxy movement between network packets. Visual only; host/client packets remain authoritative.");
             settings.CoopRemotePlayerPredictionSeconds = config.Bind("Sync", "RemotePlayerPredictionSeconds", 0.08f, "Seconds of visual extrapolation for remote player and vehicle passenger proxies.");
             settings.CoopRemotePlayerMaxPredictionDistance = config.Bind("Sync", "RemotePlayerMaxPredictionDistance", 0.35f, "Maximum meters of visual prediction before clamping.");
-            settings.CoopVehiclePassengerSeat = config.Bind("Coop", "VehiclePassengerSeat", true, "Lock remote co-op avatars to host-authored vehicle passenger seats during RoadTrip truck ride scenes.");
+            settings.CoopVehiclePassengerSeat = config.Bind("Coop", "VehiclePassengerSeat", true, "Use synchronized local passenger seating during RoadTrip, Pizzeria and Cabin intro rides; F12 toggles ride-along.");
             settings.CoopVehiclePassengerSeatPrompt = config.Bind("UI", "VehiclePassengerSeatPrompt", true, "Show the small F12 seatbelt/passenger-seat overlay when a co-op vehicle seat is available.");
             settings.CoopVoiceChatEnabled = config.Bind("Voice", "Enabled", true, "Enable LAN/Tailscale proximity voice chat over the co-op transport.");
             settings.CoopVoiceHudEnabled = config.Bind("Voice", "HudEnabled", true, "Show a compact local/remote mic level HUD during co-op.");
@@ -145,7 +145,7 @@ namespace WoodburySpectatorSync.Config
             settings.SpacewarLobbyId = config.Bind("Steamworks", "LobbyId", 0UL, "Host lobby ID to join with Spacewar transport. Host displays its ID in F11 and the log.");
             settings.SteamworksAppIdMode = config.Bind("Steamworks", "AppIdMode", global::WoodburySpectatorSync.Config.SteamworksAppIdMode.Disabled, "Steamworks app id override for test launches. Defaults to Disabled. Spacewar transport uses an isolated helper with App ID 480. Custom uses CustomAppId.");
             settings.SteamworksCustomAppId = config.Bind("Steamworks", "CustomAppId", 0u, "Custom Steamworks app id used only when AppIdMode is Custom. Restart the game after changing this.");
-            settings.SceneDiscoveryDump = config.Bind("Debug", "SceneDiscoveryDump", true, "Dump manager/controller component fields once on every scene entry for host/client log diffing.");
+            settings.SceneDiscoveryDump = config.Bind("Debug", "SceneDiscoveryDump", false, "Dump manager/controller component fields once on every scene entry for host/client log diffing.");
             settings.SceneDiscoveryDumpIntervalSeconds = config.Bind("Debug", "SceneDiscoveryDumpIntervalSeconds", 0f, "Optional repeated scene discovery dump interval in seconds. 0 disables timed dumps; F10 manual dumps still work when SceneDiscoveryDump is enabled.");
             settings.SceneDiscoveryDumpCrawler = config.Bind("Debug", "SceneDiscoveryDumpCrawler", false, "Experimental host-side diagnostic crawler. When enabled with SceneDiscoveryDump, the host cycles through scenes and emits crawler dump blocks. Use only for dump collection.");
             settings.SceneDiscoveryDumpCrawlerScenes = config.Bind("Debug", "SceneDiscoveryDumpCrawlerScenes", string.Empty, "Comma/semicolon separated scene names or build indices for the experimental dump crawler. Empty means all build-settings scenes.");

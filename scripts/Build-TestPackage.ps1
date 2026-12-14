@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)] [string]$LoaderRoot,
     [string]$SpacewarDirectory = (Join-Path $PSScriptRoot '../build/spacewar-package/Spacewar'),
     [string[]]$SceneSmokeReports = @(),
+    [string[]]$DevelopmentReports = @(),
     [string]$SevenZip = 'C:\Program Files\7-Zip\7z.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -17,6 +18,18 @@ foreach ($required in @('winhttp.dll','doorstop_config.ini','BepInEx/core/BepInE
 $dllPath = Join-Path $repoRoot 'src/WoodburySpectatorSync/bin/Release/net472/WoodburySpectatorSync.dll'
 $dllHash = (Get-FileHash -LiteralPath $dllPath -Algorithm SHA256).Hash.ToLowerInvariant()
 $runtimeValidation = @()
+$developmentValidation = @()
+foreach ($reportPath in $DevelopmentReports) {
+    $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+    if (-not $report.Passed -or $report.PluginSha256 -ne $dllHash) { throw "Development evidence does not match this DLL: $reportPath" }
+    $developmentValidation += [ordered]@{
+        transport = if ($report.SpacewarFixture) { 'Spacewar local test peer (no Steam network)' } elseif ($report.UdpEnabled) { 'LAN TCP+UDP' } else { 'LAN TCP only' }
+        graphicsChecked = [bool]$report.Graphics.Required
+        route = if ($report.OuijaOnly) { 'Basement Ouija, guest movement, YES, both rounds, scare and exit' } elseif ($report.CarryOnly) { 'Office cup, lid, consumption and vending clone' } elseif ($report.VehiclesOnly) { 'Vehicle frames, attachment and renderer parity' } elseif ($report.CheckpointsOnly) { '12 native checkpoint resumes' } elseif ($report.FocusedGraphics) { 'F5/freecam/checkpoint graphics' } else { 'Passenger/death/credits development route' }
+        reportSha256 = (Get-FileHash -LiteralPath $reportPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        fullStory = $false
+    }
+}
 foreach ($reportPath in $SceneSmokeReports) {
     $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
     if (-not $report.Passed -or $report.PluginSha256 -ne $dllHash -or
@@ -57,6 +70,13 @@ foreach ($name in @('winhttp.dll','doorstop_config.ini','.doorstop_version')) {
 }
 Copy-Item -LiteralPath $dllPath -Destination (Join-Path $stage 'BepInEx/plugins/WoodburySpectatorSync.dll')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Collect-CoopDiagnostics.ps1') -Destination (Join-Path $stage 'Collect-CoopDiagnostics.ps1')
+Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/DEVELOPER-TOOLS.md') -Destination (Join-Path $stage 'DEVELOPER-TOOLS.md')
+# Never distribute a regression helper or its marker library from a scratch run.
+$fixture = Join-Path $repoRoot 'tests/FakeSpacewar/bin/Release/net472/Woodbury.Spacewar.exe'
+$helperHash = (Get-FileHash -LiteralPath (Join-Path $SpacewarDirectory 'Woodbury.Spacewar.exe')).Hash.ToLowerInvariant()
+if ($helperHash -eq (Get-FileHash -LiteralPath $fixture).Hash -or (Get-Item (Join-Path $SpacewarDirectory 'steam_api64.dll')).Length -lt 1024) {
+    throw 'Test-only Spacewar fixture detected in the package input.'
+}
 $spacewarTarget = Join-Path $stage 'BepInEx/plugins/Spacewar'
 New-Item -ItemType Directory -Path $spacewarTarget -Force | Out-Null
 foreach ($name in @('Woodbury.Spacewar.exe','steam_api64.dll','steam_appid.txt')) {
@@ -92,8 +112,8 @@ RemotePlayerAvatarSource = Auto
 CoopMenuEnabled = true
 OverlayEnabled = true
 [Debug]
-VerboseLogging = true
-SceneDiscoveryDump = true
+VerboseLogging = false
+SceneDiscoveryDump = false
 [Steamworks]
 AppIdMode = Disabled
 '@ | Set-Content -LiteralPath (Join-Path $stage 'BepInEx/config/com.woodbury.spectatorsync.cfg') -Encoding UTF8
@@ -128,21 +148,26 @@ A complete two-player story run of this build is still pending.
 If a join fails, keep the error shown in Multiplayer and run Collect-CoopDiagnostics.ps1
 from this game folder after reproducing it. It creates a local ZIP of recent logs and
 installed DLL/helper hashes; nothing is uploaded. Collect it on both PCs.
-Known gaps: full save/resume parity, reconnect validation, ending/cinematic edge cases.
-Cabin client-catch/death mirroring has historical 0.4.43 log evidence (2026-07-08).
+F5 opens developer tools: freecam, host checkpoint Save/Resume, scene dumps and
+armed native catch/credits tests. F12 toggles ride-along; Shift+F12 changes side.
+Resume names a supported native checkpoint; exact moments and puzzle moves are
+not restored. See DEVELOPER-TOOLS.md for controls and checkpoint behavior.
+Known gaps: complete story paths, gameplay reconnect and all-scene visual calibration.
 "@ | Set-Content -LiteralPath (Join-Path $stage 'README_INSTALL.txt') -Encoding UTF8
 
 $commit = (git -C $repoRoot rev-parse HEAD).Trim()
-$dirty = -not [string]::IsNullOrWhiteSpace((git -C $repoRoot status --porcelain -- src scripts | Out-String))
+$dirty = -not [string]::IsNullOrWhiteSpace((git -C $repoRoot status --porcelain -- src scripts tests tools/SpacewarHelper | Out-String))
 $manifest = [ordered]@{
     plugin = $version; protocol = $protocol; builtAtUtc = [DateTime]::UtcNow.ToString('o')
     sourceCommit = $commit; sourceHasLocalChanges = $dirty
     pluginSha256 = $dllHash
+    helperSha256 = $helperHash
     validation = 'Release build and pose/protocol/presentation/Steam-stream/snapshot/log regression checks passed; full gameplay pass pending.'
     runtimeValidation = $runtimeValidation
+    developmentValidation = $developmentValidation
 }
 if ($runtimeValidation.Count -gt 0) {
-    $manifest.validation = 'Release/regression checks passed; all ten build scenes passed paired LAN scene/snapshot/rig smoke (Disclaimer boot only). Full story, visual calibration and two-account Spacewar play remain pending.'
+    $manifest.validation = 'Paired LAN checks covered all ten build scenes (Disclaimer at boot only). A full story run and two-account Spacewar play remain unverified.'
 }
 $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $stage 'BUILD_INFO.json') -Encoding UTF8
 $checksums = Get-ChildItem -LiteralPath $stage -Recurse -File | Sort-Object FullName | ForEach-Object {

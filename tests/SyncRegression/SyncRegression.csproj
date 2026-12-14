@@ -5,6 +5,9 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/WoodburySpectatorSync/Coop/OuijaInput.cs" Link="OuijaInput.cs" />
+    <Compile Include="../../src/WoodburySpectatorSync/Coop/VendingCanKey.cs" Link="VendingCanKey.cs" />
+    <Compile Include="../../src/WoodburySpectatorSync/Coop/CoopCheckpoint.cs" Link="CoopCheckpoint.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Coop/CharacterProfile.cs" Link="CharacterProfile.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Net/Protocol.Appearance.cs" Link="Protocol.Appearance.cs" />
     <Compile Include="../../src/WoodburySpectatorSync/Coop/BatchLookupCache.cs" Link="BatchLookupCache.cs" />

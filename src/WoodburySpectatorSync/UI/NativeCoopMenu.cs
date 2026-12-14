@@ -21,6 +21,8 @@ namespace WoodburySpectatorSync.UI
         private readonly CoopClient _client;
         private readonly Action<string> _log;
         private UIManagerMainMenu _menu;
+        private readonly CheckpointRuntime _checkpoints;
+        private Button _resume;
         private Button _entry, _host, _join, _stop, _story, _lan, _steam, _copy, _back;
         private GameObject _template;
         private GameObject _panel;
@@ -42,8 +44,8 @@ namespace WoodburySpectatorSync.UI
         public bool IsOpen => _panel != null && _panel.activeSelf;
         internal Canvas PanelCanvas => _panel != null ? _panel.GetComponent<Canvas>() : null;
 
-        public NativeCoopMenu(Settings settings, CoopServer server, CoopClient client, Action<string> log)
-        { _settings = settings; _server = server; _client = client; _log = log; }
+        public NativeCoopMenu(Settings settings, CoopServer server, CoopClient client, Action<string> log, CheckpointRuntime checkpoints)
+        { _settings = settings; _server = server; _client = client; _log = log; _checkpoints = checkpoints; }
 
         public void Update()
         {
@@ -66,6 +68,8 @@ namespace WoodburySpectatorSync.UI
             _lan.interactable = _steam.interactable = !busy;
             _host.interactable = _join.interactable = !busy;
             _stop.interactable = busy; _story.interactable = _server.IsRunning;
+            _resume.interactable = _server.IsRunning && _checkpoints.Saved != null;
+            SetText(_resume.gameObject, _checkpoints.Saved != null ? "Resume: " + _checkpoints.Saved.Label : "No checkpoint");
             bool activeLobby = _server.IsRunning && _server.SpacewarLobbyId != 0;
             _copy.interactable = activeLobby;
             SetText(_lan.gameObject, steam ? "LAN / IP" : "LAN / IP  •");
@@ -180,6 +184,7 @@ namespace WoodburySpectatorSync.UI
             _status = ModernMenuUI.Text(content, "", 0, .12f, 1, .15f, 22, ModernMenuUI.Muted);
             _copy = ModernMenuUI.Button(content, "Copy lobby ID", 0, 0, .32f, .10f, () => GUIUtility.systemCopyBuffer = _server.SpacewarLobbyId.ToString());
             _story = ModernMenuUI.Button(content, "Start story", .65f, 0, .35f, .10f, () => { if (_server.IsRunning) { SetOpen(false); _menu.NewGame(); } }, true);
+            _resume = ModernMenuUI.Button(content, "Resume", .34f, 0, .29f, .10f, () => { if (_checkpoints.Resume()) SetOpen(false); });
             BuildCharacterPage(frame);
             _characterPage.SetActive(false); _panel.SetActive(false);
         }

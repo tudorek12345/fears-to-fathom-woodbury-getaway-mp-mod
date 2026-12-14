@@ -23,6 +23,7 @@ param(
     [switch]$NoWindowed,
     [switch]$Headless,
     [switch]$GraphicsBatch,
+    [switch]$SpacewarFixture,
     [int]$WindowWidth = 1440,
     [int]$WindowHeight = 900,
     [string]$RemotePlayerPrefabPath = "",
@@ -234,7 +235,7 @@ function Write-WssConfig {
 Mode = $Mode
 
 [Host]
-HostBindIP = 0.0.0.0
+HostBindIP = $(if ($HostIp -eq '127.0.0.1') { '127.0.0.1' } else { '0.0.0.0' })
 HostPort = $HostPort
 
 [Spectator]
@@ -259,7 +260,7 @@ SceneDiscoveryDumpCrawlerRequireLivePeer = $($SceneDumpCrawlerRequireLivePeer.To
 OverlayEnabled = true
 
 [Coop]
-Transport = Lan
+Transport = $(if ($SpacewarFixture) { "Spacewar" } else { "Lan" })
 RouteInteractionsToHost = true
 UseLocalPlayerController = true
 SnapToHostOnSceneLoad = false
@@ -280,6 +281,7 @@ CabinStartSequence = StartAfterShower
 Enabled = $((!$Headless.IsPresent).ToString().ToLowerInvariant())
 
 [Steamworks]
+LobbyId = $(if ($SpacewarFixture) { 900 } else { 0 })
 AppIdMode = $SteamworksAppIdMode
 CustomAppId = $SteamworksCustomAppId
 "@
@@ -294,6 +296,17 @@ if ([string]::IsNullOrWhiteSpace($HostConfig)) {
 if ([string]::IsNullOrWhiteSpace($ClientConfig)) {
     $ClientConfig = Join-Path $GameDir "BepInEx\config\com.woodbury.spectatorsync.client.cfg"
 }
+
+if ($SpacewarFixture) {
+    $fixture = Join-Path $PSScriptRoot '../tests/FakeSpacewar/bin/Release/net472/Woodbury.Spacewar.exe'
+    $installed = Join-Path $GameDir 'BepInEx/plugins/Spacewar/Woodbury.Spacewar.exe'
+    if ($NoPrepareConfigs -or !(Test-Path -LiteralPath $fixture) -or !(Test-Path -LiteralPath $installed) -or
+        (Get-FileHash -LiteralPath $fixture).Hash -ne (Get-FileHash -LiteralPath $installed).Hash) {
+        throw 'SpacewarFixture needs a scratch game copy with the exact test helper installed and generated configs.'
+    }
+    $UdpEnabled = $false
+}
+$priorPair = $env:WSS_FAKE_SPACEWAR
 
 $resolvedExe = Resolve-GameExe -Root $GameDir -ExplicitPath $ExePath
 
@@ -338,10 +351,11 @@ $unityLogDir = Join-Path $GameDir "BepInEx\logs"
 New-Item -ItemType Directory -Force -Path $unityLogDir | Out-Null
 $hostUnityLog = Join-Path $unityLogDir ("unity_host_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".log")
 $clientUnityLog = Join-Path $unityLogDir ("unity_client_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".log")
-$hostLaunchArgs = @($commonLaunchArgs + @("-logFile", $hostUnityLog))
-$clientLaunchArgs = @($commonLaunchArgs + @("-logFile", $clientUnityLog))
+$hostLaunchArgs = @($commonLaunchArgs + @("-logFile", ('"{0}"' -f $hostUnityLog)))
+$clientLaunchArgs = @($commonLaunchArgs + @("-logFile", ('"{0}"' -f $clientUnityLog)))
 
 try {
+    if ($SpacewarFixture) { $env:WSS_FAKE_SPACEWAR = 'pair-' + [guid]::NewGuid().ToString('N') }
     $env:WSS_MODE = "CoopHost"
     $env:WSS_CONFIG = $HostConfig
     $env:WSS_HOST_IP = $HostIp
@@ -359,7 +373,7 @@ try {
     }
     Start-Sleep -Seconds ([Math]::Max(1, $StartupDelaySeconds))
     Wait-ForUnlockedFile -Path $bepInExConfig -TimeoutSeconds 20
-    Wait-ForTcpPort -HostIp $HostIp -Port $HostPort -ProcessId $hostProc.Id -TimeoutSeconds $HostReadyTimeoutSeconds
+    if (!$SpacewarFixture) { Wait-ForTcpPort -HostIp $HostIp -Port $HostPort -ProcessId $hostProc.Id -TimeoutSeconds $HostReadyTimeoutSeconds }
 
     $env:WSS_MODE = "CoopClient"
     $env:WSS_CONFIG = $ClientConfig
@@ -386,6 +400,7 @@ catch {
     throw
 }
 finally {
+    $env:WSS_FAKE_SPACEWAR = $priorPair
     Remove-Item Env:WSS_MODE -ErrorAction SilentlyContinue
     Remove-Item Env:WSS_CONFIG -ErrorAction SilentlyContinue
     Remove-Item Env:WSS_HOST_IP -ErrorAction SilentlyContinue

@@ -278,6 +278,8 @@ namespace WoodburySpectatorSync.Coop
                 AnimSpeed = animSpeed,
                 ScriptedFlags = scriptedFlags
             };
+            NpcVehicleAttachment.Capture(transform, ref state);
+            NpcRendererVisibility.Capture(transform, ref state);
             return true;
         }
 
@@ -320,7 +322,9 @@ namespace WoodburySpectatorSync.Coop
             }
             else if (state.Active)
             {
-                _smoother.Submit(state.NpcId, transform, state, snapshot);
+                if (!NpcVehicleAttachment.Apply(transform, state, out var attached)) return false;
+                if (attached) _smoother.Remove(state.NpcId);
+                else _smoother.Submit(state.NpcId, transform, state, snapshot);
             }
             else
             {
@@ -329,7 +333,7 @@ namespace WoodburySpectatorSync.Coop
                 _smoother.Remove(state.NpcId);
             }
 
-            ApplyVisibility(transform, state.Active && state.Visible);
+            if (!NpcRendererVisibility.Apply(transform, state)) return false;
             ApplyAnimatorState(transform, state);
             ApplyScriptedFlags(record.Component, state.ScriptedFlags);
 

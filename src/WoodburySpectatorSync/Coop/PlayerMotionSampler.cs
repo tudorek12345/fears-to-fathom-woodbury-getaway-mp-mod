@@ -2,6 +2,28 @@ using UnityEngine;
 
 namespace WoodburySpectatorSync.Coop
 {
+    // Sample a network target on packet receipt, then advance its visible position
+    // at the rendering rate. Keep camera, interaction and vehicle anchors separate.
+    internal sealed class TravelerPosition
+    {
+        private Vector3 _target, _position;
+        private bool _ready;
+
+        public void SetTarget(Vector3 target, bool snap)
+        {
+            if (!_ready || snap || (target - _target).sqrMagnitude > 4f) _position = target;
+            _target = target;
+            _ready = true;
+        }
+
+        public Vector3 Advance(float dt)
+        {
+            float blend = 1f - (float)System.Math.Exp(-20f * Mathf.Clamp(dt, 0f, .1f));
+            _position += (_target - _position) * blend;
+            return _position;
+        }
+    }
+
     internal sealed class PlayerAirborneSampler
     {
         private bool _airborne;

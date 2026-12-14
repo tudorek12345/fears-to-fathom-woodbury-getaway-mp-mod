@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace WoodburySpectatorSync.Coop
 {
-    internal static class CabinBoardGameSync
+    internal static partial class CabinBoardGameSync
     {
         public const string KeyPrefix = "BoardGame.";
 
@@ -52,11 +52,12 @@ namespace WoodburySpectatorSync.Coop
             EmitBool(fullPrefix, JengaPrefix + "hasWonJenga", GetBool(player, "hasWonJenga"), emit, ref hash);
             EmitBool(fullPrefix, JengaPrefix + "canPlaceJenga", GetBool(player, "CanPlaceJenga"), emit, ref hash);
             EmitInt(fullPrefix, JengaPrefix + "playerBoardGameType", GetEnumOrInt(player, "currentHoldingBoardGameType"), emit, ref hash);
-            EmitObjectActive(fullPrefix, OuijaActivePrefix + "sittingPlayerOuijaBoardGame", player, "sittingPlayerOuijaBoardGame", emit, ref hash);
-            EmitObjectActive(fullPrefix, OuijaActivePrefix + "sittingCamOuijaBoardGame", player, "sittingCamOuijaBoardGame", emit, ref hash);
-            EmitObjectActive(fullPrefix, OuijaActivePrefix + "fovZoomOuijaBoardGame", player, "fovZoomOuijaBoardGame", emit, ref hash);
             EmitObjectActive(fullPrefix, OuijaActivePrefix + "ouijaBoardGame", player, "ouijaBoardGame", emit, ref hash);
             EmitObjectActive(fullPrefix, OuijaActivePrefix + "basementTable", player, "basementTable", emit, ref hash);
+            var table = GetFieldObject(player, "basementTable") as CabinSittablePlace;
+            EmitBool(fullPrefix, OuijaPrefix + "tableInteractable", GetBool(table, "isInteractable"), emit, ref hash);
+            var tableCollider = GetFieldObject(player, "basementTableCollider") as Collider;
+            EmitBool(fullPrefix, OuijaPrefix + "tableColliderEnabled", tableCollider != null && tableCollider.enabled, emit, ref hash);
             EmitObjectActive(fullPrefix, OuijaActivePrefix + "basementTableLight", player, "basementTableLight", emit, ref hash);
             EmitObjectActive(fullPrefix, OuijaActivePrefix + "triggerSubGetOuija", player, "triggerSubGetOuija", emit, ref hash);
             EmitObjectActive(fullPrefix, OuijaActivePrefix + "triggerSubTurnOffLights", player, "triggerSubTurnOffLights", emit, ref hash);
@@ -101,8 +102,8 @@ namespace WoodburySpectatorSync.Coop
                 EmitInt(fullPrefix, OuijaPrefix + "initialPositionX", Quantize(initialPosition.x), emit, ref hash);
                 EmitInt(fullPrefix, OuijaPrefix + "initialPositionY", Quantize(initialPosition.y), emit, ref hash);
                 EmitInt(fullPrefix, OuijaPrefix + "initialPositionZ", Quantize(initialPosition.z), emit, ref hash);
-                EmitBool(fullPrefix, OuijaPrefix + "dragAudioMuted", GetAudioMuted(GetFieldObject(ouija, "dragSFXAudioSource")), emit, ref hash);
-                EmitInt(fullPrefix, OuijaPrefix + "dragAudioVolume", Quantize(GetAudioVolume(GetFieldObject(ouija, "dragSFXAudioSource"))), emit, ref hash);
+                EmitInt(fullPrefix, OuijaPrefix + "timeBetweenRounds", Quantize(GetFloat(ouija, "timeBetweenRounds")), emit, ref hash);
+                EmitInt(fullPrefix, OuijaPrefix + "timeAfterWhichMoveToYesPoint", Quantize(GetFloat(ouija, "timeAfterWhichMoveToYesPoint")), emit, ref hash);
                 EmitBool(fullPrefix, OuijaPrefix + "canTakeMouseInput", GetBool(ouija, "canTakeMouseInput"), emit, ref hash);
                 EmitInt(fullPrefix, OuijaPrefix + "randomPositionMoveTimer", Quantize(GetFloat(ouija, "randomPositionMoveTimer")), emit, ref hash);
                 EmitInt(fullPrefix, OuijaPrefix + "moveToYesPointTimer", Quantize(GetFloat(ouija, "moveToYesPointTimer")), emit, ref hash);
@@ -152,19 +153,6 @@ namespace WoodburySpectatorSync.Coop
                 AddTransform(GetFieldObject(mini, "currentLevel"), transforms);
                 AddTransform(GetFieldObject(mini, "cursor"), transforms);
             }
-
-            if (seq == SequenceType.GoingToPlayOuija || seq == SequenceType.PlayingOuija)
-            {
-                var player = ResolveCabinPlayer(manager);
-                var ouija = ResolveOuijaController(manager, player);
-                var mike = ResolveMikeController(manager);
-                AddTransform(GetFieldObject(player, "ouijaBoardGame"), transforms);
-                AddTransform(GetFieldObject(player, "basementTable"), transforms);
-                AddTransform(GetFieldObject(player, "basementTableLight"), transforms);
-                AddTransform(GetFieldObject(mike, "ouijaTable"), transforms);
-                AddTransform(GetFieldObject(ouija, "parentTransform"), transforms);
-                AddTransform(GetFieldObject(ouija, "planchetteTransform"), transforms);
-            }
         }
 
         public static bool TryApplyFlag(CabinGameManager manager, string fieldName, int value, ManualLogSource logger)
@@ -212,6 +200,19 @@ namespace WoodburySpectatorSync.Coop
             {
                 applied = ApplyMikeOuijaFlag(ResolveMikeController(manager), fieldName.Substring(MikeOuijaPrefix.Length), value);
             }
+            else if (fieldName == OuijaPrefix + "tableInteractable")
+            {
+                var table = GetFieldObject(player, "basementTable") as CabinSittablePlace;
+                // SetInteractable also sets the raycast layers on all colliders.
+                if (table != null) table.SetInteractable(value != 0);
+                applied = table != null || value == 0;
+            }
+            else if (fieldName == OuijaPrefix + "tableColliderEnabled")
+            {
+                var collider = GetFieldObject(player, "basementTableCollider") as Collider;
+                if (collider != null) collider.enabled = value != 0;
+                applied = collider != null || value == 0;
+            }
             else if (fieldName.StartsWith(OuijaPrefix, StringComparison.Ordinal))
             {
                 applied = ApplyOuijaFlag(ouija, fieldName.Substring(OuijaPrefix.Length), value);
@@ -219,40 +220,10 @@ namespace WoodburySpectatorSync.Coop
 
             if (applied)
             {
-                SuppressLocalBoardGameBrains(manager, logger);
                 MaybeLog(logger, LastApplyLogMsByKey, fieldName, "Cabin board game client apply key=" + fieldName + " value=" + value);
             }
 
             return applied;
-        }
-
-        public static void ApplyClientPhaseVisuals(CabinGameManager manager, ManualLogSource logger)
-        {
-            if (manager == null)
-            {
-                return;
-            }
-
-            SuppressLocalBoardGameBrains(manager, logger);
-
-            var seq = manager.CurrentSequence;
-            if (seq == SequenceType.GoingToPlayOuija || seq == SequenceType.PlayingOuija)
-            {
-                SetFieldValue(manager, "mikeHasPlacedBasementTable", true);
-                SetFieldValue(manager, "isPlayingOuija", seq == SequenceType.PlayingOuija);
-                var player = ResolveCabinPlayer(manager);
-                SetActive(GetFieldObject(player, "ouijaBoardGame"), true);
-                SetActive(GetFieldObject(player, "basementTable"), true);
-                SetActive(GetFieldObject(player, "basementTableLight"), true);
-                SetActive(GetFieldObject(player, "triggerSubGetOuija"), false);
-                SetActive(GetFieldObject(player, "triggerSubTurnOffLights"), false);
-                SetEnabledByReflection(GetFieldObject(player, "basementTableCollider"), false);
-                ApplyOuijaSpectatorCamera(player, seq == SequenceType.PlayingOuija);
-                return;
-            }
-
-            SetFieldValue(manager, "isPlayingOuija", false);
-            ApplyOuijaSpectatorCamera(ResolveCabinPlayer(manager), false);
         }
 
         public static bool IsHighFrequencyStoryFlag(string fieldName)
@@ -264,7 +235,6 @@ namespace WoodburySpectatorSync.Coop
 
             return fieldName.StartsWith(JengaMiniPrefix + "cursor", StringComparison.Ordinal)
                 || fieldName.StartsWith(JengaMiniPrefix + "collectiblesRemaining", StringComparison.Ordinal)
-                || fieldName.StartsWith(OuijaPrefix + "dragAudioVolume", StringComparison.Ordinal)
                 || fieldName.StartsWith(OuijaPrefix + "randomPositionMoveTimer", StringComparison.Ordinal)
                 || fieldName.StartsWith(OuijaPrefix + "moveToYesPointTimer", StringComparison.Ordinal)
                 || fieldName.StartsWith(OuijaPrefix + "roundTimer", StringComparison.Ordinal)
@@ -342,7 +312,6 @@ namespace WoodburySpectatorSync.Coop
             if (ouija != null)
             {
                 ouija.enabled = false;
-                MuteAudio(GetFieldObject(ouija, "dragSFXAudioSource"));
                 MaybeLog(logger, LastSuppressLogMsByKey, "ouija", "Cabin board game client suppress local Ouija brain");
             }
         }
@@ -638,18 +607,6 @@ namespace WoodburySpectatorSync.Coop
                 return true;
             }
 
-            if (key == "dragAudioMuted")
-            {
-                SetAudioMuted(GetFieldObject(ouija, "dragSFXAudioSource"), value != 0);
-                return true;
-            }
-
-            if (key == "dragAudioVolume")
-            {
-                SetAudioVolume(GetFieldObject(ouija, "dragSFXAudioSource"), Dequantize(value));
-                return true;
-            }
-
             if (key == "targetCode")
             {
                 SetFieldValue(ouija, "currentTarget", ResolveOuijaTargetByCode(ouija, value));
@@ -679,7 +636,8 @@ namespace WoodburySpectatorSync.Coop
                 return true;
             }
 
-            if (key == "randomPositionMoveTimer" ||
+            if (key == "timeBetweenRounds" || key == "timeAfterWhichMoveToYesPoint" ||
+                key == "randomPositionMoveTimer" ||
                 key == "moveToYesPointTimer" ||
                 key == "roundTimer" ||
                 key == "mouseX" ||
@@ -864,72 +822,6 @@ namespace WoodburySpectatorSync.Coop
             SetFieldValue(mini, "cursorStartPoint", GetFieldObject(currentLevel, "cursorStartPoint"));
         }
 
-        private static void ApplyOuijaSpectatorCamera(CabinPlayerController player, bool active)
-        {
-            if (player == null)
-            {
-                return;
-            }
-
-            var sittingPlayer = ExtractGameObject(GetFieldObject(player, "sittingPlayerOuijaBoardGame"));
-            var sittingCam = GetFieldObject(player, "sittingCamOuijaBoardGame") as Behaviour;
-            var fovZoom = GetFieldObject(player, "fovZoomOuijaBoardGame") as Behaviour;
-            var firstPerson = GetFieldObject(player, "firstPersonController") as FirstPersonController;
-            var camera = sittingCam != null ? sittingCam.GetComponent<Camera>() : null;
-
-            if (active)
-            {
-                SetFieldValue(player, "currentHoldingBoardGameType", 1);
-                if (sittingPlayer != null)
-                {
-                    sittingPlayer.SetActive(true);
-                }
-
-                if (firstPerson != null)
-                {
-                    firstPerson.gameObject.SetActive(false);
-                }
-
-                if (sittingCam != null)
-                {
-                    sittingCam.gameObject.SetActive(true);
-                    sittingCam.enabled = true;
-                }
-
-                if (fovZoom != null)
-                {
-                    fovZoom.gameObject.SetActive(true);
-                    fovZoom.enabled = true;
-                }
-
-                if (camera != null)
-                {
-                    SetFieldValue(player, "currentCamera", camera);
-                }
-                return;
-            }
-
-            if (sittingCam != null)
-            {
-                sittingCam.enabled = false;
-            }
-
-            if (fovZoom != null)
-            {
-                fovZoom.enabled = false;
-            }
-
-            if (sittingPlayer != null)
-            {
-                sittingPlayer.SetActive(false);
-            }
-
-            if (firstPerson != null && !firstPerson.gameObject.activeSelf)
-            {
-                firstPerson.gameObject.SetActive(true);
-            }
-        }
-
         private static int GetMiniCurrentLevelIndex(JengaDragMiniGameController mini)
         {
             if (mini == null)
@@ -1049,7 +941,7 @@ namespace WoodburySpectatorSync.Coop
 
         private static CabinPlayerController ResolveCabinPlayer(CabinGameManager manager)
         {
-            return GetFieldObject(manager, "playerController") as CabinPlayerController
+            return manager.cabinPlayerController ?? GetFieldObject(manager, "playerController") as CabinPlayerController
                 ?? UnityEngine.Object.FindObjectOfType<CabinPlayerController>();
         }
 
@@ -1084,17 +976,8 @@ namespace WoodburySpectatorSync.Coop
                 return direct;
             }
 
-            var board = GetFieldObject(player, "ouijaBoardGame") as GameObject;
-            if (board != null)
-            {
-                var nested = board.GetComponentInChildren<OuijaController>(true);
-                if (nested != null)
-                {
-                    return nested;
-                }
-            }
-
-            return UnityEngine.Object.FindObjectOfType<OuijaController>();
+            return GetFieldObject(player, "ouijaBoardGame") as OuijaController
+                ?? UnityEngine.Object.FindObjectOfType<OuijaController>();
         }
 
         private static MikeCabinCookController ResolveMikeController(CabinGameManager manager)
@@ -1149,7 +1032,7 @@ namespace WoodburySpectatorSync.Coop
                 return;
             }
 
-            table.SetParent(parent, false);
+            table.SetParent(parent, true);
             table.localPosition = Vector3.zero;
             table.localRotation = Quaternion.identity;
         }
@@ -1559,13 +1442,12 @@ namespace WoodburySpectatorSync.Coop
                 key == "roundTimer" ||
                 key == "mouseX" ||
                 key == "mouseY" ||
-                key == "dragAudioVolume")
+                key == "timeBetweenRounds" || key == "timeAfterWhichMoveToYesPoint")
             {
                 return true;
             }
 
-            if (key == "dragAudioMuted" ||
-                key == "initialPositionX" ||
+            if (key == "initialPositionX" ||
                 key == "initialPositionY" ||
                 key == "initialPositionZ")
             {
@@ -1736,40 +1618,6 @@ namespace WoodburySpectatorSync.Coop
                 audio.mute = true;
                 audio.volume = 0f;
                 audio.Stop();
-            }
-        }
-
-        private static bool GetAudioMuted(object target)
-        {
-            var audio = target as AudioSource;
-            return audio != null && audio.mute;
-        }
-
-        private static float GetAudioVolume(object target)
-        {
-            var audio = target as AudioSource;
-            return audio != null ? audio.volume : 0f;
-        }
-
-        private static void SetAudioMuted(object target, bool muted)
-        {
-            var audio = target as AudioSource;
-            if (audio != null)
-            {
-                audio.mute = muted;
-                if (muted)
-                {
-                    audio.Stop();
-                }
-            }
-        }
-
-        private static void SetAudioVolume(object target, float volume)
-        {
-            var audio = target as AudioSource;
-            if (audio != null)
-            {
-                audio.volume = Mathf.Clamp01(volume);
             }
         }
 

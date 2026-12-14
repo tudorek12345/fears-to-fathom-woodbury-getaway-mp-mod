@@ -16,8 +16,9 @@ namespace WoodburySpectatorSync.Coop
             _range = range;
         }
 
-        public void Update(Camera camera)
+        internal void Update(Camera camera, int session, int generation, HoldableSync items)
         {
+            if (WoodburySpectatorSync.UI.DeveloperMenu.InputCaptured) return;
             if (_client == null || !_client.IsConnected || camera == null) return;
 
             if (Input.GetMouseButtonDown(0))
@@ -41,11 +42,43 @@ namespace WoodburySpectatorSync.Coop
                     }
                     if (interactable != null)
                     {
-                        var path = NetPath.GetPath(interactable.gameObject.transform);
-                        _client.Enqueue(new InteractRequestMessage(1, path, 0));
+                        Request(interactable, session, generation, items);
                     }
                 }
             }
+        }
+
+        internal void Request(Iinteractable target, int session, int generation, HoldableSync items)
+        {
+            var path = items.Path(target.gameObject.transform);
+            _client.Enqueue(new InteractRequestMessage(1, path, 0, session, generation));
+        }
+    }
+
+    // Let PlayerController.Interact provide the real removal delegate, phone/dialogue
+    // checks and the shared click cooldown. Never replace the host's own aim target.
+    internal static class NativeInteraction
+    {
+        private const System.Reflection.BindingFlags Instance =
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        private static readonly System.Reflection.FieldInfo Target = typeof(PlayerController).GetField("objectToInteract", Instance);
+        private static readonly System.Reflection.MethodInfo Interact = typeof(PlayerController).GetMethod("Interact", Instance);
+
+        internal static void ClearTarget(PlayerController player)
+        {
+            if (player != null) Target?.SetValue(player, null);
+        }
+
+        internal static void Click(PlayerController player, Iinteractable target)
+        {
+            if (player == null || !player.isActiveAndEnabled || target == null || Target == null || Interact == null) return;
+            var saved = Target.GetValue(player);
+            try
+            {
+                Target.SetValue(player, target);
+                Interact.Invoke(player, null);
+            }
+            finally { if (player != null) Target.SetValue(player, saved); }
         }
     }
 }

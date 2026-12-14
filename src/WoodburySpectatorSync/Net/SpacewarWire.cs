@@ -9,7 +9,7 @@ namespace WoodburySpectatorSync.Net
     {
         Init = 1, Host = 2, Join = 3, Leave = 4, Friends = 5, Invite = 6, Send = 7, Shutdown = 8, ResetPeer = 9, BlockPeer = 10,
         Ready = 100, Lobby = 101, Packet = 102, Friend = 103, FriendsEnd = 104,
-        Invitation = 105, PeerLeft = 106, Error = 107, Status = 108, Ack = 109, ConnectionLost = 110, PeerMetrics = 111, RelayStatus = 112
+        Invitation = 105, PeerLeft = 106, Error = 107, Status = 108, Ack = 109, ConnectionLost = 110, PeerMetrics = 111, RelayStatus = 112, RelayRetry = 113
     }
 
     internal sealed class SpacewarFrame

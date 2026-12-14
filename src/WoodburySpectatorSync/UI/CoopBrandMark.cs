@@ -14,6 +14,9 @@ namespace WoodburySpectatorSync.UI
 
         public void Draw()
         {
+            var subtitles = SubTextManager.GetInstance();
+            var text = subtitles != null ? subtitles.GetComponent<TMPro.TMP_Text>() : null;
+            if (text != null && text.isActiveAndEnabled && !string.IsNullOrEmpty(text.text)) return;
             EnsureStyles();
 
             var width = Mathf.Min(330f, Mathf.Max(250f, Screen.width - 24f));
