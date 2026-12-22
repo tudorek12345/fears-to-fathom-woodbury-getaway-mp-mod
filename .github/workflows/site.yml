@@ -36,9 +36,11 @@ jobs:
           printf '%s  %s\n' "$(jq -er '.archiveSha256' "$manifest")" "$bundle" | sha256sum --check
           test "$(stat -c%s "$bundle")" = "$(jq -er '.sizeBytes' "$manifest")"
           version="$(jq -er '.plugin' "$manifest")"
-          test -s "site/downloads/woodbury-$version-discord.txt"
-          jq -e --arg v "$version" --argjson p "$(jq -er '.protocol' "$manifest")" \
-            '.meta.plugin == $v and .meta.protocol == $p' site/data/sync-status.json >/dev/null
+          release="$(jq -er '.release // .plugin' "$manifest")"
+          test -s "site/downloads/woodbury-$release-discord.txt"
+          grep -Fq "downloads/woodbury-coop-latest.7z?v=$release" site/index.html
+          jq -e --arg v "$version" --arg r "$release" --argjson p "$(jq -er '.protocol' "$manifest")" \
+            '.meta.plugin == $v and .meta.release == $r and .meta.protocol == $p' site/data/sync-status.json >/dev/null
           if git ls-files | grep -Ei '(^|/)(src|decompiled[^/]*|lib|tests)/|\.(cs|csproj|sln|pdb|dll)$'; then
             echo "::error::Unexpected development files in the release tree"
             exit 1

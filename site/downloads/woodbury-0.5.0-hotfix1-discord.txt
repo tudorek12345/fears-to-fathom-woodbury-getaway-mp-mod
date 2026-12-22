@@ -1,0 +1,10 @@
+**Woodbury Co-op v0.5.0 Hotfix 1 is out for Windows**
+
+- Smoother passenger travel on Road Trip and the approaches to the pizzeria and cabin. The host now sends about 30 vehicle updates per second while moving, up from five.
+- Clearer views when switching seats or picking up the Ouija board. Both players can still see the hands on the planchette.
+- A missed Jenga click no longer blocks the next pick. Fixed a rendering error when a guest starts tracing a block.
+
+**Both players need the full download.** Back up your settings and extract the bundle beside the game executable. The menu still says 0.5.0. Look for `0.5.0-hotfix1` in `BUILD_INFO.json`.
+https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
+
+Two instances on one PC passed the driving, guest typing, Jenga and Ouija checks. We still need feedback from separate Steam accounts and full story runs. If you see a snap, please include the chapter, seat and connection type.

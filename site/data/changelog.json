@@ -1,34 +1,47 @@
 {
   "unreleased": {
-    "label": "v0.5.0 · Travelers and shared activities",
-    "rangeNote": "22 December 2026 · Windows test build. Both players need the full new package.",
+    "label": "v0.5.0 Hotfix 1",
+    "rangeNote": "22 December 2026 · Windows test build. Both players should install this update.",
     "groups": [
       {
-        "section": "Bring your own character",
+        "section": "Smoother driving",
         "bullets": [
-          "Choose a body, face, hair, coat and accessories. The editor and your partner see the same character.",
-          "New walking, sprinting, seated and holding poses include finger grips and visible hands at the Ouija board."
+          "The truck now sends about 30 updates per second while moving, up from five. The guest sees smoother motion between updates.",
+          "Road Trip, Pizzeria and Cabin now use one movement source for the truck. Switching seats keeps the view attached to the vehicle.",
+          "Reduced repeated checks for traffic and characters that could interrupt a drive."
         ]
       },
       {
-        "section": "Share more of the story",
+        "section": "Clearer views and more reliable turns",
         "bullets": [
-          "Guests can carry drinks and loose objects independently, sip a drink or hand it to the host. Story items stay with the host.",
-          "Help with typing, trace a Jenga turn and move the Ouija planchette together. Rejoining brings the guest back into the current round.",
-          "Improved vending, phone alerts, fishing, cooking, doors, dialogue choices, passenger seats and character transitions."
+          "A nearby traveler’s head or jacket no longer fills the camera during the tested seat changes and Ouija pickup. You can still see both hands on the board.",
+          "A missed guest click in Jenga no longer blocks the next selection. Fixed a rendering error at the start of a trace.",
+          "The tower can still fall on Mike’s turn if the remaining pieces cannot support it."
         ]
       },
       {
-        "section": "Stay connected",
+        "section": "What we tested",
         "bullets": [
-          "Choose automatic or relay-only Spacewar routing. See connection progress, ping and the active route when connected.",
-          "Brief interruptions trigger a reconnect attempt. The host can keep the session open while the guest catches up.",
-          "Loading waits for the required scene objects. Joining during typing restores Office first."
+          "Two instances on one PC showed no large jumps over 180 metres of Road Trip, 48 metres near the pizzeria and 82 metres on the cabin approach.",
+          "Guest typing and retry, Jenga handoff and collapse, and both Ouija rounds passed. A full story run and two-account Steam play are still open."
         ]
       }
     ]
   },
   "history": [
+    {
+      "version": "0.5.0",
+      "bullets": [
+        "Choose a body, face, hair, coat and accessories. The editor and your partner see the same character.",
+        "New walking, sprinting, seated and holding poses include finger grips and visible hands at the Ouija board.",
+        "Guests can carry drinks and loose objects independently, sip a drink or hand it to the host. Story items stay with the host.",
+        "Help with typing, trace a Jenga turn and move the Ouija planchette together. Rejoining brings the guest back into the current round.",
+        "Improved vending, phone alerts, fishing, cooking, doors, dialogue choices, passenger seats and character transitions.",
+        "Choose automatic or relay-only Spacewar routing. See connection progress, ping and the active route when connected.",
+        "Brief interruptions trigger a reconnect attempt. The host can keep the session open while the guest catches up.",
+        "Loading waits for the required scene objects. Joining during typing restores Office first."
+      ]
+    },
     {
       "version": "0.4.52",
       "bullets": [

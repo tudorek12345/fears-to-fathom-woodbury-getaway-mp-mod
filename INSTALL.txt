@@ -1,11 +1,12 @@
-Woodbury Co-op v0.5.0 for Windows
+Woodbury Co-op v0.5.0 Hotfix 1 for Windows
 
 Both players need the same bundled mod from the official website.
 https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
 
 1. Back up any custom settings. Close the game.
 2. Extract the entire archive into your game folder beside the game executable.
-3. Open Multiplayer with F11 on both PCs.
+3. Confirm BUILD_INFO.json lists 0.5.0-hotfix1 under release. The menu still
+   shows 0.5.0. Open Multiplayer with F11 on both PCs.
 4. Choose Spacewar and sign in to two separate Steam accounts.
    The host selects Host game, finds a friend and clicks Invite.
    The guest selects Accept invite. Joining by lobby ID is also available.

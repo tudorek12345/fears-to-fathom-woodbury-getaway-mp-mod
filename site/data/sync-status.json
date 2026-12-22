@@ -3,26 +3,28 @@
     "plugin": "0.5.0",
     "protocol": 10,
     "lastUpdated": "2026-12-22",
-    "subhead": "Play Woodbury Getaway with a friend. Customize your travelers, share the ride and take turns at the cabin table over LAN or Steam Spacewar.",
+    "subhead": "Play Woodbury Getaway with a friend over LAN or Steam Spacewar. Hotfix 1 smooths out the drive, clears blocked camera views and fixes missed clicks in Jenga.",
     "repo": "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod",
     "download": {
-      "label": "Woodbury Co-op 0.5.0 test build",
-      "url": "downloads/woodbury-coop-latest.7z",
+      "label": "Woodbury Co-op v0.5.0 Hotfix 1",
+      "url": "downloads/woodbury-coop-latest.7z?v=0.5.0-hotfix1",
       "sizeMb": 8.2,
       "protocol": 10,
-      "note": "Local two-player tests covered all ten build scenes, eight reconnects, twelve checkpoints and a 10-minute session. The full story and live two-account Steam play are still unverified."
-    }
+      "note": "Two instances on one PC passed targeted checks for driving, guest typing, Jenga and both Ouija rounds. A continuous campaign and live two-account Steam play are still unverified."
+    },
+    "release": "0.5.0-hotfix1",
+    "label": "v0.5.0 Hotfix 1"
   },
   "scenes": [
     {
       "id": "office",
       "name": "Office",
-      "status": "Locally tested",
+      "status": "Hotfix tested locally",
       "summary": "Make coffee together, use the vending machine and help with typing.",
       "synced": [
         "Cup and lid interactions",
         "Vending and independent can pickup",
-        "Typing progress, failure and retry",
+        "Guest typing, retry and return to the same Office scene",
         "Rejoin during typing and return to Office"
       ],
       "notSynced": [
@@ -32,7 +34,7 @@
     {
       "id": "parkinglot",
       "name": "Parking Lot",
-      "status": "Locally tested",
+      "status": "Tested in v0.5.0",
       "summary": "Stay together as you leave the office and head for the car.",
       "synced": [
         "Shared street activity and story events",
@@ -46,24 +48,24 @@
     {
       "id": "roadtrip",
       "name": "Road Trip",
-      "status": "Locally tested",
-      "summary": "Ride together with separate passenger views.",
+      "status": "Hotfix tested locally",
+      "summary": "Switch seats and watch the road from separate viewpoints.",
       "synced": [
-        "Vehicle movement and seats",
-        "Traffic and character poses",
-        "Dialogue and chapter reconnect"
+        "Smoother guest movement at about 30 vehicle updates per second",
+        "Seat swaps, traffic and dialogue",
+        "No large jumps detected over 180 metres in the local driving check"
       ],
       "notSynced": [
-        "Long-distance Internet driving and camera checks"
+        "A long drive over the Internet with two Steam accounts"
       ]
     },
     {
       "id": "pizzeria",
       "name": "Pizzeria",
-      "status": "Locally tested",
+      "status": "Hotfix tested locally",
       "summary": "Follow the same arrival, vending choices and phone updates.",
       "synced": [
-        "Arrival and vehicle seating",
+        "Smoother approach, passenger views and stopping at the restaurant",
         "Vending selection and drinks",
         "Phone notifications and shared story events"
       ],
@@ -74,13 +76,13 @@
     {
       "id": "cabin",
       "name": "Cabin",
-      "status": "Locally tested",
-      "summary": "Fish, cook dinner and take turns at the table.",
+      "status": "Hotfix tested locally",
+      "summary": "Fish, cook dinner and play Jenga or Ouija together.",
       "synced": [
-        "Fishing progress and catch",
-        "Ingredients, oven and plating",
-        "Jenga turns and tower collapse",
-        "Ouija movement, both rounds, scare and rejoining"
+        "Approach and seat changes without the other traveler blocking the driver",
+        "Shared fishing progress, catch, oven and plating",
+        "Guest Jenga selection, turn handoff and a separate tower collapse",
+        "Ouija pickup, planchette movement, both rounds, scare and return to play"
       ],
       "notSynced": [
         "The uninterrupted journey from finding the board through dinner"

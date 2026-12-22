@@ -4,9 +4,9 @@
   },
   "headlineFeatures": [
     {
-      "title": "Steam invitations",
+      "title": "Steam invitations and driving",
       "status": "Needs two PCs",
-      "summary": "Check delivery, accepting an invitation, joining by ID and reconnecting over the Internet.",
+      "summary": "Check friend invitations, joining by ID, reconnecting and long drives on two PCs with different Steam accounts.",
       "scenes": [
         "Spacewar"
       ]
@@ -20,9 +20,9 @@
       ]
     },
     {
-      "title": "Hands and seating",
+      "title": "Visibility and movement",
       "status": "Playtesting",
-      "summary": "Review grips, stairs and camera clearance in close spaces. Report the item and chapter if a pose looks wrong.",
+      "summary": "Check passenger views, grips and stairs with more character combinations. Please include the chapter and your seat when reporting a blocked view.",
       "scenes": [
         "Vehicles",
         "Cabin"
@@ -32,7 +32,7 @@
   "unsyncedScenes": [
     {
       "name": "Internet play",
-      "impact": "Single-account hosting passed. Direct and relay connections with two Steam accounts still need live testing."
+      "impact": "One-account hosting worked. Direct and relay play, guest driving and recovery on two separate Steam accounts still need live testing."
     },
     {
       "name": "Optional story paths",
@@ -41,13 +41,13 @@
   ],
   "milestones": [
     {
-      "id": "0.5.0",
+      "id": "0.5.0 Hotfix 1",
       "title": "Available now",
-      "subtitle": "New travelers and more shared activities.",
+      "subtitle": "Driving and shared activities tested on one PC.",
       "items": [
-        "Independent guest props and drinks",
-        "Typing, Jenga and Ouija participation",
-        "Reconnect checks across all six chapters"
+        "Smoother driving and clearer passenger views",
+        "Jenga selection and tracing fixes",
+        "Clearer Ouija pickup and two working rounds"
       ]
     },
     {

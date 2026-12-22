@@ -13,7 +13,7 @@
     {
       "name": "Guest inventory",
       "status": "partial",
-      "note": "Carry loose items and cans. Press R to open or sip, G to drop and H to offer an item to a nearby host. Hold Left Shift for the left hand. Quest items remain shared."
+      "note": "Guests can carry loose items and cans. R opens or sips, G drops and H offers an item to a nearby host. Hold Left Shift for the left hand. The host handles quests and recipes."
     },
     {
       "name": "Doors and dialogue",
@@ -33,12 +33,12 @@
     {
       "name": "Cars and passenger seats",
       "status": "done",
-      "note": "Use F12 to ride along and Shift+F12 to change seats. Both views follow the vehicle."
+      "note": "Moving vehicles now update about 30 times per second. F12 toggles riding along and Shift+F12 switches seats. Checked on the road, at the pizzeria and on the cabin approach."
     },
     {
       "name": "Traffic and characters",
       "status": "partial",
-      "note": "Shared traffic, character movement and scripted changes. Some camera angles and poses still need playtesting."
+      "note": "Traffic and scripted movement follow the host. A nearby traveler now moves out of view when their head or jacket would block the camera. Some poses still need wider testing."
     },
     {
       "name": "Fishing",
@@ -53,12 +53,12 @@
     {
       "name": "Ouija board",
       "status": "done",
-      "note": "Both players can move the planchette during a question. Shared hands, lighting, scare and round recovery."
+      "note": "Guide the planchette together. The pickup view stays clear and both hands remain visible. Both rounds, the scare and the return to play passed locally."
     },
     {
       "name": "Jenga",
       "status": "done",
-      "note": "Take turns picking blocks and tracing the guide. Both players see the tower fall."
+      "note": "Share the player turn against Mike. Pick a block and trace the guide. A missed pick no longer blocks the next click. Turn handoff and collapse passed separate tests."
     },
     {
       "name": "Typing game",
@@ -78,7 +78,7 @@
     {
       "name": "LAN / IP",
       "status": "done",
-      "note": "Two players can use the host’s LAN address. Both PCs need the same package."
+      "note": "Join through the host’s LAN address. Both players need the full Hotfix 1 bundle, even if the menu says 0.5.0."
     },
     {
       "name": "Spacewar invitations",
@@ -88,7 +88,7 @@
     {
       "name": "Connection recovery",
       "status": "partial",
-      "note": "Temporary interruptions trigger retries. LAN reconnects passed in all six chapters. Internet recovery remains unverified."
+      "note": "Temporary interruptions trigger retries. The original v0.5.0 build passed LAN reconnect checks across six chapters. Internet recovery still needs testing."
     },
     {
       "name": "Proximity voice",

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="146" height="22" role="img" aria-label="Test build v0.5.0">
-  <rect width="146" height="22" rx="4" fill="#192433"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="222" height="22" role="img" aria-label="Test build v0.5.0 Hotfix 1">
+  <rect width="222" height="22" rx="4" fill="#192433"/>
   <g font-family="Verdana,sans-serif" font-size="12" text-anchor="middle" fill="#fff">
-    <text x="44" y="15">Test build</text><text x="111" y="15" fill="#ffb5ab">v0.5.0</text>
+    <text x="44" y="15">Test build</text><text x="151" y="15" fill="#ffb5ab">v0.5.0 Hotfix 1</text>
   </g>
 </svg>

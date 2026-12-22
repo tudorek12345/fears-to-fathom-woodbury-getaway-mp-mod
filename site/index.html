@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Woodbury Getaway Co-op Mod — Fears to Fathom | Download &amp; Setup</title>
+<title>Woodbury Getaway Co-op Mod — v0.5.0 Hotfix 1 | Download &amp; Setup</title>
 <meta name="description" content="Download the unofficial two-player Windows mod for Fears to Fathom: Woodbury Getaway. Set up LAN or Steam Spacewar, customize your traveler and play together.">
 <meta name="keywords" content="Fears to Fathom, Woodbury Getaway, co-op mod, multiplayer mod, F2F coop, Woodbury multiplayer, Woodbury coop, horror game co-op, BepInEx mod">
 <meta name="author" content="tudorek12345">
@@ -29,7 +29,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/winter-arrival.webp" as="image">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=0.5.0-hotfix1">
 
 <!-- JSON-LD structured data for search engines -->
 <script type="application/ld+json">
@@ -41,6 +41,8 @@
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Game mod",
   "operatingSystem": "Windows",
+  "softwareVersion": "0.5.0-hotfix1",
+  "downloadUrl": "https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-latest.7z?v=0.5.0-hotfix1",
   "softwareRequirements": "Fears to Fathom: Woodbury Getaway, BepInEx 5 Mono, .NET 4.7.2",
   "description": "Download the unofficial two-player Windows mod for Fears to Fathom: Woodbury Getaway. Set up LAN or Steam Spacewar, customize your traveler and play together.",
   "url": "https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/",
@@ -127,10 +129,30 @@
     <h1 id="main-title">Woodbury<br>Getaway <em>Co-op</em></h1>
     <p id="hero-subhead">Team up over LAN or Steam Spacewar. Pick your look, take turns at Jenga and guide the Ouija board together in this unofficial Windows mod.</p>
     <div class="actions">
-      <a class="download" id="hero-repo" href="downloads/woodbury-coop-latest.7z?v=0.5.0" download="Woodbury-Co-op-v0.5.0.7z"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download v0.5.0</span></a>
+      <a class="download" id="hero-repo" href="downloads/woodbury-coop-latest.7z?v=0.5.0-hotfix1" download="Woodbury-Co-op-v0.5.0-hotfix1.7z"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download v0.5.0 Hotfix 1</span></a>
       <a href="#source" class="guide">Setup guide <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="build-line" id="hero-meta">Experimental build · Install the same version on both PCs</div>
+    <div class="build-line" id="hero-meta">Experimental · Windows · BepInEx 5 included</div>
+    <p class="patch-note"><strong>Host and guest both need this update.</strong> The menu still shows v0.5.0. <a href="#hotfix">What changed ↓</a></p>
+  </div>
+</section>
+<section id="hotfix" class="section section-alt" aria-labelledby="release-title">
+  <div class="container release-highlight">
+    <div class="section-head">
+      <span class="eyebrow">v0.5.0 Hotfix 1</span>
+      <h2 id="release-title">A smoother ride</h2>
+      <p>Guests see steadier movement on the road. Passenger cameras now follow the car more closely, and your partner’s model stays clear of the view during seat changes and pickups.</p>
+      <p>Missed a Jenga block? Click again to select it. You can also retry typing and return to the same Office.</p>
+      <a href="#changes">Full release notes →</a>
+    </div>
+    <figure class="drive-pair">
+      <a href="assets/showcase/050hf1/drive.png" aria-label="Open the full-size driving comparison">
+        <img src="assets/showcase/050hf1/drive.png" width="3792" height="1185" loading="lazy" decoding="async" alt="The host and guest pass oncoming headlights near the pizzeria">
+        <span aria-hidden="true">Host</span><span aria-hidden="true">Guest</span>
+      </a>
+      <figcaption>Host and guest near the pizzeria, captured in v0.5.0 before the hotfix.</figcaption>
+      <p><b>Tested locally on one PC.</b> A full campaign and online play with two Steam accounts still need testing. <a href="#faq">Test details →</a></p>
+    </figure>
   </div>
 </section>
 <section id="gallery" class="section">
@@ -144,20 +166,14 @@
       </div>
     </header>
     <div id="shots" class="shot-grid" tabindex="0" aria-label="Co-op screenshots">
+      <figure class="shot"><a href="assets/showcase/050hf1/board.png"><img src="assets/showcase/050hf1/board.png" alt="Host and guest touch the planchette at the basement table" loading="lazy" decoding="async" width="1896" height="1185"></a><figcaption><strong>Two hands on the board</strong>Guide the planchette together while a question is open.</figcaption></figure>
+      <figure class="shot"><a href="assets/showcase/050hf1/pickup.png"><img src="assets/showcase/050hf1/pickup.png" alt="The host holds the Ouija box in the kitchen facing Mike" loading="lazy" decoding="async" width="1896" height="1185"></a><figcaption><strong>A clearer view</strong>Pick up the Ouija box without your partner’s jacket blocking the camera.</figcaption></figure>
       <figure class="shot"><a href="assets/preview/traveler.png"><img src="assets/preview/traveler.png" alt="Character editor with a traveler in a plum hoodie and glasses" loading="lazy" decoding="async" width="1280" height="720"></a><figcaption><strong>Choose your traveler</strong>Pick your face, hair, clothes and accessories before joining.</figcaption></figure>
-      <figure class="shot"><a href="assets/preview/planchette.png"><img src="assets/preview/planchette.png" alt="Two hands guiding the planchette across the basement Ouija board" loading="lazy" decoding="async" width="1280" height="720"></a><figcaption><strong>Two hands on the board</strong>Move the planchette together while a question is open.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/052/invite.png"><img src="assets/showcase/052/invite.png" alt="Find a Steam friend" loading="lazy" width="1280" height="720"></a><figcaption><strong>Find a Steam friend</strong>Search by name or Steam ID and invite from the lobby. Demo names and lobby.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/052/accept.png"><img src="assets/showcase/052/accept.png" alt="An invitation arrives" loading="lazy" width="1280" height="720"></a><figcaption><strong>An invitation arrives</strong>Accept or decline in Multiplayer. This screen uses a simulated invite.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/050/cabin-client.png"><img src="assets/showcase/050/cabin-client.png" alt="The drive to the cabin" loading="lazy" width="1280" height="720"></a><figcaption><strong>The drive to the cabin</strong>The guest’s view during driving dialogue in the Cabin chapter. Captured in 0.4.50.</figcaption></figure>
       <figure class="shot"><a href="assets/showcase/050/pizzeria-client.png"><img src="assets/showcase/050/pizzeria-client.png" alt="Pizzeria arrival" loading="lazy" width="1280" height="720"></a><figcaption><strong>Pizzeria arrival</strong>Guest view with Mike at the wheel. Captured in 0.4.50.</figcaption></figure>
     </div>
-    <aside class="release-highlight" aria-labelledby="release-title">
-      <div>
-        <h3 id="release-title">New in v0.5.0</h3>
-        <p>Guests can carry and share loose items, type in the Office and take a turn at Jenga. Spacewar can now retry a dropped connection, and you can choose a relay before you play.</p>
-      </div>
-      <a href="#changes">All changes →</a>
-    </aside>
   </div>
 </section>
 <dialog id="viewer" aria-labelledby="view-label">
@@ -171,7 +187,7 @@
     <header class="section-head">
       <span class="eyebrow">Setup guide</span>
       <h2>Play together</h2>
-      <p>Both players need a Windows copy of <i>Fears to Fathom: Woodbury Getaway</i>. Download the same bundle from this page on both PCs. BepInEx 5 is included.</p>
+      <p>Both players need a Windows copy of <i>Fears to Fathom: Woodbury Getaway</i>. Install <b>v0.5.0 Hotfix 1</b> on both PCs, even if the game menu already says v0.5.0. BepInEx 5 is included.</p>
     </header>
     <ol class="setup-steps">
       <li><h3>Extract the archive</h3><p>Back up your mod settings. Extract the complete .7z into the game folder and replace old mod files. Check that <code>winhttp.dll</code>, <code>doorstop_config.ini</code> and <code>BepInEx</code> sit beside the game’s .exe.</p></li>
@@ -182,15 +198,15 @@
       </li>
     </ol>
     <p class="setup-note">Once connected, the host selects <b>Start story</b> or <b>Resume</b>. Open <kbd>F5</kbd> and choose <b>Save checkpoint</b> to record a named restart point. Exact positions and puzzle moves reset when you resume.</p>
-    <details class="checksum"><summary>Verify your download</summary><p>Compare the SHA-256 of your archive with the <a href="downloads/build-info.json">build manifest</a>.</p><div><code id="download-hash"></code><button id="copy-hash" type="button" hidden>Copy hash</button></div></details>
+    <details class="checksum"><summary>Verify your download</summary><p>Compare the SHA-256 of your archive with the <a href="downloads/build-info.json?v=0.5.0-hotfix1">build manifest</a>.</p><div><code id="download-hash"></code><button id="copy-hash" type="button" hidden>Copy hash</button></div></details>
     <div class="get-wrap">
-      <a class="get-card get-card-build" id="download-build" href="downloads/woodbury-coop-latest.7z?v=0.5.0" download="Woodbury-Co-op-v0.5.0.7z">
+      <a class="get-card get-card-build" id="download-build" href="downloads/woodbury-coop-latest.7z?v=0.5.0-hotfix1" download="Woodbury-Co-op-v0.5.0-hotfix1.7z">
         <div class="get-card-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z"/></svg>
         </div>
         <div class="get-card-body">
           <h3>Download the bundle</h3>
-          <p id="download-note">Experimental v0.5.0 for Windows, including BepInEx 5.</p>
+          <p id="download-note">v0.5.0 Hotfix 1 for Windows, including BepInEx 5.</p>
           <span class="get-card-cta">Download .7z ↓</span>
         </div>
       </a>
@@ -206,7 +222,7 @@
         </div>
       </a>
 
-      <a class="get-card get-card-gh" id="get-card-gh" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">
+      <a class="get-card get-card-gh" id="get-card-gh" href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.5.0-hotfix1" target="_blank" rel="noopener noreferrer">
         <div class="get-card-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0z"/></svg>
         </div>
@@ -300,7 +316,7 @@
     <header class="section-head">
       <span class="eyebrow">Release notes</span>
       <h2>Recent updates</h2>
-      <p>See what changed or open the <a id="notes" href="downloads/woodbury-0.5.0-discord.txt">Discord release notes</a>.</p>
+      <p>See what changed or open the <a id="notes" href="downloads/woodbury-0.5.0-hotfix1-discord.txt">Discord release notes</a>.</p>
     </header>
     <div class="timeline" id="timeline">
       <!-- rendered by app.js -->
@@ -316,8 +332,9 @@
     </header>
     <div class="faq-list">
       <details class="faq-item" open>
-        <summary>What has been tested in v0.5.0?</summary>
-        <p>Two game sessions on one PC tested chapter loading, reconnects, Office typing, Ouija and Jenga. Steam hosting, friend search and relay availability were checked on one account.</p>
+        <summary>What has been tested in Hotfix 1?</summary>
+        <p>Two game windows ran on one PC at 30 FPS. The guest’s view showed no large jumps during short driving checks on the road trip, near the pizzeria and on the cabin approach. Different hardware or network conditions may still cause hitches.</p>
+        <p>Both players completed the Ouija rounds and returned to gameplay. The guest retried typing, selected a Jenga block after a miss and reached the next turn after Mike played.</p>
         <p>This release is experimental. Invitations between two real Steam accounts, internet play and a full uninterrupted co-op story run still need testing. The base game also reported a Steam achievement error at the credits on the test PC.</p>
       </details>
       <details class="faq-item" id="steam-help">
@@ -478,7 +495,7 @@
   </div>
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=0.5.0-hotfix1"></script>
 
 </body>
 </html>

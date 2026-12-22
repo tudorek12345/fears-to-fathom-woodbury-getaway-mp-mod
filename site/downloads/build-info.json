@@ -1,8 +1,11 @@
 {
   "plugin": "0.5.0",
+  "release": "0.5.0-hotfix1",
+  "label": "v0.5.0 Hotfix 1",
   "protocol": 10,
-  "builtAtUtc": "2026-12-22T13:45:24.7143472Z",
-  "archiveSha256": "d3273afc721900bdc4e832b6d52285147b9c0a62d8af8cebc61ea56a270ef3d6",
-  "sizeBytes": 8598538,
-  "validation": "Local two-player tests covered all ten build scenes, eight reconnects, twelve checkpoints and a 10-minute session. The full story and live two-account Steam play are still unverified."
+  "builtAtUtc": "2026-12-22T18:07:55.7727794Z",
+  "archiveSha256": "70773e24fc99c173b3b273a0114be80e376e900d6e1d9cbc4f90f857984f624e",
+  "sizeBytes": 8600234,
+  "pluginSha256": "6a17c4c41840121b6d6812a97987880bada4b967043dbd0929583fd917b4e845",
+  "validation": "Two instances on one PC passed targeted checks for driving, guest typing, Jenga and both Ouija rounds. A continuous campaign and live two-account Steam play are still unverified."
 }

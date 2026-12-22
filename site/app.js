@@ -139,23 +139,27 @@
     }
   }
 
-  load("data/sync-status.json", "scene-grid", ({ meta, scenes }) => {
+  load("data/sync-status.json?v=0.5.0-hotfix1", "scene-grid", ({ meta, scenes }) => {
     renderScenes(scenes);
     if (meta?.subhead) byId("hero-subhead").textContent = meta.subhead;
   });
-  load("data/systems.json", "systems-grid", ({ systems }) => { renderSystems(systems); initFilters(); });
-  load("data/changelog.json", "timeline", renderTimeline);
-  load("data/roadmap.json", "milestone-row", renderRoadmap);
-  load("downloads/build-info.json", "hero-meta", (build) => {
-    const version = build.plugin;
+  load("data/systems.json?v=0.5.0-hotfix1", "systems-grid", ({ systems }) => { renderSystems(systems); initFilters(); });
+  load("data/changelog.json?v=0.5.0-hotfix1", "timeline", renderTimeline);
+  load("data/roadmap.json?v=0.5.0-hotfix1", "milestone-row", renderRoadmap);
+  load("downloads/build-info.json?v=0.5.0-hotfix1", "hero-meta", (build) => {
+    // Patches can share the in-game version while shipping different archives.
+    // Keep the static links if a cache serves the pre-patch manifest.
+    if (!build.release) return;
+    const version = build.release;
+    const label = build.label || "v" + version;
     const bundle = "downloads/woodbury-coop-latest.7z?v=" + encodeURIComponent(version);
     byId("hero-repo").href = byId("download-build").href = bundle;
     byId("hero-repo").download = byId("download-build").download = "Woodbury-Co-op-v" + version + ".7z";
     byId("notes").href = "downloads/woodbury-" + encodeURIComponent(version) + "-discord.txt";
     const size = (build.sizeBytes / 1048576).toFixed(1);
-    byId("hero-repo").querySelector("span").textContent = "Download v" + version;
-    byId("hero-meta").textContent = "Experimental  ·  " + size + " MB  ·  Use the same version on both PCs";
-    byId("download-note").textContent = "v" + version + " · " + size + " MB · Windows · BepInEx 5 included";
+    byId("hero-repo").querySelector("span").textContent = "Download " + label;
+    byId("hero-meta").textContent = "Experimental · Windows · " + size + " MB · BepInEx 5 included";
+    byId("download-note").textContent = label + " · " + size + " MB · Windows · BepInEx 5 included";
     if (build.validation) byId("build-proof").textContent = build.validation;
     byId("get-card-gh").href = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v" + encodeURIComponent(version);
     byId("download-hash").textContent = build.archiveSha256;
@@ -197,7 +201,7 @@
             <ul>${s.synced.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
           </div>
           <div class="not-synced">
-            <h4>Not yet (${s.notSynced.length})</h4>
+            <h4>Still to test (${s.notSynced.length})</h4>
             <ul>${s.notSynced.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
           </div>
         </div>
@@ -297,7 +301,7 @@
       ent.innerHTML = `
         <summary>
           <div class="tl-head">
-            <h3>v${escapeHtml(v.version)}</h3>
+            <h3>${escapeHtml(v.label || ("v" + v.version))}</h3>
             <span class="tl-meta">${v.bullets.length} change${v.bullets.length === 1 ? "" : "s"}</span>
           </div>
         </summary>
