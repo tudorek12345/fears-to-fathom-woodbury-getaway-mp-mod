@@ -1,21 +1,19 @@
 # Woodbury Co-op
 
-Play **Fears to Fathom: Woodbury Getaway** with a friend. Each player needs a copy of the game on Windows.
+Play **Fears to Fathom: Woodbury Getaway** with a friend on Windows.
 
 <!-- AUTO:STATUS-BEGIN -->
 **[Download the bundled mod from the official website](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/)**
 
-Both players must install the same test build (**v0.4.52**). BepInEx is included.
+Both players must install the same test build (**v0.5.0**). BepInEx is included.
 <!-- AUTO:STATUS-END -->
 
-## Play together
+1. Extract the full `.7z` beside the game’s `.exe` on both PCs.
+2. Open **Multiplayer** with **F11**. Choose **Spacewar** on separate Steam accounts or **LAN / IP**.
+3. Choose **Host game**. Invite a Steam friend by name or share the lobby ID. For LAN, share the host’s address.
 
-1. Extract the `.7z` into your game folder. Open **Multiplayer** (F11).
-2. Choose **Spacewar** on both PCs with separate Steam accounts.
-3. Choose **Host game**, search for your friend and click **Invite**. Your friend selects **Accept invite**.
+**Experimental release.** Live two-account Steam play and a full paired story run still need testing.
 
-You can also join by lobby ID or LAN address. Two-account Steam play still needs testing.
+[Setup and FAQ](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) · [What changed](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.5.0) · [Discord](https://discord.gg/tyEhwgSxzV)
 
-[Setup guide](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) · [FAQ](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#faq) · [Discord](https://discord.gg/tyEhwgSxzV)
-
-Unofficial fan mod by Heperkoo. [License](LICENSE.md)
+Unofficial fan mod by Heperkoo. Each player needs the game. [License](LICENSE.md)

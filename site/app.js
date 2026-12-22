@@ -141,26 +141,23 @@
 
   load("data/sync-status.json", "scene-grid", ({ meta, scenes }) => {
     renderScenes(scenes);
-    renderGitHubPanel(meta);
-    if (meta.subhead) byId("hero-subhead").textContent = meta.subhead;
+    if (meta?.subhead) byId("hero-subhead").textContent = meta.subhead;
   });
   load("data/systems.json", "systems-grid", ({ systems }) => { renderSystems(systems); initFilters(); });
   load("data/changelog.json", "timeline", renderTimeline);
-  load("data/roadmap.json", "milestone-row", (data) => {
-    renderRoadmap(data);
-    renderCommits(data);
-  });
+  load("data/roadmap.json", "milestone-row", renderRoadmap);
   load("downloads/build-info.json", "hero-meta", (build) => {
     const version = build.plugin;
     const bundle = "downloads/woodbury-coop-latest.7z?v=" + encodeURIComponent(version);
     byId("hero-repo").href = byId("download-build").href = bundle;
+    byId("hero-repo").download = byId("download-build").download = "Woodbury-Co-op-v" + version + ".7z";
     byId("notes").href = "downloads/woodbury-" + encodeURIComponent(version) + "-discord.txt";
     const size = (build.sizeBytes / 1048576).toFixed(1);
     byId("hero-repo").querySelector("span").textContent = "Download v" + version;
-    byId("hero-meta").textContent = "Test build  ·  " + size + " MB  ·  Protocol " + build.protocol + "  ·  " + build.builtAtUtc.slice(0, 10);
-    byId("download-note").textContent = "v" + version + " · " + size + " MB · Protocol " + build.protocol + ". Both players need this version.";
-    byId("build-proof").textContent = build.validation;
-    byId("report").href = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/docs/VALIDATION-" + encodeURIComponent(version) + ".md";
+    byId("hero-meta").textContent = "Experimental  ·  " + size + " MB  ·  Use the same version on both PCs";
+    byId("download-note").textContent = "v" + version + " · " + size + " MB · Windows · BepInEx 5 included";
+    if (build.validation) byId("build-proof").textContent = build.validation;
+    byId("get-card-gh").href = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v" + encodeURIComponent(version);
     byId("download-hash").textContent = build.archiveSha256;
     const copy = byId("copy-hash");
     copy.hidden = !navigator.clipboard;
@@ -204,20 +201,6 @@
             <ul>${s.notSynced.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
           </div>
         </div>
-        ${
-          s.syncedFiles && s.syncedFiles.length
-            ? `<div class="scene-card-files">Files: ${s.syncedFiles
-                .map(
-                  (f) =>
-                    `<a href="https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/blob/main/${escapeHtml(
-                      f
-                    )}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(
-                      f.split("/").pop()
-                    )}</code></a>`
-                )
-                .join(" · ")}</div>`
-            : ""
-        }
       `;
       card.innerHTML = head;
       card.addEventListener("toggle", () => { card.querySelector(".expand-hint span").textContent = card.open ? "Hide details" : "Show details"; });
@@ -285,7 +268,7 @@
     const unr = document.createElement("details");
     unr.className = "tl-entry";
     unr.open = true;
-    const groupsHtml = changelog.unreleased.groups
+    const groupsHtml = (changelog.unreleased?.groups || [])
       .map(
         (g) => `
         <h4 style="margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent-2);">${escapeHtml(
@@ -298,18 +281,19 @@
     unr.innerHTML = `
       <summary>
         <div class="tl-head">
-          <h3>${escapeHtml(changelog.unreleased.label || "Latest")}</h3>
-          <span class="tl-meta">${escapeHtml(changelog.unreleased.rangeNote || "")}</span>
+          <h3>${escapeHtml(changelog.unreleased?.label || "Latest")}</h3>
+          <span class="tl-meta">${escapeHtml(changelog.unreleased?.rangeNote || "")}</span>
         </div>
       </summary>
       <div class="tl-body">${groupsHtml}</div>
     `;
-    tl.appendChild(unr);
+    if (groupsHtml) tl.appendChild(unr);
 
-    // History (collapsed)
-    for (const v of changelog.history) {
+    // Expand the latest release if no changes are pending.
+    for (const v of changelog.history || []) {
       const ent = document.createElement("details");
       ent.className = "tl-entry";
+      ent.open = !tl.firstElementChild;
       ent.innerHTML = `
         <summary>
           <div class="tl-head">
@@ -369,7 +353,7 @@
         .map(
           (m) => `
         <div class="milestone-card">
-          <div class="milestone-id">v${escapeHtml(m.id)}</div>
+          <div class="milestone-id">${escapeHtml(/^\d/.test(m.id) ? "v" + m.id : m.id)}</div>
           <h4>${escapeHtml(m.title)}</h4>
           <p class="milestone-sub">${escapeHtml(m.subtitle)}</p>
           <ul>${m.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
@@ -378,45 +362,6 @@
         .join("");
     }
 
-  }
-
-  // ---------- 5c. GitHub panel --------------------------------
-  function renderGitHubPanel(meta) {
-    if (!meta || !meta.repo) return;
-    const base = meta.repo.replace(/\/$/, "");
-    const set = (id, href) => {
-      const el = document.getElementById(id);
-      if (el) el.href = href;
-    };
-    set("get-card-gh",       base);
-    set("gh-link-code",      base);
-    set("gh-link-commits",   base + "/commits/main");
-    set("gh-link-issues",    base + "/issues");
-    set("gh-link-pulls",     base + "/pulls");
-    set("gh-link-releases",  base + "/releases");
-    set("gh-link-readme",    base + "#readme");
-    set("gh-link-changelog", base + "/blob/main/CHANGELOG.md");
-    set("gh-link-actions",   base + "/actions");
-    set("gh-more",           base + "/commits/main");
-
-  }
-
-  function renderCommits(roadmap) {
-    const base = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod";
-    const list = document.getElementById("commit-list");
-    if (list && roadmap && roadmap.recentCommits) {
-      list.innerHTML = roadmap.recentCommits
-        .map(
-          (c) => `
-        <li class="commit-row">
-          <a class="commit-sha" href="${escapeHtml(base)}/commit/${escapeHtml(
-            c.sha
-          )}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.sha)}</a>
-          <span class="commit-subject">${escapeHtml(c.subject)}</span>
-        </li>`
-        )
-        .join("");
-    }
   }
 
   function initScrollSpy() {

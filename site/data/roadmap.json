@@ -1,153 +1,64 @@
 {
   "meta": {
-    "compiled": "2026-12-14",
-    "source": "Live project status"
+    "compiled": "2026-12-22"
   },
   "headlineFeatures": [
     {
-      "title": "Invite a Steam friend",
-      "summary": "Search by name or Steam ID. The host can send an invite and the guest can accept or decline in Multiplayer. Lobby IDs still work.",
+      "title": "Steam invitations",
+      "status": "Needs two PCs",
+      "summary": "Check delivery, accepting an invitation, joining by ID and reconnecting over the Internet.",
       "scenes": [
         "Spacewar"
-      ],
-      "status": "Two-PC test pending"
+      ]
     },
     {
-      "title": "At the Ouija table",
-      "summary": "Guide the planchette together during each question. The host handles scripted movement and the guest returns to walking when play ends.",
+      "title": "Full story",
+      "status": "Needs a playthrough",
+      "summary": "Play together from Office through credits without chapter jumps. Compare dialogue, scares and the ending.",
       "scenes": [
+        "All six chapters"
+      ]
+    },
+    {
+      "title": "Hands and seating",
+      "status": "Playtesting",
+      "summary": "Review grips, stairs and camera clearance in close spaces. Report the item and chapter if a pose looks wrong.",
+      "scenes": [
+        "Vehicles",
         "Cabin"
-      ],
-      "status": "Paired test"
-    },
-    {
-      "title": "Walking and carrying",
-      "summary": "The traveler turns into a stride, curls their fingers and adjusts both hands for larger items. Shared objects follow the visible grip.",
-      "scenes": [
-        "All chapters"
-      ],
-      "status": "Implemented"
-    },
-    {
-      "title": "Passenger seats in three chapters",
-      "summary": "Each player owns their ride-along position, sent through normal pose synchronization. Road Trip, Pizzeria and the Cabin intro have distinct seats. F12 toggles ride-along; Shift+F12 changes side. Vehicle exits and camera placement still need full-story visual calibration.",
-      "scenes": [
-        "Road Trip",
-        "Pizzeria",
-        "Cabin"
-      ],
-      "status": "Implemented — paired validation"
-    },
-    {
-      "title": "Named checkpoint save & resume",
-      "summary": "The host saves from F5 and resumes from F5 or Multiplayer. The menu names the native restart point. Twelve supported checkpoints cover six gameplay scenes; earlier chapters restart at arrival. Exact positions, dialogue and puzzle moves are not saved.",
-      "scenes": [
-        "Six gameplay scenes"
-      ],
-      "status": "Implemented — native checkpoints"
-    },
-    {
-      "title": "Shared death variants & credits",
-      "summary": "Clients now play the host-selected native run or close catch animation. The paired development route checks all three variants, all eight credits panels and return to the menu. Complete story routes leading to each ending remain unverified.",
-      "scenes": [
-        "Cabin",
-        "Credits"
-      ],
-      "status": "Implemented — targeted branch tests"
+      ]
     }
   ],
   "unsyncedScenes": [
     {
-      "name": "Menus & loading",
-      "impact": "Named checkpoint resume and scene handshakes are implemented. Complete story handoffs and gameplay reconnect still need a paired playthrough."
+      "name": "Internet play",
+      "impact": "Single-account hosting passed. Direct and relay connections with two Steam accounts still need live testing."
     },
     {
-      "name": "Death & end credits",
-      "impact": "All three Cabin death animations and credits presentation have targeted paired tests. The story decisions and cinematic paths leading to each ending remain unverified."
-    },
-    {
-      "name": "Dark cabin — deeper beats",
-      "impact": "Selected late-story state is synchronized. A complete paired dark-chapter playthrough is still required."
+      "name": "Optional story paths",
+      "impact": "Tests exercised individual scenes and activities. A continuous campaign and alternate endings remain open."
     }
   ],
   "milestones": [
     {
+      "id": "0.5.0",
+      "title": "Available now",
+      "subtitle": "New travelers and more shared activities.",
+      "items": [
+        "Independent guest props and drinks",
+        "Typing, Jenga and Ouija participation",
+        "Reconnect checks across all six chapters"
+      ]
+    },
+    {
       "id": "Next",
-      "title": "Test a complete co-op run",
-      "subtitle": "Follow the full story with two players and retest Internet connections.",
+      "title": "Playtest the whole story",
+      "subtitle": "Priorities for the next round of testing.",
       "items": [
-        "Test real invitations on two accounts, play through a scene change and recheck the reported early disconnect.",
-        "Play from the Office through the ending, including the approach to the Ouija table.",
-        "Check hand placement on every item, passenger cameras and exits.",
-        "Test rejoining from active puzzles, late object spawns and dialogue."
+        "Live Steam invitations and reconnects",
+        "A continuous campaign with two people",
+        "Animation and camera refinements"
       ]
-    },
-    {
-      "id": "0.6",
-      "title": "Playable end to end",
-      "subtitle": "A full, clean run you can stream",
-      "items": [
-        "Full story and ending routes",
-        "Gameplay reconnect recovery",
-        "Chapter exits and camera handoffs",
-        "Office + Parking Lot interaction polish"
-      ]
-    },
-    {
-      "id": "0.7",
-      "title": "Vehicle visual calibration",
-      "subtitle": "Polish implemented seats during complete driving sequences",
-      "items": [
-        "Road Trip seat and hand placement",
-        "Pizzeria entry, passenger exit and return",
-        "Cabin intro camera and seating",
-        "Conversation cameras while seated"
-      ]
-    },
-    {
-      "id": "1.0",
-      "title": "Full co-op",
-      "subtitle": "Drop-in recovery and complete gameplay validation",
-      "items": [
-        "Checkpoint progression through a complete story run",
-        "Drop-in join mid-session",
-        "Higher-latency connection testing",
-        "Voice indicator + host controls"
-      ]
-    }
-  ],
-  "recentCommits": [
-    {
-      "sha": "fdc4162",
-      "subject": "Wait for the Pages upload and isolate deployment retries"
-    },
-    {
-      "sha": "4419775",
-      "subject": "Publish v0.4.52 with the Steam invite guide, menu captures and verified Windows bundle"
-    },
-    {
-      "sha": "e7300e4",
-      "subject": "Wait for paired Unity processes to exit between smoke tests"
-    },
-    {
-      "sha": "ae5a132",
-      "subject": "Add Steam friend search, invitations and moonlit multiplayer menus in 0.4.52"
-    },
-    {
-      "sha": "6178603",
-      "subject": "Simplify setup and direct both players to the official bundled download"
-    },
-    {
-      "sha": "d93de88",
-      "subject": "Publish Woodbury Co-op 0.4.51, the new setup guide and verified download"
-    },
-    {
-      "sha": "0f8770b",
-      "subject": "Package verified runtime binaries without rebuilding after Source Link changes"
-    },
-    {
-      "sha": "9612eca",
-      "subject": "Release 0.4.51 with shared Ouija, item grips and Spacewar connection fixes"
     }
   ]
 }

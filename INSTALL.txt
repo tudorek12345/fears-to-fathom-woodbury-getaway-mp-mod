@@ -1,50 +1,16 @@
-Woodbury Co-op 0.4.52 / protocol 9 - development test build
+Woodbury Co-op v0.5.0 for Windows
 
-Both players must download the same bundled mod from the official website.
+Both players need the same bundled mod from the official website.
 https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
 
-Each player needs their own valid Windows game installation.
-BepInEx 5 Mono is included in the all-in-one package.
+1. Back up any custom settings. Close the game.
+2. Extract the entire archive into your game folder beside the game executable.
+3. Open Multiplayer with F11 on both PCs.
+4. Choose Spacewar and sign in to two separate Steam accounts.
+   The host selects Host game, finds a friend and clicks Invite.
+   The guest selects Accept invite. Joining by lobby ID is also available.
+   On a local network, select LAN / IP and use the host's address.
+5. The host can start the story or resume a checkpoint.
 
-1. Back up your custom mod config if you have one.
-2. Extract the contents of the .7z into the game folder.
-   winhttp.dll, doorstop_config.ini and BepInEx must sit beside
-   Fears to Fathom - Woodbury Getaway.exe, with no extra build folder.
-3. Click Multiplayer above Episodes in the native main menu, or press F11.
-4. For Steam, choose Spacewar on both PCs with different Steam accounts.
-   Keep the menu open. Click Host game, search Steam friends by name or ID,
-   then click Invite. Your friend chooses Accept invite. You can also use
-   Copy lobby ID and Join game. Disconnect before switching transports.
-   For LAN, use the host's address and port. Defaults are TCP 27055 and UDP 27056.
-   When connected, the host chooses Start story or Resume.
-5. Use the same package on both machines. F8 opens diagnostics, F10 captures
-   scene state, and F12 toggles available passenger seats (Shift+F12 changes side).
-   F5 opens developer tools, freecam and host checkpoint Save/Resume.
-   Resume shows the native restart point; exact mid-scene progress is not saved.
-6. Multiplayer > Character previews face, hair, clothing, colors and accessories.
-   Apply look saves and shares; Discard or Back cancels unapplied changes.
-   Use the default Auto avatar source for customization. Explicit legacy avatar
-   overrides keep their own appearance. Both players must update to protocol 9.
-
-This package disables the forced Cabin test start and Steamworks test-app override.
-Spacewar uses the included BepInEx/plugins/Spacewar helper for Steam P2P/relay.
-Keep its steam_api64.dll inside that helper folder. The game native library
-is independent. If the friends list is empty, sign in and choose Refresh.
-After restarting a lobby, send a new invitation or share its new ID.
-An eligible initial Steam 5008 failure gets one relay retry. Friend search,
-hosting and relay readiness passed on one PC. Invite delivery and the reported
-early disconnect still need testing across two Steam accounts.
-
-Both players share the host's inventory. At the Ouija table, move your
-mouse during open questions. The host runs the scripted answers and exit.
-
-If joining fails, keep the error shown in Multiplayer. Spacewar waits for actual
-peer packets before reporting Connected. After reproducing the failure, run
-Collect-CoopDiagnostics.ps1 from the game folder on both PCs. It creates a local
-ZIP of recent logs and installed DLL/helper hashes. Nothing is uploaded.
-
-Release build and pose/Steam-stream/snapshot/log regression checks pass. A complete two-player
-story run of this build is still pending. Gameplay reconnect and complete
-ending/cinematic paths remain unverified.
-
-Help and bug reports: https://discord.gg/tyEhwgSxzV
+This is an experimental release. Internet play and a continuous two-player
+story run still need testing. For troubleshooting and controls, see the website.

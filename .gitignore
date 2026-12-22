@@ -1,52 +1,25 @@
-# Build artifacts
-**/bin/
-**/obj/
+/*
+!/.github/
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/CHANGELOG.md
+!/INSTALL.txt
+!/LICENSE
+!/LICENSE.md
+!/STATUS.md
+!/docs/
+/docs/*
+!/docs/AVATAR-CREDITS.md
+!/site/
+**/src/
+**/decompiled*/
+*.cs
+*.csproj
+*.sln
+*.dll
 *.pdb
-*.cache
-*.sourcelink.json
-
-# Game/Unity references (local copies)
-lib/*.dll
-
-# Decompiled content and tooling output
-decompiled/
-
-# Logs and temp files
 *.log
-*.tmp
-build/
-
-# IDE files
-.vs/
-*.user
-*.suo
-lib/Assembly-CSharp.dll
-lib/BepInEx.dll
-lib/Assembly-CSharp.dll
-lib/Assembly-CSharp.dll
-scripts/Launch-CoopPair.ps1
-ROADMAP.md
-ROADMAP.html
-2026-05-08-151213-claude-finished-the-response.txt
-README_STATUS.md
-TODAY_2026-05-26_LOCAL_NOTES.txt
-LAUNCH-KIT.md
-SYNC_GOAL_PROGRESS_LOCAL.txt
-
-# Claude / Claude Code local files (never push)
-CLAUDE.md
-CLAUDE.local.md
-**/CLAUDE.md
-**/CLAUDE.local.md
-.claude/
-**/.claude/
-.claude*/
-.claude.json
-.claude-*.json
-.anthropic/
-**/.anthropic/
-claude-*.log
-claude-*.txt
-*.claude.md
-*.claude.txt
-AGENTS.md
+*.zip
+*.7z
+!/site/downloads/woodbury-coop-latest.7z

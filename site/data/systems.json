@@ -1,124 +1,99 @@
 {
   "systems": [
     {
-      "name": "Joining and scene changes",
-      "status": "partial",
-      "note": "Each new guest starts a fresh handshake. A previous connection cannot consume the next guest’s Hello. Scene snapshots check for missing objects."
-    },
-    {
-      "name": "NPC brains",
+      "name": "Character editor",
       "status": "done",
-      "note": "Cabin and chapter registries suppress client brains and mirror host state, parent-relative vehicle attachments and individual renderer flags. Disabled helper panels stay disabled. Native random pedestrian pools mirror host prefab/slot/count inventories, including Office during the additive typing game."
+      "note": "Pick a body, hair, face, layers and accessories. Apply your look to share it with your partner."
     },
     {
-      "name": "Doors and held items",
-      "status": "partial",
-      "note": "Both players see the host’s inventory. The guest can request nearby interactions. Held items follow the traveler’s hands and retain their identity when picked up, dropped or consumed."
-    },
-    {
-      "name": "Story flags",
-      "status": "partial",
-      "note": "Per-scene dictionaries and 30 selected Cabin story fields with native-value digests. Named checkpoint resume is implemented; full story branches remain unverified."
-    },
-    {
-      "name": "Dialogue mirroring",
+      "name": "Movement and hands",
       "status": "done",
-      "note": "Host dialogue events and choices are mirrored. Spoken prompts use the available native subtitle UI; compact response panels omit duplicate text. Pizzeria intro/fade opacity and visibility follow the host. Full conversation branching remains unverified."
+      "note": "Walk, sprint, sit and hold props. Your partner sees animated hands and body poses."
     },
     {
-      "name": "Camera / FOV",
-      "status": "done",
-      "note": "Scene-specific camera/FOV fields and native driving camera ownership. Cabin truck/walking switches preserve driving dialogue and its native Mike target. Full-story camera calibration remains pending."
-    },
-    {
-      "name": "Vehicles",
+      "name": "Guest inventory",
       "status": "partial",
-      "note": "Native camera anchors split the passenger bench; seat identity is sent with the pose and follows the synchronized vehicle before rendering. F12 toggles and Shift+F12 switches side. Moving NPCs keep host parent-relative poses. RoadTrip/Pizzeria have paired graphics and attachment probes; full drive/exit story calibration remains pending."
+      "note": "Carry loose items and cans. Press R to open or sip, G to drop and H to offer an item to a nearby host. Hold Left Shift for the left hand. Quest items remain shared."
     },
     {
-      "name": "Traffic",
+      "name": "Doors and dialogue",
       "status": "done",
-      "note": "Cabin + Pizzeria + RoadTrip traffic pool/active state + AiTransform correction."
+      "note": "Locks and opening motion follow the host. Late clicks are checked against the current door or dialogue choice."
     },
     {
-      "name": "UI mirror",
+      "name": "Phone and notifications",
+      "status": "partial",
+      "note": "The host drives the story phone. Guests see updates and alerts without old notifications playing again after rejoining."
+    },
+    {
+      "name": "Coffee and vending",
       "status": "done",
-      "note": "Existing chapter UI/phone mirroring plus 0.4.47 host-driven typing-game and credits transforms, activation, text, color, camera, animation, word/progress, health and audio state."
+      "note": "The host and guest see the cup, lid, vending selection, can and drink progress."
     },
     {
-      "name": "Traveler movement and gestures",
-      "status": "partial",
-      "note": "Directional walking, turns, sprinting, foot placement and articulated fingers. The traveler can point, grip one item, hold two or support wide props with both hands. Some outfits and objects still need visual checks."
-    },
-    {
-      "name": "Diagnostics",
+      "name": "Cars and passenger seats",
       "status": "done",
-      "note": "F5 offers freecam, input restoration, checkpoint controls, scene dumps and armed story tests. Paired routes inspect both-player logs, all build scenes, named checkpoints, death/credits and characters. Vehicle probes measure frame/coordinator time, attachment error, renderer parity and black captures."
+      "note": "Use F12 to ride along and Shift+F12 to change seats. Both views follow the vehicle."
     },
     {
-      "name": "Co-op setup UI",
+      "name": "Traffic and characters",
+      "status": "partial",
+      "note": "Shared traffic, character movement and scripted changes. Some camera angles and poses still need playtesting."
+    },
+    {
+      "name": "Fishing",
+      "status": "partial",
+      "note": "The host casts and reels. The guest sees bait, progress and the catch."
+    },
+    {
+      "name": "Cabin cooking",
+      "status": "partial",
+      "note": "Shared ingredients, oven placement, cooked food and plates. The host controls the recipe."
+    },
+    {
+      "name": "Ouija board",
       "status": "done",
-      "note": "The moonlit Multiplayer menu puts session controls beside Steam friends or LAN settings. Character offers a rotating preview, Apply and Discard. Hosts can also invite from F11 in the story."
+      "note": "Both players can move the planchette during a question. Shared hands, lighting, scare and round recovery."
     },
     {
-      "name": "Cabin Mike sync",
+      "name": "Jenga",
       "status": "done",
-      "note": "MikeCabin, MikeFishing, MikePostEating, MikeAfterHiding, MikeCabinCookController all wired through NpcBrainState."
+      "note": "Take turns picking blocks and tracing the guide. Both players see the tower fall."
     },
     {
-      "name": "Jenga and Ouija",
-      "status": "partial",
-      "note": "Jenga mirrors pieces and table state. Ouija shares the camera, planchette, lighting, both question rounds and exit. Both mice contribute during open turns. The host runs story timing."
-    },
-    {
-      "name": "Cooking props",
+      "name": "Typing game",
       "status": "done",
-      "note": "Casserole/oven/plate/fish/cooking-hand props gated by story flags; client visuals suppressed before Eating."
+      "note": "Guests help type. Both players see progress, failure, retry and the return to Office."
     },
     {
-      "name": "Coffee and vending machines",
+      "name": "Horror events and endings",
       "status": "partial",
-      "note": "Cups, lids, water, fill and smoke state are shared. Spawned cans follow the host through pickup and removal. A full vending purchase still needs testing."
+      "note": "Shared events, death, menu return and credits. The complete story and all ending paths need further playtesting."
     },
     {
-      "name": "Generic triggers",
+      "name": "Checkpoint recovery",
       "status": "done",
-      "note": "OnTriggerSub + OnTriggerDisplaySub + OnTrigger + TriggerEventInvoker mirrored across all 4 non-Cabin scenes."
+      "note": "The host saves and resumes a named checkpoint with F5. Exact puzzle moves and positions reset."
     },
     {
-      "name": "Save / load parity",
-      "status": "partial",
-      "note": "Host-owned checkpoint files use checksum validation and atomic writes. F5 and Multiplayer name the native restart point; twelve targets cover six gameplay scenes. Exact moments, puzzle moves and arbitrary inventory state are not restored."
-    },
-    {
-      "name": "Mid-session reconnect",
-      "status": "partial",
-      "note": "TCP retries and scene snapshot recovery are implemented. New same-scene generations reload the client for checkpoint resumes. Arbitrary mid-story disconnect recovery remains unverified."
-    },
-    {
-      "name": "Menu / loading scenes",
-      "status": "partial",
-      "note": "Scene handshakes cover menu return and preserve Office across additive typing-game transitions. Client-only minigame controls are suppressed; host owns its gameplay. Lobby/menu choices remain local."
-    },
-    {
-      "name": "IL2CPP migration",
-      "status": "missing",
-      "note": "Game ships as Mono. Plugin has a TODO marker for an eventual IL2CPP chainloader swap."
-    },
-    {
-      "name": "Spacewar via Steam",
-      "status": "partial",
-      "note": "Search Steam friends by name or ID, refresh presence and invite from an open lobby. Guests can accept, decline or use a lobby ID. The isolated App ID 480 helper checks the inviter and build. Real two-account delivery and the reported disconnect still need testing."
-    },
-    {
-      "name": "Credits / typing-game presentation",
-      "status": "partial",
-      "note": "Host-authored presentation and additive lifecycle implemented. Typing remains controlled by the host; full minigame completion, death effects and visual/audio calibration still need gameplay validation."
-    },
-    {
-      "name": "Scene lookup work",
+      "name": "LAN / IP",
       "status": "done",
-      "note": "Scene-state adapters reuse Unity searches within one update, invalidate on object inventory changes and clear at scope exit. Runtime counters measure avoided searches; no FPS improvement percentage is claimed."
+      "note": "Two players can use the host’s LAN address. Both PCs need the same package."
+    },
+    {
+      "name": "Spacewar invitations",
+      "status": "partial",
+      "note": "Search Steam friends, invite or join by lobby ID. Live delivery between separate Steam accounts still needs verification."
+    },
+    {
+      "name": "Connection recovery",
+      "status": "partial",
+      "note": "Temporary interruptions trigger retries. LAN reconnects passed in all six chapters. Internet recovery remains unverified."
+    },
+    {
+      "name": "Proximity voice",
+      "status": "partial",
+      "note": "Voice follows player distance when enabled. The automated test sessions used muted microphones."
     }
   ]
 }

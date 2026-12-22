@@ -206,13 +206,6 @@ pre code { background: transparent; padding: 0; }
 .scene-card-detail li { margin-bottom: 6px; }
 .scene-card-detail li::marker { color: var(--accent); }
 .scene-card-detail .not-synced li::marker { color: var(--missing); }
-.scene-card-files {
-  font-size: 12px;
-  color: var(--fg-mute);
-  margin-top: 12px;
-}
-.scene-card-files code { font-size: 11px; }
-
 .expand-hint {
   display: flex;
   align-items: center;
@@ -632,22 +625,6 @@ body.fx-off .btn-discord::after { display: none; }
   word-break: break-all;
 }
 
-.gh-secondary {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-}
-.gh-secondary .gh-links { margin-bottom: 18px; }
-.commit-block h4 {
-  margin: 0 0 12px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--fg-mute);
-  font-weight: 700;
-}
-
 /* ----------------------------------------------------------- ROADMAP DETAILS */
 .roadmap-details {
   margin-top: 32px;
@@ -874,44 +851,7 @@ body.fx-off .btn-discord::after { display: none; }
 }
 .pop-drivers b { color: var(--fg); }
 
-/* ----------------------------------------------------------- SOURCE ON GITHUB */
-.gh-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 18px;
-}
-@media (max-width: 800px) { .gh-wrap { grid-template-columns: 1fr; } }
-.gh-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-  box-shadow: var(--shadow);
-  grid-column: 1 / -1;
-}
-.gh-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 14px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
-}
-.gh-repo { font-size: 17px; font-weight: 600; }
-.gh-owner { color: var(--fg-soft); }
-.gh-sep { color: var(--fg-mute); margin: 0 2px; }
-.gh-name { color: var(--fg); font-weight: 700; }
-.gh-branch {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  background: var(--bg-alt);
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  padding: 3px 10px;
-  color: var(--accent-2);
-  font-weight: 700;
-}
-.gh-tagline { margin: 0 0 18px; font-size: 14px; color: var(--fg-soft); }
+/* ----------------------------------------------------------- PLAYER HELP */
 .gh-links {
   display: flex;
   flex-wrap: wrap;
@@ -933,67 +873,6 @@ body.fx-off .btn-discord::after { display: none; }
   color: var(--accent);
   transform: translateY(-1px);
 }
-
-.gh-commits {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-}
-.gh-commits-h {
-  margin: 0 0 14px;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--fg-mute);
-  font-weight: 700;
-}
-.commit-list { list-style: none; padding: 0; margin: 0; }
-.commit-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--border-soft);
-  font-size: 13px;
-}
-.commit-row:last-child { border-bottom: none; }
-.commit-sha {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent);
-  background: var(--bg-alt);
-  padding: 2px 8px;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-.commit-sha:hover { text-decoration: none; background: var(--accent); color: #fff; }
-.commit-subject { color: var(--fg-soft); flex: 1; min-width: 0; word-break: break-word; }
-.gh-more {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.gh-privacy {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--done);
-  border-radius: var(--radius);
-  padding: 22px;
-}
-.gh-privacy h4 {
-  margin: 0 0 10px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--done);
-  font-weight: 700;
-}
-.gh-privacy ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--fg-soft); }
-.gh-privacy li { margin-bottom: 6px; }
-.gh-privacy code { font-size: 11px; }
 
 /* ----------------------------------------------------------- FAQ */
 .faq-list { display: grid; gap: 12px; max-width: 860px; }
@@ -1219,8 +1098,8 @@ kbd { font-family:var(--font-mono); padding:1px 5px; }
 .search-wrap { margin-bottom:16px; }
 #system-search { font-size:16px; border:1px solid var(--border); background:var(--bg-card); padding:12px 14px; width:min(445px,100%); border-radius:5px; }
 #feature-count { font-size:12px; color:var(--fg-soft); }
-.gh-secondary { margin-top:42px; }
-.get-card-body,.get-card,.commit-list li,.sys-card,.scene-card,.project-card { min-width:0; }
+.gh-links { margin-top:24px; }
+.get-card-body,.get-card,.sys-card,.scene-card,.project-card { min-width:0; }
 
 .scene-card[open] { grid-column:1/-1; }
 .scene-card[open] .scene-card-summary { max-width:76ch; }
@@ -1284,7 +1163,6 @@ kbd { font-family:var(--font-mono); padding:1px 5px; }
   .system-row { grid-template-columns:1fr; justify-items:start; }
   .get-card-icon { width:35px; height:35px; }
   .get-card { gap:12px; }
-  .commit-list li { flex-wrap:wrap; }
 }
 @media (max-width:375px) {
   .container { padding-inline:15px; }
@@ -1298,4 +1176,25 @@ kbd { font-family:var(--font-mono); padding:1px 5px; }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation:none !important; transition:none !important; }
+}
+
+.release-highlight {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  margin-top:24px;
+  padding:clamp(16px,3vw,28px);
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:var(--radius);
+}
+.release-highlight h3 { margin:0 0 6px; font-size:1.2rem; }
+.release-highlight p { margin:0; color:var(--fg-soft); line-height:1.55; }
+.release-highlight a { flex:none; margin-left:auto; font-weight:700; }
+.wiki-card kbd { padding:2px 6px; white-space:nowrap; }
+.wiki-card p { line-height:1.8; }
+@media (max-width:640px) {
+  .release-highlight { flex-direction:column; align-items:flex-start; gap:12px; }
+  .release-highlight a { margin-left:0; }
 }

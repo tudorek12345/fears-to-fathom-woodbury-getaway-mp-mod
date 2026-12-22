@@ -1,59 +1,8 @@
 {
-  "plugin": "0.4.52",
-  "protocol": 9,
-  "builtAtUtc": "2026-12-14T11:09:50.4673390Z",
-  "sourceCommit": "e7300e4b9608a462c3408d5f494731896c58063b",
-  "sourceHasLocalChanges": false,
-  "packagingInput": "Verified scene-tested DLL",
-  "pluginSha256": "d3a868188b9cc994f6bcb12296c5b02144d1422cd66514e0c3ff54b99b0f70d1",
-  "helperSha256": "deb86be207cd9b91619ee713e33a42477811fd0e76dbdae43c5fe3b7cb257535",
-  "validation": "Paired LAN checks covered all ten build scenes (Disclaimer at boot only). A full story run and two-account Spacewar play remain unverified.",
-  "runtimeValidation": [
-    {
-      "transport": "LAN TCP+UDP",
-      "buildScenes": 10,
-      "gameplayScenes": 6,
-      "fullStory": false,
-      "nativeMenuAndAnimations": true,
-      "nativeStoryParity": true,
-      "characterAppearance": true,
-      "reportSha256": "268dee79e509887c134bb9be3e5be5541bc77ff855a93966aecfe6ba08660b37",
-      "environmentErrors": [
-        "System.EntryPointNotFoundException: SteamAPI_ManualDispatch_Init assembly:<unknown assembly> type:<unknown type> member:(null)",
-        "NullReferenceException: Object reference not set to an instance of an object at Steamworks.Data.Achievement.Trigger (System.Boolean apply) [0x00006] in <19bd4cc6a4004258bf538b05ac1133d6>:0 [same process failed Steam initialization]"
-      ]
-    }
-  ],
-  "developmentValidation": [
-    {
-      "transport": "LAN TCP+UDP",
-      "graphicsChecked": true,
-      "route": "Basement Ouija, guest movement, YES, both rounds, scare and exit",
-      "reportSha256": "2acf530595a49f11baadedbb0f1c23f3d1c385c9d2403a69880f87b1dde60a8e",
-      "fullStory": false
-    },
-    {
-      "transport": "LAN TCP+UDP",
-      "graphicsChecked": false,
-      "route": "Office cup, lid, consumption and vending clone",
-      "reportSha256": "2390759e85bc0fc1c74025973544458509a3febe1b6b681f450c8559ecef2034",
-      "fullStory": false
-    },
-    {
-      "transport": "Spacewar local test peer (no Steam network)",
-      "graphicsChecked": true,
-      "route": "Basement Ouija, guest movement, YES, both rounds, scare and exit",
-      "reportSha256": "9b7dc6b66377bf5fcba227da108135bfe319952929e638a48420aa4a778d993a",
-      "fullStory": false
-    },
-    {
-      "transport": "Spacewar local test peer (no Steam network)",
-      "graphicsChecked": false,
-      "route": "Office cup, lid, consumption and vending clone",
-      "reportSha256": "7694cd79493f72f694e6c381a774649e78fec07e38f19175639909e14c7ca8d6",
-      "fullStory": false
-    }
-  ],
-  "archiveSha256": "7a04bfdb34277b03d8713b80899986d87925749c6dd9dd2f1c385810ef9e23f0",
-  "sizeBytes": 8335268
+  "plugin": "0.5.0",
+  "protocol": 10,
+  "builtAtUtc": "2026-12-22T13:45:24.7143472Z",
+  "archiveSha256": "d3273afc721900bdc4e832b6d52285147b9c0a62d8af8cebc61ea56a270ef3d6",
+  "sizeBytes": 8598538,
+  "validation": "Local two-player tests covered all ten build scenes, eight reconnects, twelve checkpoints and a 10-minute session. The full story and live two-account Steam play are still unverified."
 }
