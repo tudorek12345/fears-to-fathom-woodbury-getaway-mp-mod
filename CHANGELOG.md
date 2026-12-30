@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a one-time, owner-dispatched Pages job for the v0.7.0 release during the hosted runner delay. Require the reviewed site tree and the same package and privacy checks as the standard workflow.
+
 - Restore workflow publishing after the temporary branch deployment check. Offer GitHub’s lightweight container for manual deployments and retain the standard Ubuntu push job.
 
 - Allow a manual Pages deployment on a standard macOS runner while Linux is queued. Run the same package checks and confirm the website still matches main before publishing.

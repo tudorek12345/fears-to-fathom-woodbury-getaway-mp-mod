@@ -1,0 +1,106 @@
+name: Woodbury v0.7.0 one-time Pages deployment
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: woodbury-070-once
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.actor == 'tudorek12345' && github.event_name == 'workflow_dispatch'
+    runs-on: woodbury-070-9603513d398344
+    timeout-minutes: 10
+    env:
+      SITE_ARTIFACT: github-pages-${{ github.run_attempt }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Verify the published package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v sha256sum >/dev/null; then
+            sha256sum() { shasum -a 256 "$@"; }
+          fi
+          test "$(git rev-parse HEAD:site)" = 187e070ee7c5140607c319e0f6afaaf66060ffb2
+          manifest=site/downloads/build-info.json
+          test "$(jq -er '.release' "$manifest")" = 0.7.0
+          release="$(jq -er '.release' "$manifest")"
+          bundle="site/downloads/woodbury-coop-v$release.zip"
+          printf '%s  %s\n' "$(jq -er '.archiveSha256' "$manifest")" "$bundle" | sha256sum -c
+          test "$(wc -c < "$bundle")" -eq "$(jq -er '.sizeBytes' "$manifest")"
+          version="$(jq -er '.plugin' "$manifest")"
+          test -s "site/downloads/woodbury-$release-notes.txt"
+          grep -Fq "downloads/woodbury-coop-v$release.zip?v=$release" site/index.html
+          unzip -tq "$bundle"
+          test "$(unzip -Z1 "$bundle" | wc -l)" -eq 25
+          if unzip -Z1 "$bundle" | grep -Ei '(^|/)(src|decompiled[^/]*|lib|tests)/|\.(cs|csproj|sln|pdb|log|ps1)$'; then
+            echo "::error::Unexpected development files in the download"
+            exit 1
+          fi
+          unzip -p "$bundle" BUILD_INFO.json | jq -e --slurpfile outer "$manifest" '
+            . as $inner | $outer[0] as $site |
+            ["release","plugin","protocol","ipc","buildId","pluginSha256","helperSha256"] |
+            all(.[]; . as $k | $inner[$k] != null and $inner[$k] == $site[$k])' >/dev/null
+          test "$(unzip -p "$bundle" BepInEx/plugins/WoodburySpectatorSync.dll | sha256sum | cut -d' ' -f1)" = "$(jq -er '.pluginSha256 | ascii_downcase' "$manifest")"
+          test "$(unzip -p "$bundle" BepInEx/plugins/Spacewar/Woodbury.Spacewar.exe | sha256sum | cut -d' ' -f1)" = "$(jq -er '.helperSha256 | ascii_downcase' "$manifest")"
+          jq -e --arg v "$version" --arg r "$release" --argjson p "$(jq -er '.protocol' "$manifest")" \
+            '.meta.plugin == $v and .meta.release == $r and .meta.protocol == $p' site/data/sync-status.json >/dev/null
+          if git ls-files | grep -Ei '(^|/)(src|decompiled[^/]*|lib|tests)/|\.(cs|csproj|sln|pdb|dll)$'; then
+            echo "::error::Unexpected development files in the release tree"
+            exit 1
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@1f0c5cde4bc74cd7e1254d0cb4de8d49e9068c7d # v4
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: site
+          name: ${{ env.SITE_ARTIFACT }}
+
+      - name: Wait for this attempt's upload to be visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          for attempt in {1..15}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SITE_ARTIFACT" |
+                jq -e --arg name "$SITE_ARTIFACT" 'any(.artifacts[]; .name == $name and .expired == false)' >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Pages upload $SITE_ARTIFACT did not appear in this run"
+          exit 1
+
+      - name: Confirm the site still matches main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main" --jq '.tree[] | select(.path == "site") | .sha')
+          if [[ "$(git rev-parse HEAD:site)" != "$current" ]]; then
+            echo "::error::The website changed while this deployment was queued."
+            exit 1
+          fi
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: ${{ env.SITE_ARTIFACT }}
