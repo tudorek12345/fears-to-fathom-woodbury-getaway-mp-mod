@@ -1,6 +1,6 @@
 # Woodbury Co-op v0.7.0 | Windows test build
 
-Both players need `0.7.0-rc1-p12-ipc9`. [Get the ZIP and setup guide](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) or [see the release](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.7.0).
+Both players need `0.7.0-rc1-p12-ipc9`. [Get the ZIP](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/download/v0.7.0/Woodbury-Co-op-v0.7.0.zip), [read the setup guide](INSTALL.txt) or [see the release](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.7.0).
 
 ## Checks on one PC
 

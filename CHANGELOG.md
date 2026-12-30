@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Link the GitHub player guides directly to the release asset and bundled instructions so downloads stay available during a Pages deployment.
+
 - Allow a manual Pages deployment on a GitHub-hosted Linux ARM64 runner when the standard queue stalls. Keep the same ZIP and source checks.
 
 - Show in-game backgrounds from paired sessions. Pause the scene rotation or select another view. Reduced motion starts on a still.
@@ -13,7 +15,7 @@
 
 ## v0.7.0 · Windows test build · 2026-12-30
 
-Both players need the [complete Windows ZIP](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-v0.7.0.zip?v=0.7.0). Compare build `0.7.0-rc1-p12-ipc9` on both PCs. This version uses protocol 12 and Steam helper IPC 9.
+Both players need the [complete Windows ZIP](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/download/v0.7.0/Woodbury-Co-op-v0.7.0.zip). Compare build `0.7.0-rc1-p12-ipc9` on both PCs. This version uses protocol 12 and Steam helper IPC 9.
 
 ### Two rods at the lake
 

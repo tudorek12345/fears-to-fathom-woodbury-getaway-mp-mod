@@ -3,7 +3,7 @@
 Play **Fears to Fathom: Woodbury Getaway** with a friend on Windows.
 
 <!-- AUTO:STATUS-BEGIN -->
-**[Download Woodbury Co-op v0.7.0 for Windows (ZIP)](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-v0.7.0.zip?v=0.7.0)**
+**[Download Woodbury Co-op v0.7.0 for Windows (ZIP)](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/download/v0.7.0/Woodbury-Co-op-v0.7.0.zip)**
 
 Both players need the full ZIP, including BepInEx and the Steam helper. Multiplayer should show build `0.7.0-rc1-p12-ipc9` on both PCs. Older builds cannot join.
 <!-- AUTO:STATUS-END -->
@@ -20,7 +20,7 @@ The Cabin now shows a loading notice on both screens. Rejoin a moving truck, pic
 
 **Windows test build.** All 13 scripted routes on one PC passed, including 12 checkpoint restores. Live two-account Steam play, Internet reconnects, hands-on controls, microphones and a continuous two-player campaign still need testing.
 
-[Setup and FAQ](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) · [Controls](INSTALL.txt) · [Player notes](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-0.7.0-notes.txt) · [Test coverage](STATUS.md) · [Discord](https://discord.gg/tyEhwgSxzV)
+[Setup and controls](INSTALL.txt) · [Player notes](site/downloads/woodbury-0.7.0-notes.txt) · [Screenshots](site/assets/showcase/070) · [Test coverage](STATUS.md) · [Discord](https://discord.gg/tyEhwgSxzV)
 
 [GitHub release · v0.7.0](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.7.0) · [Official website](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/) · [Previous release · v0.6.0](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.6.0)
 
