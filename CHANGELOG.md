@@ -2,10 +2,42 @@
 
 ## Unreleased
 
+- Show in-game backgrounds from paired sessions. Pause the scene rotation or select another view. Reduced motion starts on a still.
+
 - Verify the versioned Windows ZIP, plugin and helper against the player manifest before updating Pages. Keep the legacy Hotfix 1 archive at its original URL.
 - Check the release identifier and matching player notes when deploying bundles that share a menu version.
 
 - Keep the public release tree focused on the website, downloads and player guides. Check the package version, file size and SHA-256 before deploying the site.
+
+## v0.7.0 · Windows test build · 2026-12-30
+
+Both players need the [complete Windows ZIP](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-v0.7.0.zip?v=0.7.0). Compare build `0.7.0-rc1-p12-ipc9` on both PCs. This version uses protocol 12 and Steam helper IPC 9.
+
+### Two rods at the lake
+
+- Choose your own bait, cast alongside your partner and decide whether to keep each catch. Only the player fishing sees their reel and catch controls.
+- Keep three common carp each. The two counters show your personal totals. The bucket shows shared story progress.
+- At 3/3 each, talk to Mike if he is still by the water. Both players can follow the bucket into the kitchen.
+- Fishing checkpoints save both totals and story milestones. Resume with a fresh cast. Keep a backup of your v0.6.0 checkpoint before upgrading.
+
+### Chapter changes and recovery
+
+- Both players see a loading notice when leaving the Pizzeria. Old clicks and seat updates no longer carry into the Cabin.
+- The guest’s truck catches up gradually after delayed updates. The game can still move it abruptly when placing it on the road.
+- A guest can return to the same Jenga turn or Ouija round after reconnecting. The typing game ignores letters sent for a previous word.
+- F8 separates movement delivery from playback. F10 saves a timeline on each PC so you can compare both views.
+
+### What passed locally
+
+- Two game windows on one PC passed 13 of 13 scripted runs. The players agreed on all 96 transitions back to live play across those runs.
+- Both players fished at once. A mid-reel disconnect cancelled the guest’s line and preserved both totals. Dinner started once.
+- Four Cabin loads paused for 1, 6, 8 and 12 seconds. Each ended with one arrival. Loading can still cause a visible pause.
+- The tests covered all 10 scenes and 12 checkpoint resumes. In a separate TCP test, a replacement guest rejoined the same host after the guest process stopped.
+
+### Still to test
+
+- Hands-on fishing with natural catches and a continuous campaign from Office to credits without chapter jumps.
+- Live invitations between separate Steam accounts, Internet driving and reconnects, and real microphones. Voice starts off.
 
 ## v0.6.0 · Windows test build · 2026-12-30
 

@@ -1,0 +1,49 @@
+Woodbury Co-op v0.7.0 for Windows
+Two rods at the lake
+
+Choose your own bait, cast alongside your friend and decide whether to keep
+each catch. Keep three common carp each. The two counters show how many you
+and your partner have kept. The bucket tracks progress toward dinner.
+
+At the lake
+- Pick up separate rods at the shed. Right-click a bait tin to bait the hook.
+- Aim at the water, click to cast and wait for the bite prompt. Click to hook
+  the fish, then use A and D to keep it inside your bar.
+- Choose Keep or Throw Back. Only common carp you keep add to your goal.
+- With both counters at 3/3, talk to Mike if he is still by the water.
+- If the guest disconnects, their line resets. Both players keep their totals.
+  A fishing checkpoint restores both totals. Cast again after resuming.
+
+Around Woodbury
+- The Pizzeria departure now shows a loading notice on both screens. A slow
+  chapter load can still cause a visible pause.
+- Switch passenger seats and reconnect to a moving truck. The guest catches
+  up gradually after a delay. Native vehicle placement can still be abrupt.
+- Rejoin the same Jenga turn or Ouija round. Typing ignores late inputs from
+  a previous word. Repeated vending clicks and oven starts are suppressed.
+- F8 shows movement and connection diagnostics. F10 saves a timeline on
+  each PC. Review logs before sharing and leave out lobby IDs and addresses.
+
+Install on both PCs
+1. Each player needs Fears to Fathom - Woodbury Getaway for Windows. Close
+   the game and back up your saves, settings and previous co-op checkpoint.
+2. Extract the complete ZIP into the game folder, beside the game executable.
+   BepInEx 5 and the Spacewar helper are included.
+3. Open Multiplayer or press F11. Both PCs should show 0.7.0-rc1-p12-ipc9.
+   Older builds can't join. Choose LAN / IP or Spacewar on both PCs.
+4. One player hosts, the other joins. Spacewar needs separate Steam accounts.
+   Once connected, the host selects Start story or Resume.
+
+What we tested
+Two local game windows passed 13 scripted routes on one PC, with 96 matching
+returns to live play, all 12 checkpoint restores and 10 scenes including
+startup. In a separate test the guest process was stopped during the Office
+join and a replacement connected to the same host. The full test took 35.85s.
+The fishing test used scripted input and predictable catches.
+
+Live Steam invites, Internet play, microphones, hands-on controls and a
+continuous campaign from Office to credits still need testing. Voice starts
+off. This is an unofficial fan mod by Heperkoo.
+
+ZIP SHA-256
+b6eb9df27d853a630174dabcf444ee820ef45e93cb67193402b4f3e6ebeed1b7

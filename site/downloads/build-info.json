@@ -1,15 +1,15 @@
 {
-  "plugin": "0.6.0",
-  "release": "0.6.0",
-  "label": "v0.6.0",
-  "protocol": 11,
+  "plugin": "0.7.0",
+  "release": "0.7.0",
+  "label": "v0.7.0",
+  "protocol": 12,
   "ipc": 9,
-  "buildId": "0.6.0-rc1-p11-ipc9",
-  "builtAtUtc": "2026-12-30T12:14:06.1597863Z",
-  "archiveName": "Woodbury-Co-op-v0.6.0.zip",
-  "pluginSha256": "eaf628781af50f96eb2e7f3fb7563f04276b52685036b8f8d230c0127e253b59",
+  "buildId": "0.7.0-rc1-p12-ipc9",
+  "builtAtUtc": "2026-12-30T17:54:25.9926049Z",
+  "archiveName": "Woodbury-Co-op-v0.7.0.zip",
+  "pluginSha256": "fe29d24e2d83a174515e09a3f5460d5d2b30aaad410076b4e72e9a02e860d440",
   "helperSha256": "9444753a89d7b9426d805eb07c7bef371d25ba3063018e8ec11e4293382a1289",
-  "validation": "On one PC, 11 of 11 paired test runs passed. LAN checks covered all ten build scenes, including Disclaimer at startup. Passing runs included checkpoints, driving and reconnecting, deaths and credits, guest items, vending and phone events, fishing and cooking, Ouija, chapter rejoins and typing and Jenga. A continuous campaign and live two-account Steam play remain unverified.",
-  "archiveSha256": "8c6ef778cf9f1251ced5d63502ca6caf08ffcb33cc3813a49eea740a9baf03b9",
-  "sizeBytes": 11880960
+  "validation": "On one PC, 13 of 13 paired test runs passed. LAN checks covered all ten build scenes, including Disclaimer at startup. Passing runs included fishing and cooking, guest items, chapter rejoins, two-player fishing, delayed scene transitions, typing and Jenga, driving and reconnecting, vending and phone events, Ouija, checkpoints and deaths and credits. A continuous campaign, microphone audio and live two-account Steam play remain unverified.",
+  "archiveSha256": "b6eb9df27d853a630174dabcf444ee820ef45e93cb67193402b4f3e6ebeed1b7",
+  "sizeBytes": 11785874
 }

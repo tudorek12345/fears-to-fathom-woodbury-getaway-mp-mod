@@ -75,8 +75,80 @@
   }
   window.addEventListener("hashchange", revealDetails);
   revealDetails();
+  initBackgrounds();
   initGallery();
   initScrollSpy();
+
+  function initBackgrounds() {
+    const hero = byId("hero");
+    const stills = [...hero.querySelectorAll(".still")];
+    const controls = hero.querySelector(".scene-controls");
+    const toggle = byId("scene-toggle");
+    const caption = byId("location");
+    const index = byId("location-number");
+    const format = (n) => String(n).padStart(2, "0");
+    let current = 0;
+    let timer;
+    let visible = true;
+    let paused = reduce.matches || navigator.connection?.saveData ||
+      readPreference("wbc-background") === "paused" || document.body.classList.contains("fx-off");
+
+    function schedule() {
+      clearTimeout(timer);
+      toggle.setAttribute("aria-label", paused ? "Play backgrounds" : "Pause backgrounds");
+      toggle.classList.toggle("is-paused", !!paused);
+      if (!paused && visible && !document.hidden) timer = setTimeout(() => change(1), 8500);
+    }
+    function change(step) {
+      // Skip an unavailable frame without blanking the current scene.
+      for (let i = 1; i < stills.length; i++) {
+        const next = (current + i * step + stills.length) % stills.length;
+        const frame = stills[next];
+        if (!frame.complete || !frame.naturalWidth) continue;
+        stills[current].classList.remove("current");
+        frame.classList.add("current");
+        current = next;
+        caption.textContent = frame.dataset.location;
+        index.textContent = format(current + 1) + " / " + format(stills.length);
+        break;
+      }
+      schedule();
+    }
+    function choose(step) {
+      paused = true;
+      change(step);
+      controls.setAttribute("aria-label", "Gameplay backgrounds. " + caption.textContent + ", " + index.textContent);
+    }
+    byId("scene-prev").onclick = () => choose(-1);
+    byId("scene-next").onclick = () => choose(1);
+    toggle.onclick = () => {
+      paused = !paused;
+      savePreference("wbc-background", paused ? "paused" : "playing");
+      if (!paused) controls.setAttribute("aria-label", "Gameplay backgrounds");
+      schedule();
+    };
+    controls.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        choose(e.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+    const pauseEffects = () => {
+      if (reduce.matches || document.body.classList.contains("fx-off")) paused = true;
+      schedule();
+    };
+    fxBtn.addEventListener("click", pauseEffects);
+    reduce.addEventListener("change", pauseEffects);
+    document.addEventListener("visibilitychange", schedule);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      }).observe(hero);
+    }
+    controls.hidden = false;
+    schedule();
+  }
 
   function initGallery() {
     const strip = byId("shots");
@@ -101,6 +173,7 @@
       current = (i + shots.length) % shots.length;
       const shot = shots[current];
       const img = shot.querySelector("img");
+      byId("view-photo").style.setProperty("--light", img.style.getPropertyValue("--light") || "1");
       byId("view-photo").src = img.src;
       byId("view-photo").alt = img.alt;
       byId("view-label").textContent = (current + 1) + " / " + shots.length + "   " + img.alt;
@@ -157,11 +230,11 @@
   load("data/changelog.json", "timeline", renderTimeline);
   load("data/roadmap.json", "milestone-row", renderRoadmap);
   if (byId("download-hash")) load("downloads/build-info.json", "hero-meta", (build) => {
-    // Keep the versioned archive, notes and legacy GitHub links independent
+    // Keep the versioned archive, notes and GitHub release links independent
     // of the manifest so a stale cache can never redirect a download.
     if (build.release !== release || build.buildId !== buildId ||
         build.archiveName !== byId("hero-repo").download ||
-        build.protocol !== 11 || build.ipc !== 9 || !/^[a-f0-9]{64}$/i.test(build.archiveSha256) ||
+        build.protocol !== 12 || build.ipc !== 9 || !/^[a-f0-9]{64}$/i.test(build.archiveSha256) ||
         !Number.isSafeInteger(build.sizeBytes) || build.sizeBytes <= 0) {
       throw new Error("The manifest does not match this download.");
     }
@@ -169,7 +242,7 @@
     const format = build.archiveName.split(".").pop().toUpperCase();
     byId("hero-meta").textContent = "Windows test build · " + format + " · " + size + " MB · BepInEx 5 included";
     byId("download-note").textContent = "v" + release + " · " + size + " MB · Windows · BepInEx 5 included";
-    if (build.validation) byId("build-proof").textContent = build.validation;
+    // The chapter introduction summarizes the report. The full text stays in build-info.json.
     byId("download-hash").textContent = build.archiveSha256;
     const copy = byId("copy-hash");
     copy.hidden = !navigator.clipboard;

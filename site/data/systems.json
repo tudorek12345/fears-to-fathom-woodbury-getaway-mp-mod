@@ -1,6 +1,41 @@
 {
   "systems": [
     {
+      "name": "Fishing",
+      "status": "partial",
+      "note": "Each player can cast, reel and choose Keep or Throw Back on their own screen. Only common carp you keep count toward your three. You can walk away while your partner finishes."
+    },
+    {
+      "name": "Chapter changes",
+      "status": "partial",
+      "note": "Both screens show when a chapter is loading. Movement, voice, seats and held items pause during the change. The new chapter ignores clicks from the last one."
+    },
+    {
+      "name": "Cabin cooking",
+      "status": "partial",
+      "note": "Once both counters show 3/3, talk to Mike if he is still by the water. Both players can see him carry the bucket to the kitchen. The host controls the recipe and serving."
+    },
+    {
+      "name": "Checkpoints and guest saves",
+      "status": "done",
+      "note": "The host can save and resume with F5. Fishing checkpoints keep both totals and story progress. Start a new cast after resuming. Back up your previous checkpoint before upgrading."
+    },
+    {
+      "name": "LAN / IP",
+      "status": "done",
+      "note": "Install the complete v0.7.0 ZIP on both PCs and join using the host’s local IP. Movement switches to TCP if UDP stops working in either direction."
+    },
+    {
+      "name": "Connection recovery",
+      "status": "partial",
+      "note": "Keep the host lobby open while the guest rejoins. Local checks covered the passenger seat, held items and fishing totals. Internet recovery still needs testing."
+    },
+    {
+      "name": "Connection diagnostics",
+      "status": "done",
+      "note": "F8 shows the build, route and movement timing. Press F10 on both PCs to compare when each update arrived and when the game applied it. Review the files in BepInEx/logs before sharing."
+    },
+    {
       "name": "Character editor",
       "status": "done",
       "note": "Choose a body, face, hair and outfit. Apply your look to share it with your partner."
@@ -41,16 +76,6 @@
       "note": "Traffic, walking characters and people riding in vehicles follow the host. Some outfits and sight lines still need testing."
     },
     {
-      "name": "Fishing",
-      "status": "partial",
-      "note": "The host casts and reels. The guest sees bait, progress and the catch. If the rod loads late, the game retries the update."
-    },
-    {
-      "name": "Cabin cooking",
-      "status": "partial",
-      "note": "The guest follows ingredients, oven placement, cooking and serving. The host controls the recipe and story progress."
-    },
-    {
       "name": "Ouija board",
       "status": "done",
       "note": "Both players guide the planchette while a question is open. The game ignores moves from a previous round."
@@ -71,34 +96,14 @@
       "note": "Players share pursuit, scares, death and the return to the menu. A continuous playthrough of every ending still needs testing."
     },
     {
-      "name": "Checkpoints and guest saves",
-      "status": "done",
-      "note": "The host can save and resume a checkpoint with F5. The guest follows the host’s progress for the session. A restart can reset unfinished dialogue or puzzle moves."
-    },
-    {
-      "name": "LAN / IP",
-      "status": "done",
-      "note": "Both players need the same v0.6.0 bundle. Join using the host’s local IP. Movement switches to TCP if UDP stops working in either direction."
-    },
-    {
       "name": "Spacewar invitations",
       "status": "partial",
       "note": "If a friend search or invite times out, try again in the same lobby. Separate Steam accounts are required. Live invitation delivery remains unverified."
     },
     {
-      "name": "Connection recovery",
-      "status": "partial",
-      "note": "Keep the host lobby open while the guest retries. The guest can rejoin the drive. Recovery over the Internet still needs testing."
-    },
-    {
       "name": "Proximity voice",
       "status": "partial",
       "note": "Voice starts off in the bundle. Muting, loading or leaving a session clears buffered audio. Tests used synthetic sound. Live microphone quality is unverified."
-    },
-    {
-      "name": "Connection diagnostics",
-      "status": "done",
-      "note": "F8 shows the build, route and movement timing. Press F10 on both PCs to save separate timelines under BepInEx/logs. Review the files before sharing."
     }
   ]
 }

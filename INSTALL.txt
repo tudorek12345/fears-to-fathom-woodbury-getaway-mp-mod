@@ -1,18 +1,18 @@
-Woodbury Co-op v0.6.0 for Windows
-Test build 0.6.0-rc1-p11-ipc9 | Protocol 11 | Steam helper IPC 9
+Woodbury Co-op v0.7.0 for Windows
+Test build 0.7.0-rc1-p12-ipc9 | Protocol 12 | Steam helper IPC 9
 
 Install on both PCs
 -------------------
 Each player needs Fears to Fathom - Woodbury Getaway and the same complete
-ZIP. BepInEx and the Steam helper are included. Older builds are incompatible.
-https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-v0.6.0.zip?v=0.6.0
+mod archive. BepInEx is included. Keep the v0.6.0 files and your previous
+co-op checkpoint in a separate backup. The two versions cannot play together.
 
 1. Close the game. Back up your saves and custom settings before testing.
-2. Extract all ZIP contents into the game folder. Confirm that winhttp.dll
+2. Extract the entire archive into the game folder. Check that winhttp.dll
    and doorstop_config.ini sit beside Fears to Fathom - Woodbury Getaway.exe.
-3. Check BUILD_INFO.json in that folder for release 0.6.0 and protocol 11.
-   Launch the game and compare the build IDs in Multiplayer. If they differ,
-   close both games and reinstall the entire ZIP on both PCs.
+3. Check BUILD_INFO.json in that folder for release 0.7.0 and protocol 12.
+   Launch the game and open Multiplayer. Compare the build IDs on both PCs.
+   If they differ, close both games and reinstall from the same archive.
 
 Connect
 -------
@@ -27,8 +27,23 @@ Spacewar    Sign in to separate Steam accounts. The host selects Host game,
 
 Once connected, the host selects Start story or Resume. Resume starts at a
 saved checkpoint. An interrupted puzzle move or conversation may restart.
-If the guest drops out, keep the host session open so the guest can rejoin.
+If the guest drops out, keep the host session open for the guest to rejoin.
 Use a new invitation or lobby ID if the host creates a new lobby.
+
+Cabin fishing test
+------------------
+Take one rod each from the shed. Click a bait tin to carry it or right-click
+to bait your hook directly. Aim at the water and click to cast. Wait for
+the bite prompt before clicking again to hook the fish. Use left and right
+to steer, then pick Keep or Throw Back on your own screen. G puts the rod
+away. Left Shift + G returns the bait tin. Space stands up from the seat.
+
+Try fishing together while standing, then with one person sitting.
+Each player must keep three common carp. Throwing a fish back or keeping
+another species does not add to your total. At 3/3, wait for the other
+player to finish. If someone disconnects, rejoin the same host session
+and check both totals before continuing. When both counters read 3/3,
+talk to Mike if he is still waiting by the water.
 
 Controls
 --------
@@ -50,6 +65,5 @@ on both PCs to save separate timelines under BepInEx/logs/WoodburyTimeline_*.csv
 Keep both files with the scene name, what each player did and the error text.
 Review the files before sharing them.
 
-This is an experimental build. Live two-account Steam play, Internet driving,
-microphone use and a continuous two-player campaign still need testing.
-https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
+Check BUILD_INFO.json for tests tied to this build. Live two-account Steam
+play, Internet driving, voice and a continuous campaign need verification.
