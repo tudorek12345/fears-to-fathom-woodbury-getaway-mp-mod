@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Stage the verified v0.7.0 site under the public branch’s docs folder for GitHub’s built-in Pages publisher. Preserve the existing avatar credits.
+- Restore workflow publishing after the temporary branch deployment check. Offer GitHub’s lightweight container for manual deployments and retain the standard Ubuntu push job.
 
 - Allow a manual Pages deployment on a standard macOS runner while Linux is queued. Run the same package checks and confirm the website still matches main before publishing.
 
