@@ -1,0 +1,16 @@
+**Woodbury Co-op v0.5.0 is out for Windows**
+
+Grab the complete bundle from the official site. Both players need this update.
+https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
+
+• Customize your traveler with new bodies, outfits, movement and hand poses.
+• Carry loose items and drinks as the guest. Use R to sip, G to drop and H to hand an item to a nearby host.
+• Help with typing, take a turn at Jenga and guide the Ouija planchette together.
+• See improved fishing, cooking, vending, doors, phone alerts, dialogue and passenger positions.
+• Try automatic or relay-only Spacewar routing, connection details and retries after a temporary disconnect.
+
+**Getting started**
+Extract the whole archive beside your game executable. Open Multiplayer with F11, choose Spacewar on both PCs and use separate Steam accounts. The host can search for a friend and invite them. LAN also works.
+
+**Experimental build**
+Local checks covered all ten build scenes, eight reconnects and a ten-minute session. Steam hosting worked on one account. We still need a full paired campaign and two-account Internet testing. If something goes wrong, tell us the chapter, who hosted and what you saw. Please keep private logs out of public chat.

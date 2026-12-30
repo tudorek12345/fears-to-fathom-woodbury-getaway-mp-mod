@@ -1,0 +1,109 @@
+{
+  "systems": [
+    {
+      "name": "Fishing",
+      "status": "partial",
+      "note": "Each player can cast, reel and choose Keep or Throw Back on their own screen. Only common carp you keep count toward your three. You can walk away while your partner finishes."
+    },
+    {
+      "name": "Chapter changes",
+      "status": "partial",
+      "note": "Both screens show when a chapter is loading. Movement, voice, seats and held items pause during the change. The new chapter ignores clicks from the last one."
+    },
+    {
+      "name": "Cabin cooking",
+      "status": "partial",
+      "note": "Once both counters show 3/3, talk to Mike if he is still by the water. Both players can see him carry the bucket to the kitchen. The host controls the recipe and serving."
+    },
+    {
+      "name": "Checkpoints and guest saves",
+      "status": "done",
+      "note": "The host can save and resume with F5. Fishing checkpoints keep both totals and story progress. Start a new cast after resuming. Back up your previous checkpoint before upgrading."
+    },
+    {
+      "name": "LAN / IP",
+      "status": "done",
+      "note": "Install the complete v0.7.0 ZIP on both PCs and join using the host’s local IP. Movement switches to TCP if UDP stops working in either direction."
+    },
+    {
+      "name": "Connection recovery",
+      "status": "partial",
+      "note": "Keep the host lobby open while the guest rejoins. Local checks covered the passenger seat, held items and fishing totals. Internet recovery still needs testing."
+    },
+    {
+      "name": "Connection diagnostics",
+      "status": "done",
+      "note": "F8 shows the build, route and movement timing. Press F10 on both PCs to compare when each update arrived and when the game applied it. Review the files in BepInEx/logs before sharing."
+    },
+    {
+      "name": "Character editor",
+      "status": "done",
+      "note": "Choose a body, face, hair and outfit. Apply your look to share it with your partner."
+    },
+    {
+      "name": "Movement and hands",
+      "status": "done",
+      "note": "Sideways steps blend into backward walking. Your partner sees your movement, gaze and hand positions together."
+    },
+    {
+      "name": "Guest inventory",
+      "status": "partial",
+      "note": "Press R to open or sip, G to drop and H to offer an item to a nearby host. Hold Left Shift to use the left hand. Choosing an empty hand leaves the other item alone."
+    },
+    {
+      "name": "Doors and dialogue",
+      "status": "done",
+      "note": "Door motion follows the host. A delayed click cannot select a choice from a previous prompt."
+    },
+    {
+      "name": "Phone and notifications",
+      "status": "partial",
+      "note": "The host advances the story phone. The guest can review updates without replaying old alerts after a rejoin."
+    },
+    {
+      "name": "Coffee and vending",
+      "status": "done",
+      "note": "Share the cup, lid and machine selection. The host checks a purchase against the current selection before dispensing a drink."
+    },
+    {
+      "name": "Cars and passenger seats",
+      "status": "done",
+      "note": "Press F12 to ride along and Shift+F12 to change sides. The host resolves simultaneous requests as one swap. Each passenger keeps a separate view."
+    },
+    {
+      "name": "Traffic and characters",
+      "status": "partial",
+      "note": "Traffic, walking characters and people riding in vehicles follow the host. Some outfits and sight lines still need testing."
+    },
+    {
+      "name": "Ouija board",
+      "status": "done",
+      "note": "Both players guide the planchette while a question is open. The game ignores moves from a previous round."
+    },
+    {
+      "name": "Jenga",
+      "status": "done",
+      "note": "Share a turn against Mike. Pick a block and trace the guide. Try again after a miss. Late moves from an earlier turn are ignored."
+    },
+    {
+      "name": "Typing game",
+      "status": "done",
+      "note": "Type together. The host checks each letter’s position so pressing the same key together won’t skip the next letter. Retries keep the Office loaded."
+    },
+    {
+      "name": "Horror events and endings",
+      "status": "partial",
+      "note": "Players share pursuit, scares, death and the return to the menu. A continuous playthrough of every ending still needs testing."
+    },
+    {
+      "name": "Spacewar invitations",
+      "status": "partial",
+      "note": "If a friend search or invite times out, try again in the same lobby. Separate Steam accounts are required. Live invitation delivery remains unverified."
+    },
+    {
+      "name": "Proximity voice",
+      "status": "partial",
+      "note": "Voice starts off in the bundle. Muting, loading or leaving a session clears buffered audio. Tests used synthetic sound. Live microphone quality is unverified."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "plugin": "0.7.0",
+    "protocol": 12,
+    "lastUpdated": "2026-12-30",
+    "subhead": "Take a rod each and fish together. Keep three common carp apiece before Mike starts dinner.",
+    "repo": "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod",
+    "download": {
+      "label": "Woodbury Co-op v0.7.0",
+      "url": "downloads/woodbury-coop-v0.7.0.zip?v=0.7.0",
+      "sizeMb": 11.2,
+      "protocol": 12,
+      "note": "On one PC, 13 of 13 paired test runs passed. LAN checks covered all ten build scenes, including Disclaimer at startup. Passing runs included fishing and cooking, guest items, chapter rejoins, two-player fishing, delayed scene transitions, typing and Jenga, driving and reconnecting, vending and phone events, Ouija, checkpoints and deaths and credits. A continuous campaign, microphone audio and live two-account Steam play remain unverified."
+    },
+    "release": "0.7.0",
+    "label": "v0.7.0",
+    "buildId": "0.7.0-rc1-p12-ipc9",
+    "ipc": 9
+  },
+  "scenes": [
+    {
+      "id": "office",
+      "name": "Office",
+      "status": "Scripted local checks",
+      "summary": "Make coffee, pick up a drink each and type together.",
+      "synced": [
+        "Coffee cup, lid, vending selection and separate can pickup",
+        "Guest handoffs, including a refusal when the host’s hand is full",
+        "Overlapping keystrokes, failed words and retries without leaving the Office",
+        "Guest rejoin during typing"
+      ],
+      "notSynced": [
+        "Every conversation branch from a fresh start through the parking lot"
+      ]
+    },
+    {
+      "id": "parkinglot",
+      "name": "Parking Lot",
+      "status": "Scripted local checks",
+      "summary": "Follow the same doors, traffic and story events on your way to the car.",
+      "synced": [
+        "Door motion, locks and when objects become usable",
+        "Character appearance and vehicle entry",
+        "Checkpoint entry and guest placement on rejoin"
+      ],
+      "notSynced": [
+        "Joining during the drive out when the two PCs load at different speeds"
+      ]
+    },
+    {
+      "id": "roadtrip",
+      "name": "Road Trip",
+      "status": "Scripted local checks",
+      "summary": "Switch sides and look around independently while Mike drives.",
+      "synced": [
+        "Gradual catch-up after a gap in truck updates",
+        "One seat swap when both players request a change together",
+        "The guest’s seat after a reconnect and shared dialogue choices"
+      ],
+      "notSynced": [
+        "How a long drive, seat changes and recovery feel over the Internet"
+      ]
+    },
+    {
+      "id": "pizzeria",
+      "name": "Pizzeria",
+      "status": "Scripted local checks",
+      "summary": "Arrive together, share phone alerts and see when the Cabin starts loading.",
+      "synced": [
+        "Passenger views and moving traffic on the approach",
+        "Vending purchases, phone alerts and dialogue choices",
+        "One arrival per trip even when the Cabin load paused for 1, 6, 8 or 12 seconds"
+      ],
+      "notSynced": [
+        "Interaction timing during a real Internet slowdown",
+        "All combinations of purchases and dialogue choices"
+      ]
+    },
+    {
+      "id": "cabin",
+      "name": "Cabin",
+      "status": "Scripted local checks",
+      "summary": "Take a rod each. Both players need three common carp before dinner.",
+      "synced": [
+        "Separate passenger views on the way in",
+        "Two rods at once, with separate bait, reeling and catch decisions",
+        "Both fishing totals after the guest disconnects and rejoins",
+        "One handoff to cooking at 3/3 each, followed by Mike carrying the bucket",
+        "The guest can follow the host’s cooking and serving steps",
+        "Jenga turns and shared Ouija movement after reconnecting"
+      ],
+      "notSynced": [
+        "The walk from the shed, hands-on casting and a mid-reel rejoin over the Internet",
+        "An uninterrupted visit from arrival through dinner and both board games"
+      ]
+    },
+    {
+      "id": "dark-cabin",
+      "name": "Dark Cabin",
+      "status": "Partial",
+      "summary": "Share the last story sequences, scares and return to the menu.",
+      "synced": [
+        "The chaser can track the guest while the host controls story outcomes",
+        "Hiding, scares and checkpoint restarts",
+        "Three scripted death sequences, all eight credits panels and the return to the menu"
+      ],
+      "notSynced": [
+        "Every chase and alternate ending in a continuous two-player run",
+        "Starting another story together immediately after the credits"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "compiled": "2026-12-30"
+  },
+  "headlineFeatures": [
+    {
+      "title": "Fish together",
+      "status": "Needs hands-on play",
+      "summary": "Try different bait, keep one catch and throw the other back. Reconnect during a reel and compare both counters.",
+      "scenes": [
+        "Cabin"
+      ]
+    },
+    {
+      "title": "Invites and reconnects",
+      "status": "Needs two PCs",
+      "summary": "Try a Steam invitation and a lobby ID with two different accounts. Check the passenger seat after rejoining a drive.",
+      "scenes": [
+        "Spacewar",
+        "Road Trip"
+      ]
+    },
+    {
+      "title": "Office to credits",
+      "status": "Needs a playthrough",
+      "summary": "Play without chapter jumps. Compare the departure from the Pizzeria, dinner, board games and the ending on both screens.",
+      "scenes": [
+        "All six chapters"
+      ]
+    }
+  ],
+  "unsyncedScenes": [
+    {
+      "name": "Internet play and voice",
+      "impact": "The Spacewar test used a simulated peer. Real invitations, relay routing, Internet reconnects and live microphones still need testing on separate PCs."
+    },
+    {
+      "name": "Controls and camera views",
+      "impact": "The fishing test used scripted inputs and predictable catches. Physical controls, catch prompts, hand placement and passenger views need checks on different screens."
+    }
+  ],
+  "milestones": [
+    {
+      "id": "0.7.0",
+      "title": "Available now",
+      "subtitle": "13 of 13 scripted paired runs passed on one PC.",
+      "items": [
+        "Two fishing rods and separate catch totals",
+        "One arrival after a delayed Cabin load",
+        "Guest recovery during a drive and 12 checkpoint resumes"
+      ]
+    },
+    {
+      "id": "Next",
+      "title": "Test on separate PCs",
+      "subtitle": "Priorities for the next round of testing.",
+      "items": [
+        "Live Steam invites and Internet reconnects",
+        "An uninterrupted campaign with two players",
+        "Voice quality and passenger views on different hardware"
+      ]
+    }
+  ]
+}

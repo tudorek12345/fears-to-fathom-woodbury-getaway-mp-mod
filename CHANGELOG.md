@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stage the verified v0.7.0 site under the public branch’s docs folder for GitHub’s built-in Pages publisher. Preserve the existing avatar credits.
+
 - Allow a manual Pages deployment on a standard macOS runner while Linux is queued. Run the same package checks and confirm the website still matches main before publishing.
 
 - Link the GitHub player guides directly to the release asset and bundled instructions so downloads stay available during a Pages deployment.

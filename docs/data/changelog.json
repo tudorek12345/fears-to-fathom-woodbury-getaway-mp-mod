@@ -1,0 +1,91 @@
+{
+  "unreleased": {
+    "label": "v0.7.0",
+    "rangeNote": "30 December 2026 · Windows test build. Install the complete ZIP on both PCs. Older builds cannot join.",
+    "groups": [
+      {
+        "section": "Two rods at the lake",
+        "bullets": [
+          "Choose your own bait, cast alongside your partner and decide whether to keep each catch. Only the player fishing sees their reel and catch controls.",
+          "Keep three common carp each. The two counters show your personal totals. The bucket shows shared story progress.",
+          "At 3/3 each, talk to Mike if he is still by the water. Both players can follow the bucket into the kitchen.",
+          "Fishing checkpoints save both totals and story milestones. Resume with a fresh cast. Keep a backup of your v0.6.0 checkpoint before upgrading."
+        ]
+      },
+      {
+        "section": "Chapter changes and recovery",
+        "bullets": [
+          "Both players see a loading notice when leaving the Pizzeria. Old clicks and seat updates no longer carry into the Cabin.",
+          "The guest’s truck catches up gradually after delayed updates. The game can still move it abruptly when placing it on the road.",
+          "A guest can return to the same Jenga turn or Ouija round after reconnecting. The typing game ignores letters sent for a previous word.",
+          "F8 separates movement delivery from playback. F10 saves a timeline on each PC so you can compare both views."
+        ]
+      },
+      {
+        "section": "What passed locally",
+        "bullets": [
+          "Two game windows on one PC passed 13 of 13 scripted runs. The players agreed on all 96 transitions back to live play across those runs.",
+          "Both players fished at once. A mid-reel disconnect cancelled the guest’s line and preserved both totals. Dinner started once.",
+          "Four Cabin loads paused for 1, 6, 8 and 12 seconds. Each ended with one arrival. Loading can still cause a visible pause.",
+          "The tests covered all 10 scenes and 12 checkpoint resumes. In a separate TCP test, a replacement guest rejoined the same host after the guest process stopped."
+        ]
+      },
+      {
+        "section": "Still to test",
+        "bullets": [
+          "Hands-on fishing with natural catches and a continuous campaign from Office to credits without chapter jumps.",
+          "Live invitations between separate Steam accounts, Internet driving and reconnects, and real microphones. Voice starts off."
+        ]
+      }
+    ]
+  },
+  "history": [
+    {
+      "version": "0.6.0",
+      "bullets": [
+        "Added passenger seat swaps, gradual truck recovery after missed updates and a way to rejoin a drive.",
+        "Improved guest handoffs, chapter rejoins, checkpoint recovery and retries during typing.",
+        "The host controlled fishing and cooking while the guest followed along. Local checks covered ten scenes and 12 checkpoint resumes."
+      ]
+    },
+    {
+      "label": "v0.5.0 Hotfix 1",
+      "version": "0.5.0-hotfix1",
+      "bullets": [
+        "The truck now sends about 30 updates per second while moving, up from five. The guest sees smoother motion between updates.",
+        "Road Trip, Pizzeria and Cabin now use one movement source for the truck. Switching seats keeps the view attached to the vehicle.",
+        "Reduced repeated checks for traffic and characters that could interrupt a drive.",
+        "A nearby traveler’s head or jacket no longer fills the camera during the tested seat changes and Ouija pickup. You can still see both hands on the board.",
+        "A missed guest click in Jenga no longer blocks the next selection. Fixed a rendering error at the start of a trace.",
+        "The tower can still fall on Mike’s turn if the remaining pieces cannot support it.",
+        "Two instances on one PC showed no large jumps over 180 metres of Road Trip, 48 metres near the pizzeria and 82 metres on the cabin approach.",
+        "Guest typing and retry, Jenga handoff and collapse, and both Ouija rounds passed. A full story run and two-account Steam play are still open."
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "bullets": [
+        "Choose a body, face, hair, coat and accessories. The editor and your partner see the same character.",
+        "New walking, sprinting, seated and holding poses include finger grips and visible hands at the Ouija board.",
+        "Guests can carry drinks and loose objects independently, sip a drink or hand it to the host. Story items stay with the host.",
+        "Help with typing, trace a Jenga turn and move the Ouija planchette together. Rejoining brings the guest back into the current round.",
+        "Improved vending, phone alerts, fishing, cooking, doors, dialogue choices, passenger seats and character transitions.",
+        "Choose automatic or relay-only Spacewar routing. See connection progress, ping and the active route when connected.",
+        "Brief interruptions trigger a reconnect attempt. The host can keep the session open while the guest catches up.",
+        "Loading waits for the required scene objects. Joining during typing restores Office first."
+      ]
+    },
+    {
+      "version": "0.4.52",
+      "bullets": [
+        "Added Steam friend search, invitations and a darker multiplayer menu."
+      ]
+    },
+    {
+      "version": "0.4.51",
+      "bullets": [
+        "Added the shared Ouija board and improved item grips and connection diagnostics."
+      ]
+    }
+  ]
+}
