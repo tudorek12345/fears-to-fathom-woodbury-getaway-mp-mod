@@ -1,11 +1,15 @@
 {
-  "plugin": "0.5.0",
-  "release": "0.5.0-hotfix1",
-  "label": "v0.5.0 Hotfix 1",
-  "protocol": 10,
-  "builtAtUtc": "2026-12-22T18:07:55.7727794Z",
-  "archiveSha256": "70773e24fc99c173b3b273a0114be80e376e900d6e1d9cbc4f90f857984f624e",
-  "sizeBytes": 8600234,
-  "pluginSha256": "6a17c4c41840121b6d6812a97987880bada4b967043dbd0929583fd917b4e845",
-  "validation": "Two instances on one PC passed targeted checks for driving, guest typing, Jenga and both Ouija rounds. A continuous campaign and live two-account Steam play are still unverified."
+  "plugin": "0.6.0",
+  "release": "0.6.0",
+  "label": "v0.6.0",
+  "protocol": 11,
+  "ipc": 9,
+  "buildId": "0.6.0-rc1-p11-ipc9",
+  "builtAtUtc": "2026-12-30T12:14:06.1597863Z",
+  "archiveName": "Woodbury-Co-op-v0.6.0.zip",
+  "pluginSha256": "eaf628781af50f96eb2e7f3fb7563f04276b52685036b8f8d230c0127e253b59",
+  "helperSha256": "9444753a89d7b9426d805eb07c7bef371d25ba3063018e8ec11e4293382a1289",
+  "validation": "On one PC, 11 of 11 paired test runs passed. LAN checks covered all ten build scenes, including Disclaimer at startup. Passing runs included checkpoints, driving and reconnecting, deaths and credits, guest items, vending and phone events, fishing and cooking, Ouija, chapter rejoins and typing and Jenga. A continuous campaign and live two-account Steam play remain unverified.",
+  "archiveSha256": "8c6ef778cf9f1251ced5d63502ca6caf08ffcb33cc3813a49eea740a9baf03b9",
+  "sizeBytes": 11880960
 }

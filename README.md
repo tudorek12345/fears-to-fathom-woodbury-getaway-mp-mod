@@ -3,18 +3,23 @@
 Play **Fears to Fathom: Woodbury Getaway** with a friend on Windows.
 
 <!-- AUTO:STATUS-BEGIN -->
-**[Download the bundled mod from the official website](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/)**
+**[Download Woodbury Co-op v0.6.0 for Windows (ZIP)](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-v0.6.0.zip?v=0.6.0)**
 
-Both players must install the same test build (**v0.5.0 Hotfix 1**). BepInEx is included.
-The menu still shows 0.5.0. Check `BUILD_INFO.json` for `0.5.0-hotfix1`.
+Both players need the full ZIP, including BepInEx and the updated Steam helper. Multiplayer should show build `0.6.0-rc1-p11-ipc9` on both PCs. Older builds cannot join.
 <!-- AUTO:STATUS-END -->
 
-1. Back up your settings. Extract the full `.7z` beside the game’s `.exe` on both PCs.
-2. Open **Multiplayer** with **F11**. Choose **Spacewar** on separate Steam accounts or **LAN / IP**.
-3. Choose **Host game**. Invite a Steam friend by name or share the lobby ID. For LAN, share the host’s address.
+1. Close the game, back up your saves and settings, then extract the ZIP contents beside the game’s `.exe` on both PCs.
+2. Open **Multiplayer** and choose **LAN / IP** or **Spacewar**. Spacewar requires separate Steam accounts.
+3. Choose **Host game**. The guest can join by LAN address, Steam invite or lobby ID. Once connected, the host selects **Start story** or **Resume**.
 
-**Experimental release.** Live two-account Steam play and a full paired story run still need testing.
+## What changed in v0.6.0
 
-[Setup and FAQ](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) · [What changed](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.5.0-hotfix1) · [Discord](https://discord.gg/tyEhwgSxzV)
+Guests can switch passenger seats and rejoin while the truck is moving. This build smooths movement after a stall, keeps each player’s camera independent and checks which hand holds an item. It also improves shared dialogue, checkpoint restarts, typing, Jenga, Ouija, fishing and cooking.
+
+**Experimental build.** Two local game instances passed the interrupted drive, all 12 checkpoint restarts and scripted checks across 10 scenes. Live Steam play on separate accounts, Internet driving, microphone use and an uninterrupted two-player campaign still need testing.
+
+[Setup and FAQ](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/#source) · [Controls](INSTALL.txt) · [Player notes](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-0.6.0-notes.txt) · [Test coverage](STATUS.md) · [Discord](https://discord.gg/tyEhwgSxzV)
+
+[Official website](https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/) · [Previous release · v0.5.0 Hotfix 1](https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v0.5.0-hotfix1)
 
 Unofficial fan mod by Heperkoo. Each player needs the game. [License](LICENSE.md)

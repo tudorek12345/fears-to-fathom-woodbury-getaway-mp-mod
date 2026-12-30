@@ -1,105 +1,106 @@
 {
   "meta": {
-    "plugin": "0.5.0",
-    "protocol": 10,
-    "lastUpdated": "2026-12-22",
-    "subhead": "Play Woodbury Getaway with a friend over LAN or Steam Spacewar. Hotfix 1 smooths out the drive, clears blocked camera views and fixes missed clicks in Jenga.",
+    "plugin": "0.6.0",
+    "protocol": 11,
+    "lastUpdated": "2026-12-30",
+    "subhead": "Ride together over LAN or Steam Spacewar. Both players can switch seats, and a returning guest can rejoin the host’s drive.",
     "repo": "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod",
     "download": {
-      "label": "Woodbury Co-op v0.5.0 Hotfix 1",
-      "url": "downloads/woodbury-coop-latest.7z?v=0.5.0-hotfix1",
-      "sizeMb": 8.2,
-      "protocol": 10,
-      "note": "Two instances on one PC passed targeted checks for driving, guest typing, Jenga and both Ouija rounds. A continuous campaign and live two-account Steam play are still unverified."
+      "label": "Woodbury Co-op v0.6.0",
+      "url": "downloads/woodbury-coop-v0.6.0.zip?v=0.6.0",
+      "sizeMb": 11.3,
+      "protocol": 11,
+      "note": "On one PC, 11 of 11 paired test runs passed. LAN checks covered all ten build scenes, including Disclaimer at startup. Passing runs included checkpoints, driving and reconnecting, deaths and credits, guest items, vending and phone events, fishing and cooking, Ouija, chapter rejoins and typing and Jenga. A continuous campaign and live two-account Steam play remain unverified."
     },
-    "release": "0.5.0-hotfix1",
-    "label": "v0.5.0 Hotfix 1"
+    "release": "0.6.0",
+    "label": "v0.6.0",
+    "buildId": "0.6.0-rc1-p11-ipc9",
+    "ipc": 9
   },
   "scenes": [
     {
       "id": "office",
       "name": "Office",
-      "status": "Hotfix tested locally",
-      "summary": "Make coffee together, use the vending machine and help with typing.",
+      "status": "Scene checked locally",
+      "summary": "Make coffee together, share the typing game and pick up your own drink.",
       "synced": [
-        "Cup and lid interactions",
-        "Vending and independent can pickup",
-        "Guest typing, retry and return to the same Office scene",
-        "Rejoin during typing and return to Office"
+        "Coffee cup, lid, vending selection and separate can pickup",
+        "Both players can type, retry a failed word and return to the same Office",
+        "Joining during typing loads the Office first"
       ],
       "notSynced": [
-        "Every dialogue path in a continuous story run"
+        "Every conversation branch from a fresh start through the parking lot"
       ]
     },
     {
       "id": "parkinglot",
       "name": "Parking Lot",
-      "status": "Tested in v0.5.0",
-      "summary": "Stay together as you leave the office and head for the car.",
+      "status": "Scene checked locally",
+      "summary": "Follow the same doors, traffic and story events on your way to the car.",
       "synced": [
-        "Shared street activity and story events",
-        "Character appearance and movement",
-        "Reconnect after entering the scene"
+        "Door motion, locks and when objects become usable",
+        "Character appearance and vehicle entry",
+        "Checkpoint entry and guest placement on rejoin"
       ],
       "notSynced": [
-        "Every optional interaction on the way to the car"
+        "Joining mid-transition when the two PCs load at different speeds"
       ]
     },
     {
       "id": "roadtrip",
       "name": "Road Trip",
-      "status": "Hotfix tested locally",
-      "summary": "Switch seats and watch the road from separate viewpoints.",
+      "status": "Scene checked locally",
+      "summary": "Switch seats and look around independently while Mike drives.",
       "synced": [
-        "Smoother guest movement at about 30 vehicle updates per second",
-        "Seat swaps, traffic and dialogue",
-        "No large jumps detected over 180 metres in the local driving check"
+        "The guest’s truck catches up gradually after delayed updates",
+        "The host resolves simultaneous seat requests as one swap",
+        "In a local test the guest rejoined the drive and the next conversation finished once"
       ],
       "notSynced": [
-        "A long drive over the Internet with two Steam accounts"
+        "A long drive, seat changes and recovery over the Internet"
       ]
     },
     {
       "id": "pizzeria",
       "name": "Pizzeria",
-      "status": "Hotfix tested locally",
-      "summary": "Follow the same arrival, vending choices and phone updates.",
+      "status": "Scene checked locally",
+      "summary": "Stay together through the arrival, stop and restaurant visit.",
       "synced": [
-        "Smoother approach, passenger views and stopping at the restaurant",
-        "Vending selection and drinks",
-        "Phone notifications and shared story events"
+        "Passenger views and moving traffic on the approach",
+        "Machine selection, purchases and drinks",
+        "Phone alerts and shared dialogue choices"
       ],
       "notSynced": [
-        "All optional orders and conversation branches"
+        "All combinations of purchases and dialogue choices"
       ]
     },
     {
       "id": "cabin",
       "name": "Cabin",
-      "status": "Hotfix tested locally",
-      "summary": "Fish, cook dinner and play Jenga or Ouija together.",
+      "status": "Scene checked locally",
+      "summary": "Join the drive in, follow dinner prep and play the table games together.",
       "synced": [
-        "Approach and seat changes without the other traveler blocking the driver",
-        "Shared fishing progress, catch, oven and plating",
-        "Guest Jenga selection, turn handoff and a separate tower collapse",
-        "Ouija pickup, planchette movement, both rounds, scare and return to play"
+        "Separate passenger views through the approach and stop",
+        "The host fishes and cooks while the guest sees the catch, oven and plates",
+        "Guest block selection, tracing and turn changes in Jenga",
+        "Shared Ouija movement and a return to play after the scare"
       ],
       "notSynced": [
-        "The uninterrupted journey from finding the board through dinner"
+        "An uninterrupted visit from arrival through dinner and both board games"
       ]
     },
     {
       "id": "dark-cabin",
       "name": "Dark Cabin",
       "status": "Partial",
-      "summary": "Stay together through the final story sequences.",
+      "summary": "Share the last story sequences, scares and return to the menu.",
       "synced": [
-        "Story and character changes",
-        "Checkpoint recovery and rejoining",
-        "Death, menu return and credits"
+        "The chaser can track the guest while the host controls story outcomes",
+        "Hiding, scare and death events",
+        "Checkpoint restarts and credits"
       ],
       "notSynced": [
-        "A full paired chase and every ending in sequence"
+        "Every chase and alternate ending in a continuous two-player run"
       ]
     }
   ]

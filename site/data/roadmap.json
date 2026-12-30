@@ -1,63 +1,64 @@
 {
   "meta": {
-    "compiled": "2026-12-22"
+    "compiled": "2026-12-30"
   },
   "headlineFeatures": [
     {
-      "title": "Steam invitations and driving",
+      "title": "Invites and reconnects",
       "status": "Needs two PCs",
-      "summary": "Check friend invitations, joining by ID, reconnecting and long drives on two PCs with different Steam accounts.",
+      "summary": "Check friend search, invitations and joining by lobby ID with two different Steam accounts. Try reconnecting during a long drive.",
       "scenes": [
-        "Spacewar"
+        "Spacewar",
+        "Road Trip"
       ]
     },
     {
-      "title": "Full story",
+      "title": "Office to credits",
       "status": "Needs a playthrough",
-      "summary": "Play together from Office through credits without chapter jumps. Compare dialogue, scares and the ending.",
+      "summary": "Play without jumping between chapters. Compare dialogue, items, scares and the ending on both screens.",
       "scenes": [
         "All six chapters"
       ]
     },
     {
-      "title": "Visibility and movement",
-      "status": "Playtesting",
-      "summary": "Check passenger views, grips and stairs with more character combinations. Please include the chapter and your seat when reporting a blocked view.",
+      "title": "Live voice chat",
+      "status": "Needs microphones",
+      "summary": "Check volume at different distances. Mute, load another scene and reconnect to check that old speech stays silent.",
       "scenes": [
-        "Vehicles",
-        "Cabin"
+        "LAN",
+        "Spacewar"
       ]
     }
   ],
   "unsyncedScenes": [
     {
       "name": "Internet play",
-      "impact": "One-account hosting worked. Direct and relay play, guest driving and recovery on two separate Steam accounts still need live testing."
+      "impact": "The paired checks ran on one PC. Automatic and relay-only routes, real invitations and long-distance recovery still need separate accounts on different PCs."
     },
     {
-      "name": "Optional story paths",
-      "impact": "Tests exercised individual scenes and activities. A continuous campaign and alternate endings remain open."
+      "name": "Story and character details",
+      "impact": "The scene checks sampled specific story events and character poses. Optional paths, every ending, hand placement and camera clearance with different outfits need more playtesting."
     }
   ],
   "milestones": [
     {
-      "id": "0.5.0 Hotfix 1",
+      "id": "0.6.0",
       "title": "Available now",
-      "subtitle": "Driving and shared activities tested on one PC.",
+      "subtitle": "Tested with a host and guest on one PC.",
       "items": [
-        "Smoother driving and clearer passenger views",
-        "Jenga selection and tracing fixes",
-        "Clearer Ouija pickup and two working rounds"
+        "Seat swaps and a rejoin during a drive",
+        "12 checkpoint resumes",
+        "Selected story and appearance checks across 10 scenes"
       ]
     },
     {
       "id": "Next",
-      "title": "Playtest the whole story",
+      "title": "Test on separate PCs",
       "subtitle": "Priorities for the next round of testing.",
       "items": [
-        "Live Steam invitations and reconnects",
-        "A continuous campaign with two people",
-        "Animation and camera refinements"
+        "Live Steam invites and Internet reconnects",
+        "An uninterrupted campaign with two players",
+        "Voice quality and passenger views on different hardware"
       ]
     }
   ]

@@ -32,13 +32,25 @@ jobs:
         run: |
           set -euo pipefail
           manifest=site/downloads/build-info.json
-          bundle=site/downloads/woodbury-coop-latest.7z
+          release="$(jq -er '.release' "$manifest")"
+          bundle="site/downloads/woodbury-coop-v$release.zip"
           printf '%s  %s\n' "$(jq -er '.archiveSha256' "$manifest")" "$bundle" | sha256sum --check
           test "$(stat -c%s "$bundle")" = "$(jq -er '.sizeBytes' "$manifest")"
           version="$(jq -er '.plugin' "$manifest")"
-          release="$(jq -er '.release // .plugin' "$manifest")"
-          test -s "site/downloads/woodbury-$release-discord.txt"
-          grep -Fq "downloads/woodbury-coop-latest.7z?v=$release" site/index.html
+          test -s "site/downloads/woodbury-$release-notes.txt"
+          grep -Fq "downloads/woodbury-coop-v$release.zip?v=$release" site/index.html
+          unzip -tq "$bundle"
+          test "$(unzip -Z1 "$bundle" | wc -l)" -eq 25
+          if unzip -Z1 "$bundle" | grep -Ei '(^|/)(src|decompiled[^/]*|lib|tests)/|\.(cs|csproj|sln|pdb|log|ps1)$'; then
+            echo "::error::Unexpected development files in the download"
+            exit 1
+          fi
+          unzip -p "$bundle" BUILD_INFO.json | jq -e --slurpfile outer "$manifest" '
+            . as $inner | $outer[0] as $site |
+            ["release","plugin","protocol","ipc","buildId","pluginSha256","helperSha256"] |
+            all(.[]; . as $k | $inner[$k] != null and $inner[$k] == $site[$k])' >/dev/null
+          test "$(unzip -p "$bundle" BepInEx/plugins/WoodburySpectatorSync.dll | sha256sum | cut -d' ' -f1)" = "$(jq -er '.pluginSha256 | ascii_downcase' "$manifest")"
+          test "$(unzip -p "$bundle" BepInEx/plugins/Spacewar/Woodbury.Spacewar.exe | sha256sum | cut -d' ' -f1)" = "$(jq -er '.helperSha256 | ascii_downcase' "$manifest")"
           jq -e --arg v "$version" --arg r "$release" --argjson p "$(jq -er '.protocol' "$manifest")" \
             '.meta.plugin == $v and .meta.release == $r and .meta.protocol == $p' site/data/sync-status.json >/dev/null
           if git ls-files | grep -Ei '(^|/)(src|decompiled[^/]*|lib|tests)/|\.(cs|csproj|sln|pdb|dll)$'; then

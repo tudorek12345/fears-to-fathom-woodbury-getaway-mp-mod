@@ -1,34 +1,68 @@
 {
   "unreleased": {
-    "label": "v0.5.0 Hotfix 1",
-    "rangeNote": "22 December 2026 · Windows test build. Both players should install this update.",
+    "label": "v0.6.0",
+    "rangeNote": "30 December 2026 · Windows test build. Install the complete ZIP on both PCs. Older builds cannot join.",
     "groups": [
       {
-        "section": "Smoother driving",
+        "section": "Driving and movement",
         "bullets": [
-          "The truck now sends about 30 updates per second while moving, up from five. The guest sees smoother motion between updates.",
-          "Road Trip, Pizzeria and Cabin now use one movement source for the truck. Switching seats keeps the view attached to the vehicle.",
-          "Reduced repeated checks for traffic and characters that could interrupt a drive."
+          "After a brief gap in vehicle updates, the guest’s truck catches up over several frames. Each passenger can look around independently.",
+          "If both players request a seat change together, the host applies one swap. Press Shift+F12 to change sides.",
+          "Sideways steps blend into backward walking. Your partner’s head and hands move in time with their body."
         ]
       },
       {
-        "section": "Clearer views and more reliable turns",
+        "section": "Joining and recovery",
         "bullets": [
-          "A nearby traveler’s head or jacket no longer fills the camera during the tested seat changes and Ouija pickup. You can still see both hands on the board.",
-          "A missed guest click in Jenga no longer blocks the next selection. Fixed a rendering error at the start of a trace.",
-          "The tower can still fall on Mike’s turn if the remaining pieces cannot support it."
+          "On LAN, reconnecting clears old movement packets. Movement uses TCP when UDP is unavailable in either direction.",
+          "A late reply to an expired Spacewar invite no longer closes the lobby in local simulations. Retry without creating a new lobby.",
+          "Repeated scene messages no longer place the guest again. Guests follow the host’s story progress for the session and keep their own checkpoints.",
+          "F8 shows the package ID on both PCs. Press F10 to save a timeline for each player."
         ]
       },
       {
-        "section": "What we tested",
+        "section": "Playing together",
         "bullets": [
-          "Two instances on one PC showed no large jumps over 180 metres of Road Trip, 48 metres near the pizzeria and 82 metres on the cabin approach.",
-          "Guest typing and retry, Jenga handoff and collapse, and both Ouija rounds passed. A full story run and two-account Steam play are still open."
+          "Selecting an empty hand leaves the other item alone. A guest can offer a drink to a nearby host with a free hand.",
+          "Typing retries keep the Office loaded. Jenga and Ouija ignore moves from earlier turns or rounds.",
+          "Guests see updates to fishing, cooking and serving. The host still controls recipes and quest outcomes.",
+          "Voice is off by default. Muting, loading and disconnecting clear buffered audio."
+        ]
+      },
+      {
+        "section": "What passed locally",
+        "bullets": [
+          "With two game windows on one PC, the guest recovered from a 624 ms gap in truck updates. After a reconnect, both players resumed on opposite sides and the next conversation finished once.",
+          "Host and guest switched seats while moving on Road Trip, at the pizzeria and on the Cabin approach. The checks covered each camera and both seats.",
+          "All 12 checkpoint resumes passed. The 10-scene check covered six chapters, typing, the menu, credits and the startup disclaimer. It compared selected story events, character appearance and animations.",
+          "Separate scripted checks reached three death sequences, all eight credit panels and the return to the menu.",
+          "2,592 core checks passed offline. Steam responses were simulated. The game also reported a Steam startup warning on the test PC."
+        ]
+      },
+      {
+        "section": "Still to test",
+        "bullets": [
+          "An uninterrupted two-player story from Office to credits, including optional choices and alternate endings.",
+          "Real Steam invitations between separate accounts, Internet driving, reconnects and live microphones."
         ]
       }
     ]
   },
   "history": [
+    {
+      "label": "v0.5.0 Hotfix 1",
+      "version": "0.5.0-hotfix1",
+      "bullets": [
+        "The truck now sends about 30 updates per second while moving, up from five. The guest sees smoother motion between updates.",
+        "Road Trip, Pizzeria and Cabin now use one movement source for the truck. Switching seats keeps the view attached to the vehicle.",
+        "Reduced repeated checks for traffic and characters that could interrupt a drive.",
+        "A nearby traveler’s head or jacket no longer fills the camera during the tested seat changes and Ouija pickup. You can still see both hands on the board.",
+        "A missed guest click in Jenga no longer blocks the next selection. Fixed a rendering error at the start of a trace.",
+        "The tower can still fall on Mike’s turn if the remaining pieces cannot support it.",
+        "Two instances on one PC showed no large jumps over 180 metres of Road Trip, 48 metres near the pizzeria and 82 metres on the cabin approach.",
+        "Guest typing and retry, Jenga handoff and collapse, and both Ouija rounds passed. A full story run and two-account Steam play are still open."
+      ]
+    },
     {
       "version": "0.5.0",
       "bullets": [

@@ -124,10 +124,19 @@
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   }
 
+  // Use one version across the page, manifest and section data. Standalone
+  // pages may include JSON so they also work directly from disk.
+  const query = new URL(document.currentScript.src).search;
+  const release = new URLSearchParams(query).get("v");
+  const buildId = byId("build-id").textContent;
+  const inline = location.protocol === "file:" ? byId("site-data") : null;
+  const localData = inline ? JSON.parse(inline.textContent) : null;
+
   // Load each section independently so a missing history file leaves setup usable.
   async function load(path, id, render) {
     try {
-      const res = await fetch(path, { cache: "no-cache" });
+      if (localData) return render(localData[path]);
+      const res = await fetch(path + query, { cache: "no-cache" });
       if (!res.ok) throw new Error(String(res.status));
       render(await res.json());
     } catch (error) {
@@ -139,29 +148,28 @@
     }
   }
 
-  load("data/sync-status.json?v=0.5.0-hotfix1", "scene-grid", ({ meta, scenes }) => {
+  load("data/sync-status.json", "scene-grid", ({ meta, scenes }) => {
+    if (meta?.release !== release || meta.buildId !== buildId) throw new Error("Chapter data belongs to another build.");
     renderScenes(scenes);
     if (meta?.subhead) byId("hero-subhead").textContent = meta.subhead;
   });
-  load("data/systems.json?v=0.5.0-hotfix1", "systems-grid", ({ systems }) => { renderSystems(systems); initFilters(); });
-  load("data/changelog.json?v=0.5.0-hotfix1", "timeline", renderTimeline);
-  load("data/roadmap.json?v=0.5.0-hotfix1", "milestone-row", renderRoadmap);
-  load("downloads/build-info.json?v=0.5.0-hotfix1", "hero-meta", (build) => {
-    // Patches can share the in-game version while shipping different archives.
-    // Keep the static links if a cache serves the pre-patch manifest.
-    if (!build.release) return;
-    const version = build.release;
-    const label = build.label || "v" + version;
-    const bundle = "downloads/woodbury-coop-latest.7z?v=" + encodeURIComponent(version);
-    byId("hero-repo").href = byId("download-build").href = bundle;
-    byId("hero-repo").download = byId("download-build").download = "Woodbury-Co-op-v" + version + ".7z";
-    byId("notes").href = "downloads/woodbury-" + encodeURIComponent(version) + "-discord.txt";
+  load("data/systems.json", "systems-grid", ({ systems }) => { renderSystems(systems); initFilters(); });
+  load("data/changelog.json", "timeline", renderTimeline);
+  load("data/roadmap.json", "milestone-row", renderRoadmap);
+  if (byId("download-hash")) load("downloads/build-info.json", "hero-meta", (build) => {
+    // Keep the versioned archive, notes and legacy GitHub links independent
+    // of the manifest so a stale cache can never redirect a download.
+    if (build.release !== release || build.buildId !== buildId ||
+        build.archiveName !== byId("hero-repo").download ||
+        build.protocol !== 11 || build.ipc !== 9 || !/^[a-f0-9]{64}$/i.test(build.archiveSha256) ||
+        !Number.isSafeInteger(build.sizeBytes) || build.sizeBytes <= 0) {
+      throw new Error("The manifest does not match this download.");
+    }
     const size = (build.sizeBytes / 1048576).toFixed(1);
-    byId("hero-repo").querySelector("span").textContent = "Download " + label;
-    byId("hero-meta").textContent = "Experimental · Windows · " + size + " MB · BepInEx 5 included";
-    byId("download-note").textContent = label + " · " + size + " MB · Windows · BepInEx 5 included";
+    const format = build.archiveName.split(".").pop().toUpperCase();
+    byId("hero-meta").textContent = "Windows test build · " + format + " · " + size + " MB · BepInEx 5 included";
+    byId("download-note").textContent = "v" + release + " · " + size + " MB · Windows · BepInEx 5 included";
     if (build.validation) byId("build-proof").textContent = build.validation;
-    byId("get-card-gh").href = "https://github.com/tudorek12345/fears-to-fathom-woodbury-getaway-mp-mod/releases/tag/v" + encodeURIComponent(version);
     byId("download-hash").textContent = build.archiveSha256;
     const copy = byId("copy-hash");
     copy.hidden = !navigator.clipboard;

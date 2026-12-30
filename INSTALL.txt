@@ -1,17 +1,55 @@
-Woodbury Co-op v0.5.0 Hotfix 1 for Windows
+Woodbury Co-op v0.6.0 for Windows
+Test build 0.6.0-rc1-p11-ipc9 | Protocol 11 | Steam helper IPC 9
 
-Both players need the same bundled mod from the official website.
+Install on both PCs
+-------------------
+Each player needs Fears to Fathom - Woodbury Getaway and the same complete
+ZIP. BepInEx and the Steam helper are included. Older builds are incompatible.
+https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/downloads/woodbury-coop-v0.6.0.zip?v=0.6.0
+
+1. Close the game. Back up your saves and custom settings before testing.
+2. Extract all ZIP contents into the game folder. Confirm that winhttp.dll
+   and doorstop_config.ini sit beside Fears to Fathom - Woodbury Getaway.exe.
+3. Check BUILD_INFO.json in that folder for release 0.6.0 and protocol 11.
+   Launch the game and compare the build IDs in Multiplayer. If they differ,
+   close both games and reinstall the entire ZIP on both PCs.
+
+Connect
+-------
+Select the same connection type on both PCs.
+
+LAN / IP    The host selects Host game. The guest enters the host's local
+            address and selects Join game. Defaults are TCP 27055 and UDP 27056.
+Spacewar    Sign in to separate Steam accounts. The host selects Host game,
+            finds the guest and clicks Invite. The guest selects Accept invite.
+            Alternatively, use Copy lobby ID and have the guest enter the ID
+            and select Join game. Automatic routing may use a relay.
+
+Once connected, the host selects Start story or Resume. Resume starts at a
+saved checkpoint. An interrupted puzzle move or conversation may restart.
+If the guest drops out, keep the host session open so the guest can rejoin.
+Use a new invitation or lobby ID if the host creates a new lobby.
+
+Controls
+--------
+F11          Toggle the co-op menu.
+F12          Toggle ride-along when a passenger seat is available.
+Shift+F12    Request the other side.
+G / R / H    Guest actions for cans and loose items. Drop with G, open or sip
+             a can with R, or offer an item to a nearby host with H. Hold
+             Left Shift to act on the left hand. The host manages quest items.
+
+Proximity voice is off in this package. To enable it, close the game, set
+Enabled = true under [Voice] in BepInEx/config/com.woodbury.spectatorsync.cfg
+and restart the game.
+
+Report a problem
+----------------
+Press F8 for connection and movement diagnostics. After a problem, press F10
+on both PCs to save separate timelines under BepInEx/logs/WoodburyTimeline_*.csv.
+Keep both files with the scene name, what each player did and the error text.
+Review the files before sharing them.
+
+This is an experimental build. Live two-account Steam play, Internet driving,
+microphone use and a continuous two-player campaign still need testing.
 https://tudorek12345.github.io/fears-to-fathom-woodbury-getaway-mp-mod/
-
-1. Back up any custom settings. Close the game.
-2. Extract the entire archive into your game folder beside the game executable.
-3. Confirm BUILD_INFO.json lists 0.5.0-hotfix1 under release. The menu still
-   shows 0.5.0. Open Multiplayer with F11 on both PCs.
-4. Choose Spacewar and sign in to two separate Steam accounts.
-   The host selects Host game, finds a friend and clicks Invite.
-   The guest selects Accept invite. Joining by lobby ID is also available.
-   On a local network, select LAN / IP and use the host's address.
-5. The host can start the story or resume a checkpoint.
-
-This is an experimental release. Internet play and a continuous two-player
-story run still need testing. For troubleshooting and controls, see the website.

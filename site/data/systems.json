@@ -3,97 +3,102 @@
     {
       "name": "Character editor",
       "status": "done",
-      "note": "Pick a body, hair, face, layers and accessories. Apply your look to share it with your partner."
+      "note": "Choose a body, face, hair and outfit. Apply your look to share it with your partner."
     },
     {
       "name": "Movement and hands",
       "status": "done",
-      "note": "Walk, sprint, sit and hold props. Your partner sees animated hands and body poses."
+      "note": "Sideways steps blend into backward walking. Your partner sees your movement, gaze and hand positions together."
     },
     {
       "name": "Guest inventory",
       "status": "partial",
-      "note": "Guests can carry loose items and cans. R opens or sips, G drops and H offers an item to a nearby host. Hold Left Shift for the left hand. The host handles quests and recipes."
+      "note": "Press R to open or sip, G to drop and H to offer an item to a nearby host. Hold Left Shift to use the left hand. Choosing an empty hand leaves the other item alone."
     },
     {
       "name": "Doors and dialogue",
       "status": "done",
-      "note": "Locks and opening motion follow the host. Late clicks are checked against the current door or dialogue choice."
+      "note": "Door motion follows the host. A delayed click cannot select a choice from a previous prompt."
     },
     {
       "name": "Phone and notifications",
       "status": "partial",
-      "note": "The host drives the story phone. Guests see updates and alerts without old notifications playing again after rejoining."
+      "note": "The host advances the story phone. The guest can review updates without replaying old alerts after a rejoin."
     },
     {
       "name": "Coffee and vending",
       "status": "done",
-      "note": "The host and guest see the cup, lid, vending selection, can and drink progress."
+      "note": "Share the cup, lid and machine selection. The host checks a purchase against the current selection before dispensing a drink."
     },
     {
       "name": "Cars and passenger seats",
       "status": "done",
-      "note": "Moving vehicles now update about 30 times per second. F12 toggles riding along and Shift+F12 switches seats. Checked on the road, at the pizzeria and on the cabin approach."
+      "note": "Press F12 to ride along and Shift+F12 to change sides. The host resolves simultaneous requests as one swap. Each passenger keeps a separate view."
     },
     {
       "name": "Traffic and characters",
       "status": "partial",
-      "note": "Traffic and scripted movement follow the host. A nearby traveler now moves out of view when their head or jacket would block the camera. Some poses still need wider testing."
+      "note": "Traffic, walking characters and people riding in vehicles follow the host. Some outfits and sight lines still need testing."
     },
     {
       "name": "Fishing",
       "status": "partial",
-      "note": "The host casts and reels. The guest sees bait, progress and the catch."
+      "note": "The host casts and reels. The guest sees bait, progress and the catch. If the rod loads late, the game retries the update."
     },
     {
       "name": "Cabin cooking",
       "status": "partial",
-      "note": "Shared ingredients, oven placement, cooked food and plates. The host controls the recipe."
+      "note": "The guest follows ingredients, oven placement, cooking and serving. The host controls the recipe and story progress."
     },
     {
       "name": "Ouija board",
       "status": "done",
-      "note": "Guide the planchette together. The pickup view stays clear and both hands remain visible. Both rounds, the scare and the return to play passed locally."
+      "note": "Both players guide the planchette while a question is open. The game ignores moves from a previous round."
     },
     {
       "name": "Jenga",
       "status": "done",
-      "note": "Share the player turn against Mike. Pick a block and trace the guide. A missed pick no longer blocks the next click. Turn handoff and collapse passed separate tests."
+      "note": "Share a turn against Mike. Pick a block and trace the guide. Try again after a miss. Late moves from an earlier turn are ignored."
     },
     {
       "name": "Typing game",
       "status": "done",
-      "note": "Guests help type. Both players see progress, failure, retry and the return to Office."
+      "note": "Type together. The host checks each letter’s position so pressing the same key together won’t skip the next letter. Retries keep the Office loaded."
     },
     {
       "name": "Horror events and endings",
       "status": "partial",
-      "note": "Shared events, death, menu return and credits. The complete story and all ending paths need further playtesting."
+      "note": "Players share pursuit, scares, death and the return to the menu. A continuous playthrough of every ending still needs testing."
     },
     {
-      "name": "Checkpoint recovery",
+      "name": "Checkpoints and guest saves",
       "status": "done",
-      "note": "The host saves and resumes a named checkpoint with F5. Exact puzzle moves and positions reset."
+      "note": "The host can save and resume a checkpoint with F5. The guest follows the host’s progress for the session. A restart can reset unfinished dialogue or puzzle moves."
     },
     {
       "name": "LAN / IP",
       "status": "done",
-      "note": "Join through the host’s LAN address. Both players need the full Hotfix 1 bundle, even if the menu says 0.5.0."
+      "note": "Both players need the same v0.6.0 bundle. Join using the host’s local IP. Movement switches to TCP if UDP stops working in either direction."
     },
     {
       "name": "Spacewar invitations",
       "status": "partial",
-      "note": "Search Steam friends, invite or join by lobby ID. Live delivery between separate Steam accounts still needs verification."
+      "note": "If a friend search or invite times out, try again in the same lobby. Separate Steam accounts are required. Live invitation delivery remains unverified."
     },
     {
       "name": "Connection recovery",
       "status": "partial",
-      "note": "Temporary interruptions trigger retries. The original v0.5.0 build passed LAN reconnect checks across six chapters. Internet recovery still needs testing."
+      "note": "Keep the host lobby open while the guest retries. The guest can rejoin the drive. Recovery over the Internet still needs testing."
     },
     {
       "name": "Proximity voice",
       "status": "partial",
-      "note": "Voice follows player distance when enabled. The automated test sessions used muted microphones."
+      "note": "Voice starts off in the bundle. Muting, loading or leaving a session clears buffered audio. Tests used synthetic sound. Live microphone quality is unverified."
+    },
+    {
+      "name": "Connection diagnostics",
+      "status": "done",
+      "note": "F8 shows the build, route and movement timing. Press F10 on both PCs to save separate timelines under BepInEx/logs. Review the files before sharing."
     }
   ]
 }
