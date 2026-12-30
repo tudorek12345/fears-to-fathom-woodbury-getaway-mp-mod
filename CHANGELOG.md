@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Allow a manual Pages deployment on a GitHub-hosted Linux ARM64 runner when the standard queue stalls. Keep the same ZIP and source checks.
+
 - Show in-game backgrounds from paired sessions. Pause the scene rotation or select another view. Reduced motion starts on a still.
 
 - Verify the versioned Windows ZIP, plugin and helper against the player manifest before updating Pages. Keep the legacy Hotfix 1 archive at its original URL.

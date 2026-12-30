@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      arm_runner:
+        description: Use the ARM64 Linux runner if the standard queue is delayed
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -16,7 +21,8 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # This job checks files and deploys a static site. It never runs the Windows binaries.
+    runs-on: ${{ inputs.arm_runner && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     env:
       SITE_ARTIFACT: github-pages-${{ github.run_attempt }}
     environment:
