@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Allow a manual Pages deployment on a standard macOS runner while Linux is queued. Run the same package checks and confirm the website still matches main before publishing.
+
 - Link the GitHub player guides directly to the release asset and bundled instructions so downloads stay available during a Pages deployment.
 
 - Allow a manual Pages deployment on a GitHub-hosted Linux ARM64 runner when the standard queue stalls. Keep the same ZIP and source checks.

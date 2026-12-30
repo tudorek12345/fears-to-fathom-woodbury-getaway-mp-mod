@@ -8,6 +8,10 @@ on:
         description: Use the ARM64 Linux runner if the standard queue is delayed
         type: boolean
         default: false
+      macos_runner:
+        description: Use standard macOS to publish the same site during Linux runner delays
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -16,13 +20,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # A manual macOS run can start while Linux waits for a hosted runner.
+  group: ${{ inputs.macos_runner && 'pages-macos' || 'pages' }}
   cancel-in-progress: false
 
 jobs:
   publish:
     # This job checks files and deploys a static site. It never runs the Windows binaries.
-    runs-on: ${{ inputs.arm_runner && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.macos_runner && 'macos-latest' || inputs.arm_runner && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     env:
       SITE_ARTIFACT: github-pages-${{ github.run_attempt }}
     environment:
@@ -40,8 +45,8 @@ jobs:
           manifest=site/downloads/build-info.json
           release="$(jq -er '.release' "$manifest")"
           bundle="site/downloads/woodbury-coop-v$release.zip"
-          printf '%s  %s\n' "$(jq -er '.archiveSha256' "$manifest")" "$bundle" | sha256sum --check
-          test "$(stat -c%s "$bundle")" = "$(jq -er '.sizeBytes' "$manifest")"
+          printf '%s  %s\n' "$(jq -er '.archiveSha256' "$manifest")" "$bundle" | shasum -a 256 -c
+          test "$(wc -c < "$bundle")" -eq "$(jq -er '.sizeBytes' "$manifest")"
           version="$(jq -er '.plugin' "$manifest")"
           test -s "site/downloads/woodbury-$release-notes.txt"
           grep -Fq "downloads/woodbury-coop-v$release.zip?v=$release" site/index.html
@@ -55,8 +60,8 @@ jobs:
             . as $inner | $outer[0] as $site |
             ["release","plugin","protocol","ipc","buildId","pluginSha256","helperSha256"] |
             all(.[]; . as $k | $inner[$k] != null and $inner[$k] == $site[$k])' >/dev/null
-          test "$(unzip -p "$bundle" BepInEx/plugins/WoodburySpectatorSync.dll | sha256sum | cut -d' ' -f1)" = "$(jq -er '.pluginSha256 | ascii_downcase' "$manifest")"
-          test "$(unzip -p "$bundle" BepInEx/plugins/Spacewar/Woodbury.Spacewar.exe | sha256sum | cut -d' ' -f1)" = "$(jq -er '.helperSha256 | ascii_downcase' "$manifest")"
+          test "$(unzip -p "$bundle" BepInEx/plugins/WoodburySpectatorSync.dll | shasum -a 256 | cut -d' ' -f1)" = "$(jq -er '.pluginSha256 | ascii_downcase' "$manifest")"
+          test "$(unzip -p "$bundle" BepInEx/plugins/Spacewar/Woodbury.Spacewar.exe | shasum -a 256 | cut -d' ' -f1)" = "$(jq -er '.helperSha256 | ascii_downcase' "$manifest")"
           jq -e --arg v "$version" --arg r "$release" --argjson p "$(jq -er '.protocol' "$manifest")" \
             '.meta.plugin == $v and .meta.release == $r and .meta.protocol == $p' site/data/sync-status.json >/dev/null
           if git ls-files | grep -Ei '(^|/)(src|decompiled[^/]*|lib|tests)/|\.(cs|csproj|sln|pdb|dll)$'; then
@@ -89,6 +94,18 @@ jobs:
           done
           echo "::error::Pages upload $SITE_ARTIFACT did not appear in this run"
           exit 1
+
+      - name: Confirm the site still matches main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main" --jq '.tree[] | select(.path == "site") | .sha')
+          if [[ "$(git rev-parse HEAD:site)" != "$current" ]]; then
+            echo "::error::The website changed while this deployment was queued."
+            exit 1
+          fi
 
       - name: Deploy to GitHub Pages
         id: deployment
