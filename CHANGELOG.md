@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Retire the temporary v0.7.0 deployment workflow after GitHub left it queued through the one-time runner session. The standard Pages workflow remains active.
+
 - Add a one-time, owner-dispatched Pages job for the v0.7.0 release during the hosted runner delay. Require the reviewed site tree and the same package and privacy checks as the standard workflow.
 
 - Restore workflow publishing after the temporary branch deployment check. Offer GitHub’s lightweight container for manual deployments and retain the standard Ubuntu push job.
